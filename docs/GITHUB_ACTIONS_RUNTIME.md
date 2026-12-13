@@ -2,9 +2,9 @@
 
 ## Deployment model
 
-Sixteen role workers run as independent GitHub Actions matrix jobs. Triggers are issue opened/labeled/reopened events, a 15-minute scheduled poll and manual workflow dispatch. Each job runs one bounded task and exits; this is event-driven/scheduled execution, not a continuously resident 24/7 service.
+Sixteen role workers run as independent GitHub Actions matrix jobs. Triggers are issue label events, issue reopen events, a 15-minute scheduled poll and manual workflow dispatch. Each job runs one bounded task and exits; this is event-driven/scheduled execution, not a continuously resident 24/7 service.
 
-For issue events, the workflow starts only the matrix worker whose `agent:<name>` label matches the issue and only when `status:ready` is present and the author is trusted. Scheduled and manual runs execute the full sixteen-worker matrix. This avoids starting fifteen idle jobs for every single-agent issue.
+For a new task, add `status:ready` first, then add exactly one `agent:<name>` label last. The final agent-label event starts only the matching worker. Reopening an issue and scheduled/manual runs execute the full matrix. This avoids starting fifteen idle jobs for each single-agent task. Only repository owners, collaborators and members are eligible.
 
 The runtime uses the public repository, GitHub Issues as the queue/evidence ledger, the automatically provided `GITHUB_TOKEN`, and Python standard library handlers. It does not require Make, Shopify, eBay, Stripe, supplier or carrier credentials for internal draft/checklist tasks. It does not include paid AI inference.
 
@@ -35,7 +35,7 @@ Each role has exactly one allowlisted operation in this first expansion. New ope
 
 ## Task submission
 
-Create a GitHub issue authored by a repository owner, collaborator or member. Apply exactly one `agent:<name>` label and `status:ready`. Include a human-readable description and one fenced `ultron-task` JSON block.
+Create a GitHub issue authored by a repository owner, collaborator or member. Add `status:ready` first. Add exactly one `agent:<name>` label as the final label change to trigger the matching worker. Include a human-readable description and one fenced `ultron-task` JSON block.
 
 Example for SEO:
 
@@ -65,7 +65,7 @@ GitHub Issues does not provide a transactional lease primitive. The first runtim
 
 - Workflow permissions are `contents:read` and `issues:write`.
 - Only repository owners, collaborators and members can submit eligible tasks.
-- Exactly one agent label is required.
+- Exactly one agent label and `status:ready` are required.
 - Credentials and customer secrets must not be placed in issue bodies, logs, docs or source.
 - No spend, payment, refund, supplier order, customer message, publication or production deployment is permitted by these handlers.
 - A passing checklist is not a substitute for human approval or a provider's own verification.
