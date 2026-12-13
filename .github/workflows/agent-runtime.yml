@@ -1,4 +1,4 @@
-name: ULTRON Sixteen-Agent Runtime
+name: ULTRON Four-Agent Runtime
 
 on:
   schedule:
@@ -16,7 +16,7 @@ jobs:
     if: >-
       github.event_name == 'issues' &&
       github.event.action == 'labeled' &&
-      startsWith(github.event.label.name, 'agent:') &&
+      contains(fromJSON('["agent:revenue","agent:commerce","agent:operations","agent:finance_control"]'), github.event.label.name) &&
       (
         github.event.issue.author_association == 'OWNER' ||
         github.event.issue.author_association == 'COLLABORATOR' ||
@@ -35,7 +35,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run the labelled agent
+      - name: Run the labelled core agent
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -44,14 +44,14 @@ jobs:
 
   scheduled_workers:
     if: github.event_name != 'issues'
-    name: ${{ matrix.agent }} worker
+    name: ${{ matrix.agent }} core agent
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
       fail-fast: false
-      max-parallel: 16
+      max-parallel: 4
       matrix:
-        agent: [NOVA, FORGE, SALES, SEO, OPS, FINANCE, PIXEL, GUARDIAN, PM, PRODUCT, SOURCING, PRICING, CUSTOMER, GROWTH, ANALYTICS, AUTOMATION]
+        agent: [REVENUE, COMMERCE, OPERATIONS, FINANCE_CONTROL]
     concurrency:
       group: ultron-agent-${{ matrix.agent }}
       cancel-in-progress: false
@@ -62,7 +62,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run one bounded agent task
+      - name: Run one bounded core-agent task
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
