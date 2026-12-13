@@ -16,7 +16,7 @@ jobs:
     if: >-
       github.event_name == 'issues' &&
       github.event.action == 'labeled' &&
-      contains(fromJSON('["agent:revenue","agent:commerce","agent:operations","agent:finance_control"]'), github.event.label.name) &&
+      contains(fromJSON('["agent:nova","agent:sales","agent:seo","agent:growth","agent:customer","agent:product","agent:sourcing","agent:pricing","agent:pixel","agent:ops","agent:forge","agent:pm","agent:automation","agent:finance","agent:guardian","agent:analytics"]'), github.event.label.name) &&
       (
         github.event.issue.author_association == 'OWNER' ||
         github.event.issue.author_association == 'COLLABORATOR' ||
@@ -41,7 +41,15 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           ULTRON_HEARTBEAT_URL: ${{ secrets.ULTRON_HEARTBEAT_URL }}
           ULTRON_AGENT_LABEL: ${{ github.event.label.name }}
-        run: python -m ultron.worker --agent "${ULTRON_AGENT_LABEL#agent:}"
+        run: |
+          case "$ULTRON_AGENT_LABEL" in
+            agent:nova|agent:sales|agent:seo|agent:growth|agent:customer) agent="REVENUE" ;;
+            agent:product|agent:sourcing|agent:pricing|agent:pixel|agent:ops) agent="COMMERCE" ;;
+            agent:forge|agent:pm|agent:automation) agent="OPERATIONS" ;;
+            agent:finance|agent:guardian|agent:analytics) agent="FINANCE_CONTROL" ;;
+            *) echo "Unsupported agent label"; exit 1 ;;
+          esac
+          python -m ultron.worker --agent "$agent"
 
   scheduled_workers:
     if: github.event_name != 'issues'
