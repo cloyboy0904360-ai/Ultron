@@ -16,10 +16,10 @@ ULTRON CORE is the orchestrator, approval gate and shared status authority. It i
 ## Queue and runtime
 
 - Queue: GitHub Issues in this repository.
-- Each task has exactly one core label: `agent:revenue`, `agent:commerce`, `agent:operations`, or `agent:finance_control`.
+- Each task uses exactly one existing capability label. The runtime maps `agent:nova`, `agent:sales`, `agent:seo`, `agent:growth`, and `agent:customer` to REVENUE; `agent:product`, `agent:sourcing`, `agent:pricing`, `agent:pixel`, and `agent:ops` to COMMERCE; `agent:forge`, `agent:pm`, and `agent:automation` to OPERATIONS; and `agent:finance`, `agent:guardian`, and `agent:analytics` to FINANCE_CONTROL. These labels are compatibility selectors, not separate worker identities.
 - Each task also has exactly one lifecycle label: `status:ready`, `status:running`, `status:verified`, `status:blocked`, `status:awaiting-approval`, `status:failed`, or `status:paused`.
 - The fenced `ultron-task` JSON block is the executable contract; free text is context only.
-- Issue-triggered runs process one bounded task. Scheduled/manual runs poll once per core agent every fifteen minutes or on manual dispatch.
+- Issue-triggered runs map the existing capability label to one of four core agents and process one bounded task. Scheduled/manual runs poll the mapped legacy labels once per core agent every fifteen minutes or on manual dispatch.
 - Every worker acquires one task, records a lease/attempt and writes structured evidence.
 - Only trusted repository members' issues are eligible.
 - The four core agent allowlists in `ultron/agents.py` are the execution authority.
