@@ -64,6 +64,7 @@ def test_controller_cli_reports_startup_failure_without_agent_name(monkeypatch, 
         raise worker.GitHubAPIError("missing GitHub token")
 
     monkeypatch.setattr(worker.GitHubQueue, "from_environment", fail_to_connect)
+    monkeypatch.setattr(worker, "send_heartbeat", lambda result, agent: None, raising=False)
     monkeypatch.setattr(sys, "argv", ["ultron.worker", "--controller"])
 
     exit_code = worker.main()
