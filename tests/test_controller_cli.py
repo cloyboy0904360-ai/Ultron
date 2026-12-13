@@ -35,7 +35,7 @@ def test_legacy_single_agent_cli_remains_supported(monkeypatch, capsys):
             return {"agent": self.agent, "status": "COMPLETED"}
 
     heartbeat_calls = []
-    monkeypatch.setattr(worker, "send_heartbeat", lambda result, agent: heartbeat_calls.append((result, agent)), raising=False)
+    monkeypatch.setattr(worker, "send_heartbeat", lambda result, agent, queue: heartbeat_calls.append((result, agent)) or True, raising=False)
     monkeypatch.setattr(worker, "AgentWorker", FakeWorker)
     monkeypatch.setattr(worker.GitHubQueue, "from_environment", lambda: object())
     monkeypatch.setattr(sys, "argv", ["ultron.worker", "--agent", "FINANCE"])
