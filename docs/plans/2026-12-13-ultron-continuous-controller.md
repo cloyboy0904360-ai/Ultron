@@ -35,33 +35,33 @@
 - Produces: `Controller(queue, agents=AGENT_OPERATIONS).run_cycle(max_tasks_per_agent=1) -> dict`; `Controller.health() -> dict`.
 - A cycle is bounded: each registered agent is considered once, at most one task is processed per agent, and the method returns a structured summary rather than looping indefinitely inside one runner.
 
-- [ ] **Step 1: Add the focused failing test**
+- [x] **Step 1: Add the focused failing test**
 
 Test that a cycle considers all sixteen registered roles in stable order, processes no more than one task per role, returns per-role IDLE/COMPLETED/BLOCKED/FAILED outcomes, and continues to later roles when one role raises a recoverable queue/worker error. Test that an invalid agent roster is rejected before any queue operation.
 
-- [ ] **Step 2: Verify the relevant failure**
+- [x] **Step 2: Verify the relevant failure**
 
 Run: `pytest -q tests/test_controller.py`
 
 Expected: import or missing-interface failure proving the controller contract does not exist yet.
 
-- [ ] **Step 3: Implement the minimum behavior**
+- [x] **Step 3: Implement the minimum behavior**
 
 Create a controller that invokes one `AgentWorker` per registered role, catches only explicitly recoverable per-agent failures, records cycle start/end timestamps and a unique cycle ID, and returns a structured summary. Do not add an unbounded while-loop, parallel execution or new commerce permissions.
 
-- [ ] **Step 4: Verify the focused pass**
+- [x] **Step 4: Verify the focused pass**
 
 Run: `pytest -q tests/test_controller.py`
 
 Expected: all controller lifecycle, roster, bounded-work and per-agent failure-isolation assertions pass.
 
-- [ ] **Step 5: Run the affected integration check**
+- [x] **Step 5: Run the affected integration check**
 
 Run: `pytest -q tests/test_worker.py tests/test_github_queue.py tests/test_controller.py`
 
 Expected: existing worker/queue behavior remains intact and the controller tests pass.
 
-- [ ] **Step 6: Commit the passing deliverable**
+- [x] **Step 6: Commit the passing deliverable**
 
 ```bash
 git add ultron/controller.py tests/test_controller.py
