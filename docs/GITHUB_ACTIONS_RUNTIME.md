@@ -72,8 +72,8 @@ GitHub Issues does not provide a transactional lease primitive. The first runtim
 - No spend, payment, refund, supplier order, customer message, publication or production deployment is permitted by these handlers.
 - A passing checklist is not a substitute for human approval or a provider's own verification.
 
-## Verification status and limits
+## Verified runtime evidence
 
-The sixteen-role handlers, registry, queue labels, worker matrix and acceptance tests are merged to main after CI passed lint, unit tests and repository policy validation. The dedicated issue-worker/scheduled-matrix routing change is on a separate fix branch pending CI and merge.
+The sixteen-role expansion is merged to main. All sixteen jobs completed in full-matrix workflow run #49123383359. Issues #59–#74 contain the task leases and structured result comments. Eleven role tasks were marked VERIFIED; five were correctly marked BLOCKED by intentionally missing evidence flags. No task failed. CI passed dependency installation, lint, tests and repository policy validation.
 
-The sixteen role handlers are deterministic operations, not general-purpose LLM agents. A 15-minute scheduled trigger is not proof of uninterrupted 24/7 availability. Scheduled recurrence, live lease recovery, concurrency under contention, monitoring/alerting, payment/fulfilment adapters and end-to-end commerce tests remain separate gates. Production remains BLOCKED.
+The handlers are deterministic operations, not general-purpose LLM agents. A 15-minute scheduled trigger is not proof of uninterrupted 24/7 availability. The manual full-matrix smoke run is not proof that scheduled recurrence, stale-lease recovery under contention, or monitoring/alerting is working. Payment/fulfilment adapters, AI provider, authoritative inventory and end-to-end commerce tests remain separate gates. Production remains BLOCKED.
