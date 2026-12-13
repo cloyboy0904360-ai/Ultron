@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -199,3 +200,59 @@ def test_worker_does_not_publish_handover_when_task_evidence_cannot_be_saved(mon
 
     assert result["status"] == "FAILED"
     assert not any("ULTRON_KNOWLEDGE" in item["body"] for item in queue._comments)
+
+
+def test_worker_uses_newest_lease_when_comments_are_newest_first():
+    old = (datetime.now(tz=UTC) - timedelta(minutes=45)).isoformat()
+    fresh = (datetime.now(tz=UTC) - timedelta(minutes=2)).isoformat()
+    queue = FakeQueue()
+    queue.issue_status = "running"
+    queue._comments.extend([
+        {
+            "body": '<!-- ULTRON_LEASE {"run_id":"fresh-run"} -->',
+            "created_at": fresh,
+        },
+        {
+            "body": '<!-- ULTRON_LEASE {"run_id":"old-run"} -->',
+            "created_at": old,
+        },
+    ])
+
+    AgentWorker("FINANCE", queue)._recover_stale_leases()
+
+    assert queue.issue_status == "running"
+
+
+def test_worker_loads_the_five_most_recent_shared_records(monkeypatch):
+    monkeypatch.setenv("ULTRON_KNOWLEDGE_ISSUE_NUMBER", "9001")
+    queue = FakeQueue()
+    for index in range(6):
+        record_id = f"00000000-0000-0000-0000-{index + 1:012d}"
+        record = {
+            "schema_version": 1,
+            "record_id": record_id,
+            "agent": "NOVA",
+            "kind": "handover",
+            "created_at": "2026-12-13T00:00:00+00:00",
+            "payload": {
+                "source_issue": 100 - index,
+                "operation": "break_down_objective",
+                "status": "COMPLETED",
+                "run_id": record_id,
+            },
+        }
+        queue._comments.append({
+            "body": "<!-- ULTRON_KNOWLEDGE " + json.dumps(record) + " -->",
+            "user": {"login": "github-actions[bot]"},
+            "author_association": "NONE",
+        })
+
+    AgentWorker("FINANCE", queue).run_once()
+
+    evidence = next(
+        item["body"] for item in queue._comments
+        if "ULTRON_RESULT" in item["body"]
+    )
+    assert '"source_issue": 100' in evidence
+    assert '"source_issue": 96' in evidence
+    assert '"source_issue": 95' not in evidence
