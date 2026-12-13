@@ -12,16 +12,17 @@ def test_controller_cli_runs_one_bounded_cycle(monkeypatch, capsys):
         "run_cycle",
         lambda self: {"status": "COMPLETED", "cycle_id": "cycle-1"},
     )
+    heartbeat_calls = []
+    monkeypatch.setattr(worker, "send_heartbeat", lambda result, agent: heartbeat_calls.append((result, agent)), raising=False)
     monkeypatch.setattr(worker.GitHubQueue, "from_environment", lambda: object())
     monkeypatch.setattr(sys, "argv", ["ultron.worker", "--controller"])
 
     exit_code = worker.main()
 
     assert exit_code == 0
-    assert json.loads(capsys.readouterr().out) == {
-        "status": "COMPLETED",
-        "cycle_id": "cycle-1",
-    }
+    result = json.loads(capsys.readouterr().out)
+    assert result == {"status": "COMPLETED", "cycle_id": "cycle-1"}
+    assert heartbeat_calls == [(result, "CONTROLLER")]
 
 
 def test_legacy_single_agent_cli_remains_supported(monkeypatch, capsys):
@@ -40,10 +41,9 @@ def test_legacy_single_agent_cli_remains_supported(monkeypatch, capsys):
     exit_code = worker.main()
 
     assert exit_code == 0
-    assert json.loads(capsys.readouterr().out) == {
-        "agent": "FINANCE",
-        "status": "COMPLETED",
-    }
+    result = json.loads(capsys.readouterr().out)
+    assert result == {"agent": "FINANCE", "status": "COMPLETED"}
+    assert heartbeat_calls == [(result, "FINANCE")]
 
 
 def test_recurring_workflow_uses_controller_and_public_ledger():
@@ -72,3 +72,23 @@ def test_controller_cli_reports_startup_failure_without_agent_name(monkeypatch, 
     result = json.loads(capsys.readouterr().out)
     assert result["status"] == "FAILED"
     assert result["agent"] is None
+
+
+def test_controller_cli_returns_heartbeat_failure_code(monkeypatch, capsys):
+    def fail_heartbeat(result, agent):
+        raise RuntimeError("heartbeat URL is not configured")
+
+    monkeypatch.setattr(worker, "send_heartbeat", fail_heartbeat, raising=False)
+    monkeypatch.setattr(worker.GitHubQueue, "from_environment", lambda: object())
+    monkeypatch.setattr(
+        controller_module.Controller,
+        "run_cycle",
+        lambda self: {"status": "COMPLETED", "cycle_id": "cycle-2"},
+    )
+    monkeypatch.setattr(sys, "argv", ["ultron.worker", "--controller"])
+
+    exit_code = worker.main()
+
+    assert exit_code == 2
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "HEARTBEAT_FAILED"
