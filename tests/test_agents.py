@@ -3,8 +3,13 @@ import pytest
 from ultron.agents import AGENT_OPERATIONS, execute_task
 
 
-def test_six_agents_have_separate_allowlisted_capabilities():
-    assert set(AGENT_OPERATIONS) == {"NOVA", "FORGE", "SALES", "OPS", "FINANCE", "PIXEL"}
+def test_sixteen_agents_have_separate_allowlisted_capabilities():
+    expected = {
+        "NOVA", "FORGE", "SALES", "OPS", "FINANCE", "PIXEL", "SEO", "GUARDIAN",
+        "PM", "PRODUCT", "SOURCING", "PRICING", "CUSTOMER", "GROWTH", "ANALYTICS",
+        "AUTOMATION",
+    }
+    assert set(AGENT_OPERATIONS) == expected
     assert all(len(operations) == 1 for operations in AGENT_OPERATIONS.values())
 
 
@@ -23,7 +28,7 @@ def test_finance_calculates_margin_using_integer_pence():
 
 
 def test_finance_rejects_float_currency_values():
-    with pytest.raises(ValueError, match="non-negative integers"):
+    with pytest.raises(ValueError, match="non-negative integer pence"):
         execute_task("FINANCE", "calculate_margin", {
             "revenue_pence": 9.0, "cost_pence": 3, "fees_pence": 1
         })
@@ -74,3 +79,131 @@ def test_forge_returns_review_checks_without_deploying():
     })
     assert "Authentication, authorization and secret handling" in result.output["checks"]
     assert "do not deploy" in result.output["change_policy"]
+
+
+def test_seo_creates_research_brief_without_claiming_search_volume():
+    result = execute_task("SEO", "keyword_brief", {
+        "seed_topic": "UK pet travel accessories",
+        "audience": "UK dog owners",
+    })
+    assert result.status == "COMPLETED"
+    assert result.output["search_volume_claimed"] is False
+    assert result.output["ranking_guaranteed"] is False
+
+
+def test_guardian_blocks_missing_security_controls():
+    result = execute_task("GUARDIAN", "security_gate", {
+        "secrets_secured": True,
+        "least_privilege_configured": True,
+        "approval_rules_defined": True,
+        "data_minimised": False,
+        "failure_path_tested": False,
+        "rollback_defined": True,
+    })
+    assert result.status == "BLOCKED"
+    assert result.output["security_approval_granted"] is False
+    assert result.output["missing_controls"] == ["data_minimised", "failure_path_tested"]
+
+
+def test_pm_preserves_user_supplied_task_order():
+    result = execute_task("PM", "prioritise_tasks", {"tasks": ["verify supplier", "calculate margin"]})
+    assert result.output["next_task"] == "verify supplier"
+
+
+def test_product_blocks_incomplete_product_evidence():
+    result = execute_task("PRODUCT", "product_quality_check", {
+        "product_name": "Portable gate",
+        "verified_fields": ["product_identity", "dimensions"],
+    })
+    assert result.status == "BLOCKED"
+    assert result.output["listing_ready"] is False
+    assert "safety_evidence" in result.output["missing_evidence"]
+
+
+def test_sourcing_blocks_unverified_supplier():
+    result = execute_task("SOURCING", "supplier_evidence_check", {
+        "legal_identity_verified": True,
+        "reseller_permission_verified": False,
+        "live_stock_verified": True,
+        "dispatch_terms_verified": True,
+        "returns_terms_verified": True,
+        "traceability_verified": False,
+    })
+    assert result.status == "BLOCKED"
+    assert result.output["supplier_order_permitted"] is False
+
+
+def test_pricing_calculates_contribution_in_integer_pence():
+    result = execute_task("PRICING", "calculate_unit_economics", {
+        "selling_price_pence": 5000,
+        "product_cost_pence": 2000,
+        "fulfilment_pence": 400,
+        "fees_pence": 250,
+        "packaging_pence": 100,
+        "returns_allowance_pence": 150,
+    })
+    assert result.output["contribution_pence"] == 2100
+    assert result.output["positive_contribution"] is True
+
+
+def test_customer_response_is_draft_only():
+    result = execute_task("CUSTOMER", "draft_customer_response", {
+        "customer_context": "You asked where your order is.",
+        "verified_facts": ["The supplier has confirmed dispatch."],
+        "next_step": "We will share tracking when it is received.",
+    })
+    assert result.output["sent"] is False
+    assert result.output["refund_or_credit_issued"] is False
+
+
+def test_growth_experiment_rejects_nonzero_budget():
+    with pytest.raises(ValueError, match="must be zero"):
+        execute_task("GROWTH", "draft_growth_experiment", {
+            "hypothesis": "A buying guide improves organic clicks",
+            "channel": "Shopify blog",
+            "success_metric": "Organic visits",
+            "time_window_days": 14,
+            "budget_pence": 100,
+        })
+
+
+def test_growth_experiment_is_not_launched():
+    result = execute_task("GROWTH", "draft_growth_experiment", {
+        "hypothesis": "A buying guide improves organic clicks",
+        "channel": "Shopify blog",
+        "success_metric": "Organic visits",
+        "time_window_days": 14,
+        "budget_pence": 0,
+    })
+    assert result.output["launched"] is False
+
+
+def test_analytics_calculates_conversion_and_keeps_cash_separate():
+    result = execute_task("ANALYTICS", "summarise_kpis", {
+        "orders": 5,
+        "gross_sales_pence": 10000,
+        "refunds_pence": 500,
+        "fees_pence": 300,
+        "costs_pence": 4000,
+        "settled_cash_pence": 7000,
+        "visits": 200,
+    })
+    assert result.output["conversion_percent"] == 2.5
+    assert result.output["contribution_pence"] == 5200
+    assert result.output["settled_cash_pence"] == 7000
+    assert result.output["source_values_reconciled"] is False
+
+
+def test_automation_blocks_missing_monitoring_and_rollback():
+    result = execute_task("AUTOMATION", "workflow_readiness_check", {
+        "trigger_defined": True,
+        "inputs_validated": True,
+        "permissions_scoped": True,
+        "failure_path_tested": True,
+        "retry_bounded": True,
+        "monitoring_defined": False,
+        "rollback_defined": False,
+    })
+    assert result.status == "BLOCKED"
+    assert result.output["workflow_activated"] is False
+    assert result.output["missing_controls"] == ["monitoring_defined", "rollback_defined"]

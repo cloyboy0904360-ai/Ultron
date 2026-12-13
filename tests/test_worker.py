@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from ultron.agents import AGENT_OPERATIONS
 from ultron.worker import AgentWorker, parse_task
 
 FENCE = chr(96) * 3
@@ -103,3 +104,10 @@ def test_worker_reclaims_stale_lease():
     worker._recover_stale_leases()
     assert queue.issue_status == "ready"
     assert any("Expired FINANCE lease reclaimed" in item["body"] for item in queue._comments)
+
+
+def test_worker_accepts_all_sixteen_registered_agent_names():
+    assert len(AGENT_OPERATIONS) == 16
+    for agent in AGENT_OPERATIONS:
+        worker = AgentWorker(agent, FakeQueue())
+        assert worker.agent == agent
