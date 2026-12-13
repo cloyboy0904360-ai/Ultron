@@ -1,4 +1,4 @@
-name: ULTRON Six-Agent Runtime
+name: ULTRON Sixteen-Agent Runtime
 
 on:
   schedule:
@@ -19,9 +19,9 @@ jobs:
     timeout-minutes: 5
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 16
       matrix:
-        agent: [NOVA, FORGE, SALES, OPS, FINANCE, PIXEL]
+        agent: [NOVA, FORGE, SALES, SEO, OPS, FINANCE, PIXEL, GUARDIAN, PM, PRODUCT, SOURCING, PRICING, CUSTOMER, GROWTH, ANALYTICS, AUTOMATION]
     concurrency:
       group: ultron-agent-${{ matrix.agent }}
       cancel-in-progress: false
