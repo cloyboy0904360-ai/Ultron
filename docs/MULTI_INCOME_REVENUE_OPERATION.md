@@ -136,7 +136,7 @@ The first service may be called LIVE only after the customer has approved the sc
 As checked on 13 December 2026:
 - Make scenario **ULTRON — Central Agent Heartbeat** is active in the newer Make account.
 - Four automatic executions succeeded and four records were captured in the **ULTRON Agent Heartbeats** data store.
-- The latest four check-ins reported REVENUE = COMPLETED, OPERATIONS = COMPLETED, FINANCE_CONTROL = COMPLETED and COMMERCE = BLOCKED.
+- The latest four check-ins reported REVENUE = COMPLETED, OPERATIONS = COMPLETED, FINANCE_CONTROL = COMPLETED and COMMERCE = BLOCKED. The COMMERCE result came from an intentional internal product-quality smoke test with an empty evidence list; the handler correctly listed six missing evidence fields and set `listing_ready = false`. This is an expected safety-gate result, not proof of a runtime outage.
 - These records verify four core-worker check-ins only. They do not prove all sixteen capabilities are individually running, that every business integration works, or that a revenue service is live.
 - Shopify, eBay, Stripe, prospecting, customer communications and fulfilment must each be verified independently before use.
 
