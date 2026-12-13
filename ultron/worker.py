@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import uuid
@@ -12,6 +13,7 @@ from typing import Any
 from ultron.agents import AGENT_OPERATIONS, execute_task
 from ultron.commands import parse_command
 from ultron.github_queue import GitHubAPIError, GitHubQueue
+from ultron.knowledge import KnowledgeStore
 
 FENCE = chr(96) * 3
 TASK_BLOCK = re.compile(re.escape(FENCE + "ultron-task") + r"\s*(\{.*?\})\s*" + re.escape(FENCE), re.DOTALL)
@@ -57,6 +59,33 @@ class AgentWorker:
         self.queue = queue
         if self.agent not in AGENT_OPERATIONS:
             raise ValueError("unknown ULTRON agent")
+
+    def _write_shared_handover(
+        self, source_issue: int, operation: str, status: str, run_id: str
+    ) -> dict[str, Any]:
+        configured_issue = os.environ.get("ULTRON_KNOWLEDGE_ISSUE_NUMBER")
+        if not configured_issue:
+            return {"status": "DISABLED"}
+        try:
+            knowledge_issue = int(configured_issue)
+            record = KnowledgeStore(self.queue).append(
+                knowledge_issue,
+                self.agent,
+                "handover",
+                {
+                    "source_issue": source_issue,
+                    "operation": operation,
+                    "status": status,
+                    "run_id": run_id,
+                },
+            )
+            return {"status": "WRITTEN", "record_id": record["record_id"]}
+        except (ValueError, TypeError, GitHubAPIError) as exc:
+            return {
+                "status": "FAILED",
+                "error_type": type(exc).__name__,
+                "error": str(exc)[:500],
+            }
 
     def _recover_stale_leases(self) -> None:
         for issue in self.queue.list_issues(self.agent, "running"):
@@ -111,10 +140,14 @@ class AgentWorker:
                 "conflict_resolutions": list(command.conflict_resolutions),
                 "conflict_directives": list(command.conflict_directives),
             }
+            shared_handover = self._write_shared_handover(
+                number, result.operation, result.status, run_id
+            )
             evidence = {
                 "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
                 "command": command_evidence,
                 "operation": result.operation, "status": result.status, "output": result.output,
+                "shared_handover": shared_handover,
                 "completed_at": utc_now().isoformat(),
             }
             encoded = json.dumps(evidence, ensure_ascii=False, separators=(",", ":"))
@@ -125,7 +158,10 @@ class AgentWorker:
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': result.status})} -->\n"
                 f"**ULTRON {self.agent} evidence**\n\n{FENCE}json\n{json.dumps(evidence, ensure_ascii=False, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "verified" if result.status == "COMPLETED" else "blocked")
-            return {"agent": self.agent, "status": result.status, "issue": number, "run_id": run_id}
+            return {
+                "agent": self.agent, "status": result.status, "issue": number, "run_id": run_id,
+                "shared_handover": shared_handover,
+            }
         except (ValueError, TypeError, PermissionError, GitHubAPIError) as exc:
             failure = {
                 "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
