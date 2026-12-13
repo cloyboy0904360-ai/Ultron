@@ -1,4 +1,4 @@
-"""One-shot GitHub Actions worker entry point for one ULTRON agent."""
+"""One-shot GitHub Actions worker for one of ULTRON's four core agents."""
 from __future__ import annotations
 
 import argparse
