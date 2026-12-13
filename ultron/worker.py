@@ -56,7 +56,7 @@ class AgentWorker:
         self.agent = agent.upper()
         self.queue = queue
         if self.agent not in AGENT_OPERATIONS:
-            raise ValueError("unknown ULTRON agent")
+            raise ValueError("unknown ULTRON core agent")
 
     def _recover_stale_leases(self) -> None:
         for issue in self.queue.list_issues(self.agent, "running"):
