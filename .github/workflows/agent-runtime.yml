@@ -5,27 +5,45 @@ on:
     - cron: "*/15 * * * *"
   workflow_dispatch:
   issues:
-    types: [labeled, reopened]
+    types: [labeled]
 
 permissions:
   contents: read
   issues: write
 
 jobs:
-  agent:
+  issue_worker:
     if: >-
-      github.event_name != 'issues' ||
+      github.event_name == 'issues' &&
+      github.event.action == 'labeled' &&
+      startsWith(github.event.label.name, 'agent:') &&
       (
-        (
-          github.event.action == 'reopened' ||
-          github.event.label.name == format('agent:{0}', matrix.agent)
-        ) &&
-        (
-          github.event.issue.author_association == 'OWNER' ||
-          github.event.issue.author_association == 'COLLABORATOR' ||
-          github.event.issue.author_association == 'MEMBER'
-        )
+        github.event.issue.author_association == 'OWNER' ||
+        github.event.issue.author_association == 'COLLABORATOR' ||
+        github.event.issue.author_association == 'MEMBER'
       )
+    name: Issue task worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: ultron-issue-worker-${{ github.event.label.name }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the labelled agent
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ULTRON_AGENT_LABEL: ${{ github.event.label.name }}
+        run: python -m ultron.worker --agent "${ULTRON_AGENT_LABEL#agent:}"
+
+  scheduled_workers:
+    if: github.event_name != 'issues'
     name: ${{ matrix.agent }} worker
     runs-on: ubuntu-latest
     timeout-minutes: 5
