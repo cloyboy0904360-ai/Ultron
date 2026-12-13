@@ -13,7 +13,17 @@ permissions:
 
 jobs:
   agent:
-    if: (github.event_name != 'issues' || github.event.action != 'labeled' || github.event.label.name == 'status:ready' || startsWith(github.event.label.name, 'agent:')) && (github.event_name != 'issues' || github.event.issue.author_association == 'OWNER' || github.event.issue.author_association == 'COLLABORATOR' || github.event.issue.author_association == 'MEMBER')
+    if: >-
+      github.event_name != 'issues' ||
+      (
+        contains(github.event.issue.labels.*.name, format('agent:{0}', matrix.agent)) &&
+        contains(github.event.issue.labels.*.name, 'status:ready') &&
+        (
+          github.event.issue.author_association == 'OWNER' ||
+          github.event.issue.author_association == 'COLLABORATOR' ||
+          github.event.issue.author_association == 'MEMBER'
+        )
+      )
     name: ${{ matrix.agent }} worker
     runs-on: ubuntu-latest
     timeout-minutes: 5
