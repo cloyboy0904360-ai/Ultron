@@ -181,3 +181,21 @@ def test_worker_does_not_publish_handover_before_oversized_evidence_is_rejected(
 
     assert result["status"] == "FAILED"
     assert not any("ULTRON_KNOWLEDGE" in item["body"] for item in queue._comments)
+
+
+def test_worker_does_not_publish_handover_when_task_evidence_cannot_be_saved(monkeypatch):
+    from ultron.github_queue import GitHubAPIError
+
+    class FailingEvidenceQueue(FakeQueue):
+        def add_comment(self, issue_number, body):
+            if "ULTRON_COMMAND" in body:
+                raise GitHubAPIError("evidence comment unavailable")
+            super().add_comment(issue_number, body)
+
+    monkeypatch.setenv("ULTRON_KNOWLEDGE_ISSUE_NUMBER", "9001")
+    queue = FailingEvidenceQueue()
+
+    result = AgentWorker("FINANCE", queue).run_once()
+
+    assert result["status"] == "FAILED"
+    assert not any("ULTRON_KNOWLEDGE" in item["body"] for item in queue._comments)
