@@ -70,3 +70,14 @@ def test_cycle_processes_at_most_one_task_per_agent():
 
     assert len(result["agents"]) == 16
     assert len(queue.calls) == 32
+
+
+def test_cycle_rejects_unsupported_multi_task_limit():
+    controller = Controller(Queue())
+
+    try:
+        controller.run_cycle(max_tasks_per_agent=2)
+    except ValueError as exc:
+        assert "one task per agent" in str(exc).lower()
+    else:
+        raise AssertionError("unsupported multi-task limit must be rejected")
