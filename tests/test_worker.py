@@ -19,7 +19,7 @@ class FakeQueue:
         self._comments = comments or []
 
     def list_issues(self, agent, status):
-        return [self.issue] if agent == "FINANCE" and status == self.issue_status else []
+        return [self.issue] if agent == "FINANCE_CONTROL" and status == self.issue_status else []
 
     def comments(self, issue_number):
         return list(self._comments)
@@ -47,7 +47,7 @@ def test_worker_parses_command_prefix_and_records_command_evidence():
     task_block = queue.issue["body"]
     queue.issue["body"] = "/code\nReview the calculation implementation.\n\n" + task_block
 
-    result = AgentWorker("FINANCE", queue).run_once()
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once()
 
     assert result["status"] == "COMPLETED"
     evidence = next(item["body"] for item in queue._comments if "ULTRON_RESULT" in item["body"])
@@ -60,7 +60,7 @@ def test_worker_rejects_unknown_command_prefix_before_execution():
     queue = FakeQueue()
     queue.issue["body"] = "/not-a-command\n" + queue.issue["body"]
 
-    result = AgentWorker("FINANCE", queue).run_once()
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once()
 
     assert result["status"] == "FAILED"
     assert queue.issue_status == "failed"
@@ -70,7 +70,7 @@ def test_worker_rejects_unknown_command_prefix_before_execution():
 
 def test_worker_records_evidence_and_marks_verified():
     queue = FakeQueue()
-    result = AgentWorker("FINANCE", queue).run_once()
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once()
     assert result["status"] == "COMPLETED"
     assert queue.issue_status == "verified"
     assert any("ULTRON_RESULT" in item["body"] and "gross_profit_pence" in item["body"] for item in queue._comments)
@@ -79,7 +79,7 @@ def test_worker_records_evidence_and_marks_verified():
 def test_worker_rejects_cross_agent_operation_and_reports_failure():
     queue = FakeQueue()
     queue.issue["body"] = FENCE + "ultron-task\n" + '{"operation":"draft_reply","input":{"lead_context":"x","offer":"y","next_step":"z"}}' + "\n" + FENCE
-    result = AgentWorker("FINANCE", queue).run_once()
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once()
     assert result["status"] == "FAILED"
     assert queue.issue_status == "failed"
     assert any("failure report" in item["body"] for item in queue._comments)
@@ -88,8 +88,8 @@ def test_worker_rejects_cross_agent_operation_and_reports_failure():
 def test_worker_is_idle_when_no_task_is_ready():
     queue = FakeQueue()
     queue.issue_status = "running"
-    result = AgentWorker("FINANCE", queue).run_once()
-    assert result == {"agent": "FINANCE", "status": "IDLE", "processed": 0}
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once()
+    assert result == {"agent": "FINANCE_CONTROL", "status": "IDLE", "processed": 0}
 
 
 def test_worker_reclaims_stale_lease():
@@ -100,14 +100,16 @@ def test_worker_reclaims_stale_lease():
         "body": "<!-- ULTRON_LEASE " + '{"run_id":"old-run"}' + " -->",
         "created_at": old,
     })
-    worker = AgentWorker("FINANCE", queue)
+    worker = AgentWorker("FINANCE_CONTROL", queue)
     worker._recover_stale_leases()
     assert queue.issue_status == "ready"
     assert any("Expired FINANCE lease reclaimed" in item["body"] for item in queue._comments)
 
 
-def test_worker_accepts_all_sixteen_registered_agent_names():
-    assert len(AGENT_OPERATIONS) == 16
+def test_worker_accepts_only_four_core_agent_names():
+    assert set(AGENT_OPERATIONS) == {"REVENUE", "COMMERCE", "OPERATIONS", "FINANCE_CONTROL"}
     for agent in AGENT_OPERATIONS:
         worker = AgentWorker(agent, FakeQueue())
         assert worker.agent == agent
+    with pytest.raises(ValueError, match="unknown ULTRON core agent"):
+        AgentWorker("NOVA", FakeQueue())
