@@ -25,7 +25,12 @@ class KnowledgeStore:
             raise ValueError("payload fields must be exactly source_issue, operation, status and run_id")
         if type(payload["source_issue"]) is not int or payload["source_issue"] < 1:
             raise ValueError("source_issue must be a positive issue number")
-        if payload["operation"] not in set(AGENT_OPERATIONS.values()):
+        allowed_operations = {
+            operation
+            for agent_operations in AGENT_OPERATIONS.values()
+            for operation in agent_operations
+        }
+        if payload["operation"] not in allowed_operations:
             raise ValueError("operation must be registered in the ULTRON allowlist")
         if payload["status"] not in {"COMPLETED", "BLOCKED", "FAILED"}:
             raise ValueError("status must be a known worker result")
