@@ -6,6 +6,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -164,9 +166,25 @@ def send_heartbeat(result: dict[str, Any], agent: str) -> None:
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(request, timeout=10) as response:
-        if response.status < 200 or response.status >= 300:
-            raise RuntimeError(f"heartbeat endpoint returned HTTP {response.status}")
+    last_error: Exception | None = None
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                if response.status < 200 or response.status >= 300:
+                    raise RuntimeError(f"heartbeat endpoint returned HTTP {response.status}")
+                return
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (408, 429) and not 500 <= exc.code <= 599:
+                raise RuntimeError(f"heartbeat endpoint returned HTTP {exc.code}") from None
+            last_error = exc
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            last_error = exc
+        if attempt < MAX_ATTEMPTS:
+            time.sleep(0.5 * attempt)
+    raise RuntimeError(
+        f"heartbeat delivery failed after {MAX_ATTEMPTS} attempts "
+        f"({type(last_error).__name__ if last_error else 'unknown error'})"
+    ) from None
 
 
 def main() -> int:
