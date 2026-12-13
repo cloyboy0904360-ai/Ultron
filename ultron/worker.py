@@ -163,24 +163,18 @@ class AgentWorker:
                 "operation": result.operation, "status": result.status, "output": result.output,
                 "shared_context_status": shared_context["status"],
                 "shared_context": shared_context["records"],
-                "shared_handover": {
-                    "status": "FAILED",
-                    "error_type": "X" * 50,
-                    "error": "x" * 500,
-                },
                 "completed_at": utc_now().isoformat(),
             }
             encoded = json.dumps(evidence, ensure_ascii=False, separators=(",", ":"))
             if len(encoded) > 6000:
                 raise ValueError("task output exceeds the 6000-character evidence limit")
-            shared_handover = self._write_shared_handover(
-                number, result.operation, result.status, run_id
-            )
-            evidence["shared_handover"] = shared_handover
             self.queue.add_comment(number,
                 f"<!-- ULTRON_COMMAND {json.dumps(command_evidence, separators=(',', ':'))} -->\n"
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': result.status})} -->\n"
                 f"**ULTRON {self.agent} evidence**\n\n{FENCE}json\n{json.dumps(evidence, ensure_ascii=False, indent=2)}\n{FENCE}")
+            shared_handover = self._write_shared_handover(
+                number, result.operation, result.status, run_id
+            )
             self.queue.set_status(issue, "verified" if result.status == "COMPLETED" else "blocked")
             return {
                 "agent": self.agent, "status": result.status, "issue": number, "run_id": run_id,
