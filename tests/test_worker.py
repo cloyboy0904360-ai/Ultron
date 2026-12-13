@@ -4,6 +4,7 @@ import pytest
 
 from ultron.agents import AGENT_OPERATIONS
 from ultron.worker import AgentWorker, parse_task
+import ultron.worker as worker_module
 
 FENCE = chr(96) * 3
 
@@ -25,7 +26,12 @@ class FakeQueue:
         return list(self._comments)
 
     def add_comment(self, issue_number, body):
-        self._comments.append({"body": body, "created_at": datetime.now(tz=UTC).isoformat()})
+        self._comments.append({
+            "body": body,
+            "created_at": datetime.now(tz=UTC).isoformat(),
+            "user": {"login": "github-actions[bot]"},
+            "author_association": "NONE",
+        })
 
     def set_status(self, issue, status):
         self.issue_status = status
@@ -143,7 +149,9 @@ def test_worker_reads_recent_shared_handover_context(monkeypatch):
     monkeypatch.setenv("ULTRON_KNOWLEDGE_ISSUE_NUMBER", "9001")
     queue = FakeQueue()
     queue._comments.append({
-        "body": '<!-- ULTRON_KNOWLEDGE {"schema_version":1,"record_id":"r1","agent":"NOVA","kind":"handover","created_at":"2026-12-13T00:00:00+00:00","payload":{"source_issue":7,"operation":"break_down_objective","status":"COMPLETED","run_id":"run-1"}} -->'
+        "body": '<!-- ULTRON_KNOWLEDGE {"schema_version":1,"record_id":"12345678-1234-1234-1234-123456789abc","agent":"NOVA","kind":"handover","created_at":"2026-12-13T00:00:00+00:00","payload":{"source_issue":7,"operation":"break_down_objective","status":"COMPLETED","run_id":"12345678-1234-1234-1234-123456789abc"}} -->',
+        "user": {"login": "github-actions[bot]"},
+        "author_association": "NONE",
     })
 
     result = AgentWorker("FINANCE", queue).run_once()
@@ -156,3 +164,19 @@ def test_worker_reads_recent_shared_handover_context(monkeypatch):
     assert '"shared_context_status": "READ"' in evidence
     assert '"agent": "NOVA"' in evidence
     assert '"source_issue": 7' in evidence
+
+
+def test_worker_does_not_publish_handover_before_oversized_evidence_is_rejected(monkeypatch):
+    class OversizedResult:
+        operation = "calculate_margin"
+        status = "COMPLETED"
+        output = {"large": "x" * 7000}
+
+    monkeypatch.setenv("ULTRON_KNOWLEDGE_ISSUE_NUMBER", "9001")
+    monkeypatch.setattr(worker_module, "execute_task", lambda *args: OversizedResult())
+    queue = FakeQueue()
+
+    result = AgentWorker("FINANCE", queue).run_once()
+
+    assert result["status"] == "FAILED"
+    assert not any("ULTRON_KNOWLEDGE" in item["body"] for item in queue._comments)
