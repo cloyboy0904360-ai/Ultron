@@ -137,3 +137,22 @@ def test_worker_does_not_write_shared_handover_when_not_configured(monkeypatch):
 
     assert result["status"] == "COMPLETED"
     assert not any("ULTRON_KNOWLEDGE" in item["body"] for item in queue._comments)
+
+
+def test_worker_reads_recent_shared_handover_context(monkeypatch):
+    monkeypatch.setenv("ULTRON_KNOWLEDGE_ISSUE_NUMBER", "9001")
+    queue = FakeQueue()
+    queue._comments.append({
+        "body": '<!-- ULTRON_KNOWLEDGE {"schema_version":1,"record_id":"r1","agent":"NOVA","kind":"handover","created_at":"2026-12-13T00:00:00+00:00","payload":{"source_issue":7,"operation":"break_down_objective","status":"COMPLETED","run_id":"run-1"}} -->'
+    })
+
+    result = AgentWorker("FINANCE", queue).run_once()
+
+    assert result["status"] == "COMPLETED"
+    evidence = next(
+        item["body"] for item in queue._comments
+        if "ULTRON_RESULT" in item["body"]
+    )
+    assert '"shared_context_status": "READ"' in evidence
+    assert '"agent": "NOVA"' in evidence
+    assert '"source_issue": 7' in evidence
