@@ -4,10 +4,10 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import sys
-import uuid
 import os
+import sys
 import urllib.request
+import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -177,7 +177,7 @@ def main() -> int:
         result = {"agent": args.agent.upper(), "status": "FAILED", "error": str(exc)[:1000]}
     try:
         send_heartbeat(result, args.agent)
-    except Exception as exc:
+    except (OSError, RuntimeError, ValueError) as exc:
         print(json.dumps({"agent": args.agent.upper(), "status": "HEARTBEAT_FAILED", "error": str(exc)[:500]}))
         return 2
     print(json.dumps(result, ensure_ascii=False))
