@@ -38,7 +38,7 @@ ULTRON has a target network of sixteen role-scoped workers. ULTRON CORE is the c
 
 The shared ledger is GitHub issue #76: https://github.com/cloyboy0904360-ai/Ultron/issues/76. The repository is public, so the ledger stores only non-sensitive operational metadata and source-issue references. Never place customer names, contact details, addresses, payment data, private messages, credentials or tokens in it.
 
-Each worker reads the latest five versioned handover records before executing its deterministic operation, then appends a handover containing only source issue number, role, operation, result status and run ID. The records are available in the worker's evidence for audit and future AI-provider context. The current deterministic handlers do not perform LLM reasoning or autonomously learn from the context.
+Each worker reads the latest five versioned handover records before executing its deterministic operation, then appends a handover containing only source issue number, role, operation, result status and run ID. The latest 100 comments are fetched newest-first; each worker reads the newest five trusted records. The records are available in the worker's evidence for audit and future AI-provider context. The current deterministic handlers do not perform LLM reasoning or autonomously learn from the context.
 
 ## Implementation status
 
@@ -46,7 +46,7 @@ Each worker reads the latest five versioned handover records before executing it
 
 **Sixteen-role and controller feature branch:** `feature/ultron-continuous-controller` contains the sixteen deterministic role handlers, bounded central controller, versioned shared handover store, worker read/write integration, and a single serialized GitHub Actions controller workflow configured for best-effort five-minute cycles. The legacy `--agent` entry point remains supported.
 
-**CI evidence:** GitHub Actions run 49130626722 passed Ruff lint, the full pytest suite and repository policy validation. This verifies code and workflow policy tests, not a live scheduled cycle.
+**CI evidence:** GitHub Actions run 49132002163 passed Ruff lint, the full pytest suite (91 tests) and repository policy validation. This verifies code and workflow policy tests, not a live scheduled cycle.
 
 **Activation status:** the workflow is on a feature branch. GitHub scheduled workflows run from the default branch, so the five-minute schedule is **NOT ACTIVE** until the change is reviewed and merged to the default branch. A real scheduled/event-triggered run, contention test and operational monitoring check are still required.
 
