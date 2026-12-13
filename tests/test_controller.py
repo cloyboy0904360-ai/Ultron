@@ -33,7 +33,7 @@ def test_cycle_visits_all_sixteen_agents_once_in_stable_order():
     assert len(result["agents"]) == 16
     assert [item["agent"] for item in result["agents"]] == list(AGENT_OPERATIONS)
     assert all(item["status"] == "IDLE" for item in result["agents"])
-    assert queue.calls == [(agent, "ready") for agent in AGENT_OPERATIONS]
+    assert queue.calls == [(agent, status) for agent in AGENT_OPERATIONS for status in ("running", "ready")]
 
 
 def test_cycle_isolates_one_agent_failure_and_continues():
