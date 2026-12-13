@@ -66,7 +66,7 @@ class AgentWorker:
             return {"status": "DISABLED", "records": []}
         try:
             knowledge_issue = int(configured_issue)
-            records = KnowledgeStore(self.queue).read(knowledge_issue)[-5:]
+            records = KnowledgeStore(self.queue).read(knowledge_issue)[:5]
             return {"status": "READ", "records": records}
         except (ValueError, TypeError, GitHubAPIError) as exc:
             return {
@@ -110,6 +110,7 @@ class AgentWorker:
             leases = [(c, data) for c, data in leases if data]
             if not leases:
                 continue
+            leases.sort(key=lambda item: item[0].get("created_at", ""))
             lease_comment, lease = leases[-1]
             run_id = lease.get("run_id")
             completed = any(
