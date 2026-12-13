@@ -66,3 +66,7 @@
 - Verification: GitHub Actions run 49132002163 passed Ruff, full pytest (91 tests) and repository policy validation.
 - Not yet verified: scheduled workflow activation (feature branch only), real scheduled cycle, 24/7 uptime, AI-provider execution, Composio/Make orchestration, Shopify/eBay/Stripe live operations.
 - Release remains BLOCKED pending review/merge, runtime verification and external provider/account approvals.
+
+- Platform connection check: Composio connections ACTIVE for GitHub, Tiny Harbour Shopify and Stripe; an existing Make heartbeat webhook/Data Store is active but has zero executions/records; Frooition direct eBay connector is active with 77 cached active listings, but the seller identity is not confirmed as Scottish Pride 369.
+- eBay was not surfaced as a usable Composio custom toolkit in the current profile. No paid eBay API alternatives were used.
+- Make webhook secret `ULTRON_HEARTBEAT_URL` is required by the workflow and has not been verified in GitHub Actions.
