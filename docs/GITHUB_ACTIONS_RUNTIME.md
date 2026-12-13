@@ -1,94 +1,75 @@
-# ULTRON GitHub Actions Runtime (zero-upfront design)
+# ULTRON Sixteen-Agent GitHub Actions Runtime (zero-upfront design)
 
 ## Deployment model
 
-Six workers run as six independent GitHub Actions matrix jobs. Triggers are issue opened/labeled/reopened events, a 15-minute scheduled poll, and manual workflow dispatch.
+Sixteen role workers run as independent GitHub Actions matrix jobs. Triggers are issue opened/labeled/reopened events, a 15-minute scheduled poll and manual workflow dispatch. Each job runs one bounded task and exits; this is event-driven/scheduled execution, not a continuously resident 24/7 service.
 
-Each job runs one bounded task and exits. This is event-driven/scheduled execution, not a continuously running 24/7 process. GitHub-hosted runners are provisioned only for a job. Public-repository standard runner usage is generally available without a paid server, subject to current account limits and GitHub Actions policy.
+The runtime uses the public repository, GitHub Issues as the queue/evidence ledger, the automatically provided `GITHUB_TOKEN`, and Python standard library handlers. It does not require Make, Shopify, eBay, Stripe, supplier or carrier credentials for internal draft/checklist tasks. It does not include paid AI inference.
 
-## Why this is the £0 starting point
+## Sixteen-worker matrix
 
-- Uses the existing public GitHub repository and GitHub Actions.
-- Uses the automatically provided GITHUB_TOKEN; no extra API key or AI-provider subscription is required.
-- Uses GitHub Issues as the durable queue and evidence ledger.
-- Uses Python standard library only in the runtime.
-- Does not require Make, Stripe, Shopify, supplier, or carrier credentials for safe internal tasks.
+The worker matrix is defined in `.github/workflows/agent-runtime.yml` and the operation allowlist in `ultron/agents.py`.
 
-No paid AI inference is included. Initial handlers are deterministic, role-scoped operations: plans, code review checklists, draft-only sales replies/listings, fulfilment readiness checks, and margin calculations. They are not general-purpose language-model agents until an approved model provider is connected.
+| Agent | Operation | Result type |
+| --- | --- | --- |
+| NOVA | `break_down_objective` | Bounded execution plan |
+| FORGE | `code_review_checklist` | Code/security review checklist |
+| SALES | `draft_reply` | Unsent sales reply |
+| SEO | `keyword_brief` | Search research brief; no fabricated metrics |
+| OPS | `fulfilment_readiness` | BLOCKED unless all fulfilment evidence flags are true |
+| FINANCE | `calculate_margin` | GBP calculation using integer pence |
+| PIXEL | `draft_product_listing` | Unpublished listing draft |
+| GUARDIAN | `security_gate` | Missing security controls; no production approval |
+| PM | `prioritise_tasks` | Input-order task sequence |
+| PRODUCT | `product_quality_check` | Product evidence completeness |
+| SOURCING | `supplier_evidence_check` | Supplier evidence completeness |
+| PRICING | `calculate_unit_economics` | Contribution from integer pence inputs |
+| CUSTOMER | `draft_customer_response` | Unsent customer response |
+| GROWTH | `draft_growth_experiment` | Zero-budget experiment draft |
+| ANALYTICS | `summarise_kpis` | KPI calculation from supplied values |
+| AUTOMATION | `workflow_readiness_check` | Workflow control checklist; no activation |
 
-## Live command interface
+Each role has exactly one allowlisted operation in this first expansion. New operations must remain bounded, tested and side-effect-free until a separate approval-gated integration design is reviewed.
 
-The GitHub Actions worker now imports `ultron.commands.parse_command` and parses the issue body before extracting the structured task. Recognised prefix commands, command groups, standard/command mode, and conflict directives are recorded in the worker's evidence comment. An unknown or malformed first prefix fails the task safely; the handler is not called.
+## Task submission
 
-The agent label, not the slash command, selects the responsible worker. Exactly one `agent:<name>` label must be present, alongside `status:ready`. The structured `ultron-task` JSON block selects one allowlisted operation for that agent.
+Create a GitHub issue authored by a repository owner, collaborator or member. Apply exactly one `agent:<name>` label and `status:ready`. Include a human-readable description and one fenced `ultron-task` JSON block.
 
-**Important execution boundary:** slash commands are parsed and recorded as request metadata. The current deterministic Python handlers do not interpret free-form natural language, invoke an LLM, or apply style directives to their output. The JSON operation and input are the executable task contract. The free-text description is retained for human context only.
-
-## Task submission format
-
-Create an issue authored by the repository owner, collaborator, or member. Add exactly one agent label and `status:ready`. Start the body with one or more registered slash commands (or omit them for standard mode), add a human-readable description, and include the structured task block.
-
-Example issue body:
+Example for SEO:
 
 ```text
-/code /brief Review the margin calculation for arithmetic and validation defects.
+Prepare a search brief for UK pet travel accessories.
 ```
 
 ```ultron-task
 {
-  "operation": "calculate_margin",
+  "operation": "keyword_brief",
   "input": {
-    "revenue_pence": 900,
-    "cost_pence": 300,
-    "fees_pence": 50
+    "seed_topic": "UK pet travel accessories",
+    "audience": "UK dog owners"
   }
 }
 ```
 
-For this example, apply `agent:finance` and `status:ready`. The worker records the `/code` and `/brief` metadata, then executes only the FINANCE allowlisted `calculate_margin` operation using the JSON values.
+The agent label selects the worker. The operation allowlist selects the handler. Slash commands are parsed as request metadata; they do not change permissions or execute arbitrary instructions.
 
-## Six-agent operation allowlist
+## Queue lifecycle and evidence
 
-| Agent | Required issue label | Operation | Effect |
-| --- | --- | --- | --- |
-| NOVA | `agent:nova` | `break_down_objective` | Produces a bounded execution plan |
-| FORGE | `agent:forge` | `code_review_checklist` | Produces a code/security review checklist |
-| SALES | `agent:sales` | `draft_reply` | Produces a draft only; never sends |
-| OPS | `agent:ops` | `fulfilment_readiness` | Checks evidence flags; never dispatches |
-| FINANCE | `agent:finance` | `calculate_margin` | Calculates GBP margin using integer pence |
-| PIXEL | `agent:pixel` | `draft_product_listing` | Produces a listing draft; never publishes |
+READY -> RUNNING -> VERIFIED. Missing evidence moves a task to BLOCKED; exceptions move it to FAILED. Workers record a lease, attempt number, run ID, command metadata, result/failure JSON and timestamps in issue comments. Each agent has a concurrency group; retries are bounded. A stale lease may be reclaimed after 30 minutes.
 
-Agent labels are the routing authority. The operation allowlist in `ultron.agents` is the execution authority. A slash command cannot change either boundary.
+GitHub Issues does not provide a transactional lease primitive. The first runtime therefore remains restricted to side-effect-free operations. No external payment, order, message, shipment or irreversible action is permitted.
 
-## Queue lifecycle
+## Security and approvals
 
-READY -> RUNNING -> VERIFIED. Missing evidence moves a task to BLOCKED; exceptions move it to FAILED. Workers record a lease, attempt number, result/failure JSON, command metadata, and timestamps in issue comments. A lease older than 30 minutes with no result is requeued. Each worker processes at most one issue per run.
+- Workflow permissions are `contents:read` and `issues:write`.
+- Only repository owners, collaborators and members can submit eligible tasks.
+- Exactly one agent label is required.
+- Credentials and customer secrets must not be placed in issue bodies, logs, docs or source.
+- No spend, payment, refund, supplier order, customer message, publication or production deployment is permitted by these handlers.
+- A passing checklist is not a substitute for human approval or a provider's own verification.
 
-Each agent has a concurrency group so its own jobs do not overlap. Different agents can execute concurrently. Operations are allowlisted and side-effect-free. GitHub Issues does not provide a transactional lease primitive, so no external payment, order, message, shipment, or irreversible operation is allowed in this first runtime.
+## Verification status and limits
 
-## Retry and duplicate controls
+The original six-worker runtime is merged to main and has controlled smoke-test evidence. The sixteen-worker expansion on `feature/ultron-16-agent-runtime` adds ten handlers, expands the matrix and adds tests. It remains **NOT VERIFIED** until the branch's CI and security checks pass and the changes are reviewed.
 
-- Per-agent Actions concurrency prevents overlapping jobs for the same worker.
-- Issue status changes to running before task execution.
-- Run ID and attempt marker are recorded before execution.
-- Maximum three manual attempts are accepted; after that the task remains failed.
-- Crashed runs are eligible for lease recovery after 30 minutes.
-- Side-effect-free operations reduce duplicate execution risk.
-
-## Security
-
-- Workflow permissions are contents:read and issues:write only.
-- No repository write, deployment, payment, supplier, or customer-message credentials are requested.
-- GITHUB_TOKEN is passed only through the Actions secret context.
-- Only issues authored by repository owners, collaborators, or members are eligible for execution; this prevents arbitrary public users from injecting queue tasks.
-- Do not put customer secrets, payment credentials, or unnecessary personal data in task bodies.
-- Evidence is bounded to 6,000 characters.
-- Review any new operation before adding it to the allowlist.
-
-## Operational limits and next gate
-
-- Scheduled runs can be delayed by GitHub; the system is not real-time.
-- Public runner availability is subject to GitHub Actions policy and fair-use limits.
-- The six jobs are independent worker executions, but task intelligence is deterministic rather than LLM-powered.
-- GitHub Actions logs and issue comments provide evidence; alerting and long-term metrics are not yet configured.
-- Production commerce actions remain blocked by the production release gate.
+No paid AI inference is included. These handlers are deterministic operations, not general-purpose LLM agents. A 15-minute scheduled trigger is not proof of uninterrupted 24/7 availability. Scheduled recurrence, live lease recovery, concurrency under contention, monitoring/alerting, payment/fulfilment adapters and end-to-end commerce tests remain separate gates. Production remains BLOCKED.
