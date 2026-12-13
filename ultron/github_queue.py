@@ -81,7 +81,10 @@ class GitHubQueue:
         return eligible
 
     def comments(self, issue_number: int) -> list[dict[str, Any]]:
-        return self._request("GET", f"/issues/{issue_number}/comments?per_page=100")
+        return self._request(
+            "GET",
+            f"/issues/{issue_number}/comments?per_page=100&sort=created&direction=desc",
+        )
 
     def add_comment(self, issue_number: int, body: str) -> None:
         self._request("POST", f"/issues/{issue_number}/comments", {"body": body})
