@@ -177,10 +177,19 @@ class AgentWorker:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--agent", required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--agent")
+    mode.add_argument("--controller", action="store_true")
     args = parser.parse_args()
     try:
-        result = AgentWorker(args.agent, GitHubQueue.from_environment()).run_once()
+        queue = GitHubQueue.from_environment()
+        if args.controller:
+            from ultron.controller import Controller
+
+            result = Controller(queue).run_cycle()
+            print(json.dumps(result, ensure_ascii=False))
+            return 0 if result["status"] == "COMPLETED" else 1
+        result = AgentWorker(args.agent, queue).run_once()
         print(json.dumps(result, ensure_ascii=False))
         return 0 if result["status"] != "FAILED" else 1
     except (GitHubAPIError, ValueError, TypeError, PermissionError) as exc:
