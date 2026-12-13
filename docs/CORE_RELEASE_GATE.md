@@ -10,9 +10,10 @@ The repository is a tested foundation, not a live commerce operating system. The
 
 | Gate | Required evidence | Current status |
 | --- | --- | --- |
-| Core controller | Secure runtime, validated configuration, task lifecycle, crash recovery and health checks | BLOCKED — full always-on controller not implemented |
-| Sixteen role workers | Separate queues, worker identities, permissions, leases, retries, tests and audit records | PARTIAL — six baseline workers have smoke evidence; ten additional handlers and the sixteen-job matrix are in an unverified feature branch |
-| AI execution adapters | Approved provider, credentials in secret storage, rate limits and failure handling | BLOCKED — no AI provider connected; current handlers are deterministic |
+| Core controller | Secure runtime, validated configuration, task lifecycle, crash recovery and health checks | PARTIAL — bounded controller and best-effort five-minute workflow configured on a feature branch; schedule is not active until merge and has not been runtime-verified |
+| Sixteen role workers | Separate queues, worker identities, permissions, leases, retries, tests and audit records | PARTIAL — sixteen deterministic role handlers and controller tests pass CI on `feature/ultron-continuous-controller`; full live acceptance and default-branch activation remain outstanding |
+| Shared knowledge | Cross-agent handovers, versioning, safe retention and access controls | PARTIAL — issue #76 ledger and worker read/write tests pass CI; public ledger accepts non-sensitive metadata only; live scheduled exchange is not yet verified |
+| AI execution adapters | Approved provider, credentials in secret storage, rate limits and failure handling | BLOCKED — no approved AI provider connected; current handlers are deterministic, not AI reasoning agents |
 | Payment | Provider adapter, signed webhook verification, idempotency, amount/currency/order matching and settlement reconciliation | BLOCKED — no live provider adapter |
 | Fulfilment | Supplier/carrier adapter, verified dispatch response and delivery confirmation | BLOCKED — no live provider adapter |
 | Inventory | Authoritative supplier stock, price and availability checks; reservation and rollback | BLOCKED — no live supplier feed |
@@ -41,13 +42,13 @@ Before calling all sixteen agents operational, prove each worker independently:
 7. Passes unit, integration, concurrency and recovery tests.
 8. Runs successfully through the actual scheduled/event-triggered workflow.
 
-The ten new role handlers must pass CI before merge. A passing handler test is not evidence of an LLM-powered agent or live external integration.
+The sixteen-role/controller feature branch passed Ruff, the full pytest suite and repository policy validation in GitHub Actions run 49130626722. The recurring workflow is configured for five-minute best-effort cycles, but the workflow is not active until merged to the default branch. After merge, verify an actual scheduled or issue-triggered run, shared-ledger writes/reads, contention behavior and safe recovery. A passing handler test is not evidence of an LLM-powered agent or live external integration.
 
 ## Deployment sequence
 
-1. Complete and review the sixteen-worker runtime.
-2. Pass unit, integration, concurrency, security and recovery tests.
-3. Verify scheduled recurrence and operational monitoring.
+1. Review and merge the sixteen-role/controller feature branch to the default branch after approval.
+2. Verify an actual scheduled or issue-triggered controller run and shared-ledger exchange.
+3. Pass unit, integration, concurrency, security and recovery tests.
 4. Configure development and staging credentials without exposing secrets.
 5. Connect one payment provider and one fulfilment provider in test mode.
 6. Verify signed webhooks, idempotency, stock reservation, refund/error handling and reconciliation.
