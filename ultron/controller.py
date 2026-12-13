@@ -67,6 +67,7 @@ class Controller:
                     "processed": result.get("processed", 1 if result.get("issue") else 0),
                     "issue": result.get("issue"),
                     "run_id": result.get("run_id"),
+                    "shared_context_status": result.get("shared_context_status", "DISABLED"),
                     "shared_handover_status": shared_handover.get("status", "DISABLED"),
                 })
             except RECOVERABLE_AGENT_ERRORS as exc:
@@ -80,6 +81,7 @@ class Controller:
 
         failed = any(
             item["status"] in {"FAILED", "BLOCKED"}
+            or item.get("shared_context_status") == "FAILED"
             or item.get("shared_handover_status") == "FAILED"
             for item in outcomes
         )
