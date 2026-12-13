@@ -34,6 +34,8 @@ def test_legacy_single_agent_cli_remains_supported(monkeypatch, capsys):
         def run_once(self):
             return {"agent": self.agent, "status": "COMPLETED"}
 
+    heartbeat_calls = []
+    monkeypatch.setattr(worker, "send_heartbeat", lambda result, agent: heartbeat_calls.append((result, agent)), raising=False)
     monkeypatch.setattr(worker, "AgentWorker", FakeWorker)
     monkeypatch.setattr(worker.GitHubQueue, "from_environment", lambda: object())
     monkeypatch.setattr(sys, "argv", ["ultron.worker", "--agent", "FINANCE"])
@@ -53,6 +55,7 @@ def test_recurring_workflow_uses_controller_and_public_ledger():
     assert 'cron: "*/5 * * * *"' in workflow
     assert "python -m ultron.worker --controller" in workflow
     assert 'ULTRON_KNOWLEDGE_ISSUE_NUMBER: "76"' in workflow
+    assert "ULTRON_HEARTBEAT_URL: ${{ secrets.ULTRON_HEARTBEAT_URL }}" in workflow
     assert "contents: read" in workflow
     assert "issues: write" in workflow
     assert "author_association" in workflow
