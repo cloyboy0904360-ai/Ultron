@@ -30,7 +30,7 @@ class KnowledgeStore:
             for agent_operations in AGENT_OPERATIONS.values()
             for operation in agent_operations
         }
-        if payload["operation"] not in allowed_operations:
+        if payload["operation"] != "heartbeat" and payload["operation"] not in allowed_operations:
             raise ValueError("operation must be registered in the ULTRON allowlist")
         if payload["status"] not in {"COMPLETED", "BLOCKED", "FAILED"}:
             raise ValueError("status must be a known worker result")
