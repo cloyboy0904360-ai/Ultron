@@ -41,4 +41,11 @@ Platform connection check:
 - Composio: GitHub, Tiny Harbour Shopify and ULTRON Stripe connections ACTIVE.
 - Make: existing active ULTRON heartbeat receiver and Data Store found; 0 executions and 0 records.
 - eBay: direct Frooition Toolkit Free connection active; 77 active listings in cache; identity as Scottish Pride 369 still needs confirmation.
-- ULTRON runtime Composio credentials and GitHub Actions secret `ULTRON_HEARTBEAT_URL` are NOT VERIFIED.
+- GitHub Actions secret `ULTRON_HEARTBEAT_URL` is configured and its presence verified; the URL value remains encrypted.
+- Make Free allowance: 1,000 operations/month, 0 used. The six-hour heartbeat guard estimates about 360 module operations/month.
+- ULTRON runtime's own Composio credentials remain NOT VERIFIED.
+
+Make cost control:
+- Controller cycles are scheduled every five minutes; Make monitoring heartbeat is limited to one per six hours using a shared-ledger dedupe record.
+- This estimates about 120 Make scenario executions/month and about 360 module operations at three modules per execution, within the reported 1,000-operation Free allowance.
+- No successful webhook execution has yet been recorded; verify after the controller workflow is activated on the default branch.
