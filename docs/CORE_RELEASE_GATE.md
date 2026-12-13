@@ -12,7 +12,8 @@ The repository is a tested foundation, not a live commerce operating system. The
 | --- | --- | --- |
 | Core controller | Secure runtime, validated configuration, task lifecycle, crash recovery and health checks | PARTIAL — bounded controller and best-effort five-minute workflow configured on a feature branch; schedule is not active until merge and has not been runtime-verified |
 | Sixteen role workers | Separate queues, worker identities, permissions, leases, retries, tests and audit records | PARTIAL — sixteen deterministic role handlers and controller tests pass CI on `feature/ultron-continuous-controller`; full live acceptance and default-branch activation remain outstanding |
-| Shared knowledge | Cross-agent handovers, versioning, safe retention and access controls | PARTIAL — issue #76 ledger and worker read/write tests pass CI; public ledger accepts non-sensitive metadata only; live scheduled exchange is not yet verified |
+| Shared knowledge | Cross-agent handovers, versioning, safe retention and access controls | PARTIAL — issue #76 ledger, trusted-author filtering and allowlisted metadata pass CI; live scheduled exchange is not yet verified |
+| Make heartbeat | Cycle heartbeat, durable event record and monitoring | PARTIAL — existing active Make webhook/Data Store found; zero executions/records; GitHub secret `ULTRON_HEARTBEAT_URL` not verified |
 | AI execution adapters | Approved provider, credentials in secret storage, rate limits and failure handling | BLOCKED — no approved AI provider connected; current handlers are deterministic, not AI reasoning agents |
 | Payment | Provider adapter, signed webhook verification, idempotency, amount/currency/order matching and settlement reconciliation | BLOCKED — no live provider adapter |
 | Fulfilment | Supplier/carrier adapter, verified dispatch response and delivery confirmation | BLOCKED — no live provider adapter |
@@ -42,7 +43,7 @@ Before calling all sixteen agents operational, prove each worker independently:
 7. Passes unit, integration, concurrency and recovery tests.
 8. Runs successfully through the actual scheduled/event-triggered workflow.
 
-The sixteen-role/controller feature branch passed Ruff, the full pytest suite and repository policy validation in GitHub Actions run 49132002163 (91 tests). The recurring workflow is configured for five-minute best-effort cycles, but the workflow is not active until merged to the default branch. After merge, verify an actual scheduled or issue-triggered run, shared-ledger writes/reads, contention behavior and safe recovery. A passing handler test is not evidence of an LLM-powered agent or live external integration.
+The sixteen-role/controller feature branch passed Ruff, the full pytest suite and repository policy validation in GitHub Actions run 49132845281 (92 tests). The recurring workflow is configured for five-minute best-effort cycles, but the workflow is not active until merged to the default branch. After merge, verify an actual scheduled or issue-triggered run, shared-ledger writes/reads, contention behavior and safe recovery. A passing handler test is not evidence of an LLM-powered agent or live external integration.
 
 ## Deployment sequence
 
