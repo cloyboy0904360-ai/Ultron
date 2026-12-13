@@ -8,6 +8,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+AGENT_LABELS: dict[str, tuple[str, ...]] = {
+    "REVENUE": ("agent:nova", "agent:sales", "agent:seo", "agent:growth", "agent:customer"),
+    "COMMERCE": ("agent:product", "agent:sourcing", "agent:pricing", "agent:pixel", "agent:ops"),
+    "OPERATIONS": ("agent:forge", "agent:pm", "agent:automation"),
+    "FINANCE_CONTROL": ("agent:finance", "agent:guardian", "agent:analytics"),
+}
+
 AGENT_OPERATIONS: dict[str, frozenset[str]] = {
     "REVENUE": frozenset({
         "break_down_objective", "draft_reply", "keyword_brief",
