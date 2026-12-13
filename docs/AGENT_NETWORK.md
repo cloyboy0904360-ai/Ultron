@@ -34,13 +34,23 @@ ULTRON has a target network of sixteen role-scoped workers. ULTRON CORE is the c
 - Role allowlists in `ultron/agents.py` are the execution authority; issue labels select the worker.
 - No task may send customer messages, publish listings, spend money, process live payments, place orders or dispatch goods.
 
+## Shared handover ledger
+
+The shared ledger is GitHub issue #76: https://github.com/cloyboy0904360-ai/Ultron/issues/76. The repository is public, so the ledger stores only non-sensitive operational metadata and source-issue references. Never place customer names, contact details, addresses, payment data, private messages, credentials or tokens in it.
+
+Each worker reads the latest five versioned handover records before executing its deterministic operation, then appends a handover containing only source issue number, role, operation, result status and run ID. The records are available in the worker's evidence for audit and future AI-provider context. The current deterministic handlers do not perform LLM reasoning or autonomously learn from the context.
+
 ## Implementation status
 
 **Main branch baseline:** six workers were merged in PR #27. Smoke issues #28–#33 recorded five completed deterministic handlers and one expected OPS BLOCKED result with no dispatch.
 
-**Sixteen-agent expansion:** the feature branch `feature/ultron-16-agent-runtime` adds the ten missing role handlers, registers all sixteen roles in the worker, expands the GitHub Actions matrix and adds handler/registration tests. This branch is **NOT VERIFIED** until CI completes and the changes are reviewed and merged. Do not describe all sixteen as operational before that evidence exists.
+**Sixteen-role and controller feature branch:** `feature/ultron-continuous-controller` contains the sixteen deterministic role handlers, bounded central controller, versioned shared handover store, worker read/write integration, and a single serialized GitHub Actions controller workflow configured for best-effort five-minute cycles. The legacy `--agent` entry point remains supported.
 
-The handlers are deterministic and side-effect-free, not LLM-powered agents. GitHub Actions is event-driven/scheduled execution, not a continuously resident 24/7 service. Scheduled recurrence, stale-lease recovery under real workflow execution, concurrency under contention and full acceptance testing remain separate verification gates.
+**CI evidence:** GitHub Actions run 49130626722 passed Ruff lint, the full pytest suite and repository policy validation. This verifies code and workflow policy tests, not a live scheduled cycle.
+
+**Activation status:** the workflow is on a feature branch. GitHub scheduled workflows run from the default branch, so the five-minute schedule is **NOT ACTIVE** until the change is reviewed and merged to the default branch. A real scheduled/event-triggered run, contention test and operational monitoring check are still required.
+
+The handlers remain deterministic and side-effect-free, not LLM-powered agents. GitHub Actions is best-effort scheduled execution, not a guaranteed continuously resident 24/7 service.
 
 ## Production boundaries
 
