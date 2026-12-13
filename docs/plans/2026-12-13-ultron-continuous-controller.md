@@ -81,33 +81,33 @@ git commit -m "feat: add bounded ULTRON controller"
 - Produces: `KnowledgeStore(queue).append(issue_number, agent, kind, payload) -> dict` and `KnowledgeStore.read(issue_number, kind=None) -> list[dict]`.
 - Evidence records include schema version, agent, kind, timestamp and payload; the issue comment remains the durable source of truth.
 
-- [ ] **Step 1: Add the focused failing test**
+- [x] **Step 1: Add the focused failing test**
 
 Test that a valid handover is serialised as a marked JSON record, can be read back with its originating agent and kind, unrelated comments are ignored, malformed records are skipped without hiding valid records, and records for another issue are never returned.
 
-- [ ] **Step 2: Verify the relevant failure**
+- [x] **Step 2: Verify the relevant failure**
 
 Run: `pytest -q tests/test_knowledge.py`
 
 Expected: import or missing-interface failure proving the shared evidence store does not exist yet.
 
-- [ ] **Step 3: Implement the minimum behavior**
+- [x] **Step 3: Implement the minimum behavior**
 
 Implement a GitHub-comment-backed append/read store using a versioned marker. Do not store credentials, personal customer data, payment details or secrets. Add worker evidence references only; do not allow one agent to execute another agent's operation.
 
-- [ ] **Step 4: Verify the focused pass**
+- [x] **Step 4: Verify the focused pass**
 
 Run: `pytest -q tests/test_knowledge.py`
 
 Expected: all round-trip, filtering and malformed-record assertions pass.
 
-- [ ] **Step 5: Run the affected integration check**
+- [x] **Step 5: Run the affected integration check**
 
 Run: `pytest -q tests/test_worker.py tests/test_github_queue.py tests/test_knowledge.py`
 
 Expected: worker evidence remains structured and existing role permission tests remain unchanged.
 
-- [ ] **Step 6: Commit the passing deliverable**
+- [x] **Step 6: Commit the passing deliverable**
 
 ```bash
 git add ultron/knowledge.py ultron/worker.py tests/test_knowledge.py
@@ -128,21 +128,21 @@ git commit -m "feat: add shared agent handover evidence"
 - Produces: a bounded scheduled/event-triggered controller cycle, per-cycle health summary and updated release-gate evidence.
 - Scheduled execution is best-effort and may be delayed or disabled by GitHub; it is not a continuously resident process.
 
-- [ ] **Step 1: Add the focused failing test**
+- [x] **Step 1: Add the focused failing test**
 
 Add tests for the controller CLI selection and workflow policy: the controller mode invokes one bounded cycle; the legacy `--agent` mode remains supported; no workflow permission expands beyond contents read and issues write; and the workflow retains manual dispatch and trusted issue event filters.
 
-- [ ] **Step 2: Verify the relevant failure**
+- [x] **Step 2: Verify the relevant failure**
 
 Run: `pytest -q tests/test_controller.py`
 
 Expected: the new CLI/workflow contract fails before implementation.
 
-- [ ] **Step 3: Implement the minimum behavior**
+- [x] **Step 3: Implement the minimum behavior**
 
 Wire the controller mode into the runtime and set a best-effort recurring schedule no more frequent than GitHub's supported schedule interval. Keep per-agent concurrency, fail-fast disabled, bounded job timeouts, least-privilege permissions and manual dispatch. Do not activate Shopify, eBay, Stripe, Gmail or supplier write actions in this workflow.
 
-- [ ] **Step 4: Verify the focused pass**
+- [x] **Step 4: Verify the focused pass**
 
 Run: `pytest -q tests/test_controller.py`
 
@@ -154,7 +154,7 @@ Run: `ruff check . && pytest -q && python scripts/validate_repository.py`
 
 Expected: zero lint errors, all tests pass, repository policy validation passes. Then inspect the actual GitHub Actions run and logs before marking the recurring cycle WORKING.
 
-- [ ] **Step 6: Commit the passing deliverable**
+- [x] **Step 6: Commit the passing deliverable**
 
 ```bash
 git add .github/workflows/agent-runtime.yml ultron/worker.py docs/AGENT_NETWORK.md docs/CORE_RELEASE_GATE.md tests/test_controller.py
