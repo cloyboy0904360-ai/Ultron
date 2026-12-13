@@ -8,7 +8,7 @@ import re
 import sys
 import urllib.request
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timedelta
 from typing import Any
 
 from ultron.agents import AGENT_OPERATIONS, execute_task
@@ -196,23 +196,46 @@ class AgentWorker:
             return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
 
 
-def send_heartbeat(result: dict[str, Any], agent: str) -> None:
-    """Send one bounded run summary to the configured Make webhook."""
+def send_heartbeat(result: dict[str, Any], agent: str, queue: Any) -> bool:
+    """Send a Make heartbeat no more than once every six hours."""
+    knowledge_issue_raw = os.environ.get("ULTRON_KNOWLEDGE_ISSUE_NUMBER", "").strip()
+    if not knowledge_issue_raw or queue is None:
+        raise RuntimeError("shared knowledge issue or GitHub queue is not configured")
+    knowledge_issue = int(knowledge_issue_raw)
+    store = KnowledgeStore(queue)
+    now = utc_now()
+    recent = store.read(knowledge_issue, kind="heartbeat")
+    if recent:
+        latest = max(recent, key=lambda record: record.get("created_at", ""))
+        try:
+            last_sent = datetime.fromisoformat(latest["created_at"])
+            if last_sent.tzinfo is None:
+                last_sent = last_sent.replace(tzinfo=UTC)
+            if now - last_sent < timedelta(hours=6):
+                return False
+        except (KeyError, TypeError, ValueError):
+            pass
+
     endpoint = os.environ.get("ULTRON_HEARTBEAT_URL", "").strip()
     if not endpoint:
         raise RuntimeError("ULTRON_HEARTBEAT_URL secret is not configured")
     if not endpoint.startswith("https://"):
         raise RuntimeError("ULTRON_HEARTBEAT_URL must use HTTPS")
+    run_id = result.get("run_id") or result.get("cycle_id")
+    try:
+        uuid.UUID(str(run_id))
+    except (ValueError, TypeError, AttributeError):
+        run_id = str(uuid.uuid4())
     processed = result.get("processed")
     if processed is None:
         processed = sum(item.get("processed", 0) for item in result.get("agents", []))
     payload = {
         "agent": agent.upper(),
         "status": str(result.get("status", "FAILED")),
-        "run_id": str(result.get("run_id", result.get("cycle_id", os.environ.get("GITHUB_RUN_ID", "unknown")))),
+        "run_id": str(run_id),
         "workflow_run_id": os.environ.get("GITHUB_RUN_ID", ""),
         "repository": os.environ.get("GITHUB_REPOSITORY", ""),
-        "observed_at": utc_now().isoformat(),
+        "observed_at": now.isoformat(),
         "processed": int(processed),
     }
     request = urllib.request.Request(
@@ -224,6 +247,18 @@ def send_heartbeat(result: dict[str, Any], agent: str) -> None:
     with urllib.request.urlopen(request, timeout=10) as response:
         if response.status < 200 or response.status >= 300:
             raise RuntimeError(f"heartbeat endpoint returned HTTP {response.status}")
+    store.append(
+        knowledge_issue,
+        "AUTOMATION",
+        "heartbeat",
+        {
+            "source_issue": knowledge_issue,
+            "operation": "heartbeat",
+            "status": "COMPLETED",
+            "run_id": str(run_id),
+        },
+    )
+    return True
 
 
 def main() -> int:
@@ -233,6 +268,7 @@ def main() -> int:
     mode.add_argument("--controller", action="store_true")
     args = parser.parse_args()
     agent = "CONTROLLER" if args.controller else args.agent.upper()
+    queue = None
     try:
         queue = GitHubQueue.from_environment()
         if args.controller:
@@ -244,7 +280,8 @@ def main() -> int:
     except (GitHubAPIError, ValueError, TypeError, PermissionError) as exc:
         result = {"agent": agent, "status": "FAILED", "error": str(exc)[:1000]}
     try:
-        send_heartbeat(result, agent)
+        heartbeat_sent = send_heartbeat(result, agent, queue)
+        result["heartbeat_status"] = "SENT" if heartbeat_sent else "SKIPPED"
     except (OSError, RuntimeError, ValueError) as exc:
         print(json.dumps({"agent": agent, "status": "HEARTBEAT_FAILED", "error": str(exc)[:500]}))
         return 2
