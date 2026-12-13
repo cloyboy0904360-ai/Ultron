@@ -69,4 +69,4 @@
 
 - Platform connection check: Composio connections ACTIVE for GitHub, Tiny Harbour Shopify and Stripe; an existing Make heartbeat webhook/Data Store is active but has zero executions/records; Frooition direct eBay connector is active with 77 cached active listings, but the seller identity is not confirmed as Scottish Pride 369.
 - eBay was not surfaced as a usable Composio custom toolkit in the current profile. No paid eBay API alternatives were used.
-- Make webhook secret `ULTRON_HEARTBEAT_URL` is required by the workflow and has not been verified in GitHub Actions.
+- Make webhook secret `ULTRON_HEARTBEAT_URL` is stored as an encrypted GitHub Actions secret; its name was verified without exposing its value. The Make Free plan is 1,000 operations/month with 0 used; the six-hour heartbeat guard is estimated at 360 module operations/month. No successful webhook execution is verified yet.
