@@ -9,7 +9,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from ultron.agents import execute_task
+from ultron.agents import AGENT_OPERATIONS, execute_task
 from ultron.commands import parse_command
 from ultron.github_queue import GitHubAPIError, GitHubQueue
 
@@ -55,7 +55,7 @@ class AgentWorker:
     def __init__(self, agent: str, queue: GitHubQueue):
         self.agent = agent.upper()
         self.queue = queue
-        if self.agent not in {"NOVA", "FORGE", "SALES", "OPS", "FINANCE", "PIXEL"}:
+        if self.agent not in AGENT_OPERATIONS:
             raise ValueError("unknown ULTRON agent")
 
     def _recover_stale_leases(self) -> None:
