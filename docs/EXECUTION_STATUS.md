@@ -56,3 +56,17 @@
 - GitHub Actions checks on merged PR #8:
   - CI run `42359327140` → success
   - Security run `42359327135` → success
+
+
+## 2026-12-13 — Continuous controller implementation
+
+- Branch: `feature/ultron-continuous-controller`.
+- Implemented: bounded sixteen-role controller, versioned GitHub-issue knowledge store, worker handover write/read, controller CLI, single serialized workflow configured for best-effort five-minute cycles.
+- Shared ledger: issue #76. Public repository; non-sensitive metadata only.
+- Verification: GitHub Actions run 49134610187 passed Ruff, full pytest (94 tests) and repository policy validation.
+- Not yet verified: scheduled workflow activation (feature branch only), real scheduled cycle, 24/7 uptime, AI-provider execution, Composio/Make orchestration, Shopify/eBay/Stripe live operations.
+- Release remains BLOCKED pending review/merge, runtime verification and external provider/account approvals.
+
+- Platform connection check: Composio connections ACTIVE for GitHub, Tiny Harbour Shopify and Stripe; an existing Make heartbeat webhook/Data Store is active but has zero executions/records; Frooition direct eBay connector is active with 77 cached active listings, but the seller identity is not confirmed as Scottish Pride 369.
+- eBay was not surfaced as a usable Composio custom toolkit in the current profile. No paid eBay API alternatives were used.
+- Make webhook secret `ULTRON_HEARTBEAT_URL` is stored as an encrypted GitHub Actions secret; its name was verified without exposing its value. The Make Free plan is 1,000 operations/month with 0 used; the six-hour heartbeat guard is estimated at 360 module operations/month. No successful webhook execution is verified yet.
