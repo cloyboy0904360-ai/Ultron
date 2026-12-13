@@ -151,3 +151,31 @@ def test_send_heartbeat_rejects_non_make_endpoint(monkeypatch):
     monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://example.com/hook")
     with pytest.raises(ValueError, match="Make webhook URL"):
         send_heartbeat({"status": "IDLE"}, "NOVA")
+
+
+def test_send_heartbeat_retries_transient_network_failure(monkeypatch):
+    from urllib.error import URLError
+
+    monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://hook.eu1.make.com/test-secret")
+    class Response:
+        status = 200
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+
+    with patch("time.sleep"):
+        with patch("urllib.request.urlopen", side_effect=[URLError("temporary"), Response()]) as send:
+            send_heartbeat({"status": "IDLE", "processed": 0}, "NOVA")
+    assert send.call_count == 2
+
+
+def test_send_heartbeat_does_not_retry_permanent_http_error(monkeypatch):
+    from urllib.error import HTTPError
+
+    monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://hook.eu1.make.com/test-secret")
+    error = HTTPError("https://hook.eu1.make.com/test-secret", 400, "bad request", {}, None)
+    with patch("urllib.request.urlopen", side_effect=error) as send:
+        with pytest.raises(RuntimeError, match="HTTP 400"):
+            send_heartbeat({"status": "IDLE", "processed": 0}, "NOVA")
+    assert send.call_count == 1
