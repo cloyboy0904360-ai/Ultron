@@ -60,6 +60,22 @@ class AgentWorker:
         if self.agent not in AGENT_OPERATIONS:
             raise ValueError("unknown ULTRON agent")
 
+    def _read_shared_context(self) -> dict[str, Any]:
+        configured_issue = os.environ.get("ULTRON_KNOWLEDGE_ISSUE_NUMBER")
+        if not configured_issue:
+            return {"status": "DISABLED", "records": []}
+        try:
+            knowledge_issue = int(configured_issue)
+            records = KnowledgeStore(self.queue).read(knowledge_issue)[-5:]
+            return {"status": "READ", "records": records}
+        except (ValueError, TypeError, GitHubAPIError) as exc:
+            return {
+                "status": "FAILED",
+                "records": [],
+                "error_type": type(exc).__name__,
+                "error": str(exc)[:500],
+            }
+
     def _write_shared_handover(
         self, source_issue: int, operation: str, status: str, run_id: str
     ) -> dict[str, Any]:
@@ -140,6 +156,7 @@ class AgentWorker:
                 "conflict_resolutions": list(command.conflict_resolutions),
                 "conflict_directives": list(command.conflict_directives),
             }
+            shared_context = self._read_shared_context()
             shared_handover = self._write_shared_handover(
                 number, result.operation, result.status, run_id
             )
@@ -147,6 +164,8 @@ class AgentWorker:
                 "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
                 "command": command_evidence,
                 "operation": result.operation, "status": result.status, "output": result.output,
+                "shared_context_status": shared_context["status"],
+                "shared_context": shared_context["records"],
                 "shared_handover": shared_handover,
                 "completed_at": utc_now().isoformat(),
             }
@@ -160,6 +179,7 @@ class AgentWorker:
             self.queue.set_status(issue, "verified" if result.status == "COMPLETED" else "blocked")
             return {
                 "agent": self.agent, "status": result.status, "issue": number, "run_id": run_id,
+                "shared_context_status": shared_context["status"],
                 "shared_handover": shared_handover,
             }
         except (ValueError, TypeError, PermissionError, GitHubAPIError) as exc:
