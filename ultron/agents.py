@@ -1,31 +1,37 @@
-"""Safe, deterministic task handlers for the sixteen ULTRON roles.
+"""Safe, deterministic task handlers grouped under four ULTRON agents.
 
-These handlers prepare analysis and drafts only. They do not call external
-services, send messages, publish listings, spend money, process payments or
-dispatch orders.
+Legacy capabilities remain available as allowlisted operations, but only the
+four core agent identities can be scheduled. Handlers are side-effect-free.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any
 
+AGENT_LABELS: dict[str, tuple[str, ...]] = {
+    "REVENUE": ("agent:nova", "agent:sales", "agent:seo", "agent:growth", "agent:customer"),
+    "COMMERCE": ("agent:product", "agent:sourcing", "agent:pricing", "agent:pixel", "agent:ops"),
+    "OPERATIONS": ("agent:forge", "agent:pm", "agent:automation"),
+    "FINANCE_CONTROL": ("agent:finance", "agent:guardian", "agent:analytics"),
+}
+
 AGENT_OPERATIONS: dict[str, frozenset[str]] = {
-    "NOVA": frozenset({"break_down_objective"}),
-    "FORGE": frozenset({"code_review_checklist"}),
-    "SALES": frozenset({"draft_reply"}),
-    "OPS": frozenset({"fulfilment_readiness"}),
-    "FINANCE": frozenset({"calculate_margin"}),
-    "PIXEL": frozenset({"draft_product_listing"}),
-    "SEO": frozenset({"keyword_brief"}),
-    "GUARDIAN": frozenset({"security_gate"}),
-    "PM": frozenset({"prioritise_tasks"}),
-    "PRODUCT": frozenset({"product_quality_check"}),
-    "SOURCING": frozenset({"supplier_evidence_check"}),
-    "PRICING": frozenset({"calculate_unit_economics"}),
-    "CUSTOMER": frozenset({"draft_customer_response"}),
-    "GROWTH": frozenset({"draft_growth_experiment"}),
-    "ANALYTICS": frozenset({"summarise_kpis"}),
-    "AUTOMATION": frozenset({"workflow_readiness_check"}),
+    "REVENUE": frozenset({
+        "break_down_objective", "draft_reply", "keyword_brief",
+        "draft_growth_experiment", "draft_customer_response",
+    }),
+    "COMMERCE": frozenset({
+        "draft_product_listing", "product_quality_check",
+        "supplier_evidence_check", "calculate_unit_economics",
+        "fulfilment_readiness",
+    }),
+    "OPERATIONS": frozenset({
+        "code_review_checklist", "prioritise_tasks",
+        "workflow_readiness_check",
+    }),
+    "FINANCE_CONTROL": frozenset({
+        "calculate_margin", "security_gate", "summarise_kpis",
+    }),
 }
 
 @dataclass(frozen=True)
@@ -57,10 +63,10 @@ def _required_amounts(data: dict[str, Any], keys: tuple[str, ...]) -> list[int]:
     return [data[key] for key in keys]
 
 def execute_task(agent: str, operation: str, data: dict[str, Any]) -> TaskResult:
-    """Execute one allowlisted, side-effect-free operation for an agent."""
+    """Execute one operation only when it belongs to the selected core agent."""
     agent = agent.upper()
     if agent not in AGENT_OPERATIONS:
-        raise ValueError("unknown agent")
+        raise ValueError("unknown ULTRON core agent")
     if operation not in AGENT_OPERATIONS[agent]:
         raise PermissionError(f"{agent} is not permitted to execute {operation}")
     if not isinstance(data, dict):

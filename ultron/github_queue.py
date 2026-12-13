@@ -9,6 +9,8 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
+from ultron.agents import AGENT_LABELS
+
 
 class GitHubAPIError(RuntimeError):
     pass
@@ -62,23 +64,27 @@ class GitHubQueue:
         raise GitHubAPIError("GitHub API request exhausted retries")
 
     def list_issues(self, agent: str, status: str) -> list[dict[str, Any]]:
-        labels = urllib.parse.quote(f"agent:{agent.lower()},status:{status.lower()}", safe=",")
-        issues = self._request("GET", f"/issues?state=open&labels={labels}&per_page=100")
+        core_agent = agent.upper()
+        if core_agent not in AGENT_LABELS:
+            raise ValueError("unknown ULTRON core agent")
         trusted = {"OWNER", "COLLABORATOR", "MEMBER"}
-        eligible = []
-        for item in issues:
-            if "pull_request" in item or item.get("author_association") not in trusted:
-                continue
-            issue_labels = [
-                label.get("name", "")
-                for label in item.get("labels", [])
-                if isinstance(label, dict)
-            ]
-            agent_labels = [name for name in issue_labels if name.startswith("agent:")]
-            if len(agent_labels) != 1 or agent_labels[0] != f"agent:{agent.lower()}":
-                continue
-            eligible.append(item)
-        return eligible
+        eligible_by_number: dict[int, dict[str, Any]] = {}
+        for agent_label in AGENT_LABELS[core_agent]:
+            labels = urllib.parse.quote(f"{agent_label},status:{status.lower()}", safe=",")
+            issues = self._request("GET", f"/issues?state=open&labels={labels}&per_page=100")
+            for item in issues:
+                if "pull_request" in item or item.get("author_association") not in trusted:
+                    continue
+                issue_labels = [
+                    label.get("name", "")
+                    for label in item.get("labels", [])
+                    if isinstance(label, dict)
+                ]
+                agent_labels = [name for name in issue_labels if name.startswith("agent:")]
+                if len(agent_labels) != 1 or agent_labels[0] not in AGENT_LABELS[core_agent]:
+                    continue
+                eligible_by_number[item["number"]] = item
+        return list(eligible_by_number.values())
 
     def comments(self, issue_number: int) -> list[dict[str, Any]]:
         return self._request("GET", f"/issues/{issue_number}/comments?per_page=100")

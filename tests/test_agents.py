@@ -3,23 +3,21 @@ import pytest
 from ultron.agents import AGENT_OPERATIONS, execute_task
 
 
-def test_sixteen_agents_have_separate_allowlisted_capabilities():
-    expected = {
-        "NOVA", "FORGE", "SALES", "OPS", "FINANCE", "PIXEL", "SEO", "GUARDIAN",
-        "PM", "PRODUCT", "SOURCING", "PRICING", "CUSTOMER", "GROWTH", "ANALYTICS",
-        "AUTOMATION",
-    }
+def test_four_core_agents_cover_all_sixteen_capabilities():
+    expected = {"REVENUE", "COMMERCE", "OPERATIONS", "FINANCE_CONTROL"}
     assert set(AGENT_OPERATIONS) == expected
-    assert all(len(operations) == 1 for operations in AGENT_OPERATIONS.values())
+    all_operations = [operation for operations in AGENT_OPERATIONS.values() for operation in operations]
+    assert len(all_operations) == 16
+    assert len(set(all_operations)) == 16
 
 
 def test_agent_cannot_execute_another_agents_operation():
     with pytest.raises(PermissionError, match="not permitted"):
-        execute_task("SALES", "calculate_margin", {"revenue_pence": 100, "cost_pence": 20, "fees_pence": 5})
+        execute_task("REVENUE", "calculate_margin", {"revenue_pence": 100, "cost_pence": 20, "fees_pence": 5})
 
 
 def test_finance_calculates_margin_using_integer_pence():
-    result = execute_task("FINANCE", "calculate_margin", {
+    result = execute_task("FINANCE_CONTROL", "calculate_margin", {
         "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50
     })
     assert result.status == "COMPLETED"
@@ -29,13 +27,13 @@ def test_finance_calculates_margin_using_integer_pence():
 
 def test_finance_rejects_float_currency_values():
     with pytest.raises(ValueError, match="non-negative integer pence"):
-        execute_task("FINANCE", "calculate_margin", {
+        execute_task("FINANCE_CONTROL", "calculate_margin", {
             "revenue_pence": 9.0, "cost_pence": 3, "fees_pence": 1
         })
 
 
 def test_sales_output_is_draft_only():
-    result = execute_task("SALES", "draft_reply", {
+    result = execute_task("REVENUE", "draft_reply", {
         "lead_context": "You asked about our audit service",
         "offer": "a fixed-price audit",
         "next_step": "Reply if you would like the scope",
@@ -45,7 +43,7 @@ def test_sales_output_is_draft_only():
 
 
 def test_ops_blocks_missing_payment_or_stock_evidence():
-    result = execute_task("OPS", "fulfilment_readiness", {
+    result = execute_task("COMMERCE", "fulfilment_readiness", {
         "payment_verified": False,
         "supplier_stock_verified": True,
         "delivery_method_verified": True,
@@ -57,7 +55,7 @@ def test_ops_blocks_missing_payment_or_stock_evidence():
 
 
 def test_pixel_listing_is_not_published():
-    result = execute_task("PIXEL", "draft_product_listing", {
+    result = execute_task("COMMERCE", "draft_product_listing", {
         "product_name": "Portable safety gate",
         "features": ["Pressure fit", "Adjustable width"],
         "condition": "New",
@@ -69,11 +67,11 @@ def test_pixel_listing_is_not_published():
 
 def test_nova_requires_an_objective():
     with pytest.raises(ValueError, match="objective"):
-        execute_task("NOVA", "break_down_objective", {"constraints": []})
+        execute_task("REVENUE", "break_down_objective", {"constraints": []})
 
 
 def test_forge_returns_review_checks_without_deploying():
-    result = execute_task("FORGE", "code_review_checklist", {
+    result = execute_task("OPERATIONS", "code_review_checklist", {
         "objective": "Review webhook signature verification",
         "files": ["ultron/webhooks.py"],
     })
@@ -82,7 +80,7 @@ def test_forge_returns_review_checks_without_deploying():
 
 
 def test_seo_creates_research_brief_without_claiming_search_volume():
-    result = execute_task("SEO", "keyword_brief", {
+    result = execute_task("REVENUE", "keyword_brief", {
         "seed_topic": "UK pet travel accessories",
         "audience": "UK dog owners",
     })
@@ -92,7 +90,7 @@ def test_seo_creates_research_brief_without_claiming_search_volume():
 
 
 def test_guardian_blocks_missing_security_controls():
-    result = execute_task("GUARDIAN", "security_gate", {
+    result = execute_task("FINANCE_CONTROL", "security_gate", {
         "secrets_secured": True,
         "least_privilege_configured": True,
         "approval_rules_defined": True,
@@ -106,12 +104,12 @@ def test_guardian_blocks_missing_security_controls():
 
 
 def test_pm_preserves_user_supplied_task_order():
-    result = execute_task("PM", "prioritise_tasks", {"tasks": ["verify supplier", "calculate margin"]})
+    result = execute_task("OPERATIONS", "prioritise_tasks", {"tasks": ["verify supplier", "calculate margin"]})
     assert result.output["next_task"] == "verify supplier"
 
 
 def test_product_blocks_incomplete_product_evidence():
-    result = execute_task("PRODUCT", "product_quality_check", {
+    result = execute_task("COMMERCE", "product_quality_check", {
         "product_name": "Portable gate",
         "verified_fields": ["product_identity", "dimensions"],
     })
@@ -121,7 +119,7 @@ def test_product_blocks_incomplete_product_evidence():
 
 
 def test_sourcing_blocks_unverified_supplier():
-    result = execute_task("SOURCING", "supplier_evidence_check", {
+    result = execute_task("COMMERCE", "supplier_evidence_check", {
         "legal_identity_verified": True,
         "reseller_permission_verified": False,
         "live_stock_verified": True,
@@ -134,7 +132,7 @@ def test_sourcing_blocks_unverified_supplier():
 
 
 def test_pricing_calculates_contribution_in_integer_pence():
-    result = execute_task("PRICING", "calculate_unit_economics", {
+    result = execute_task("COMMERCE", "calculate_unit_economics", {
         "selling_price_pence": 5000,
         "product_cost_pence": 2000,
         "fulfilment_pence": 400,
@@ -147,7 +145,7 @@ def test_pricing_calculates_contribution_in_integer_pence():
 
 
 def test_customer_response_is_draft_only():
-    result = execute_task("CUSTOMER", "draft_customer_response", {
+    result = execute_task("REVENUE", "draft_customer_response", {
         "customer_context": "You asked where your order is.",
         "verified_facts": ["The supplier has confirmed dispatch."],
         "next_step": "We will share tracking when it is received.",
@@ -158,7 +156,7 @@ def test_customer_response_is_draft_only():
 
 def test_growth_experiment_rejects_nonzero_budget():
     with pytest.raises(ValueError, match="must be zero"):
-        execute_task("GROWTH", "draft_growth_experiment", {
+        execute_task("REVENUE", "draft_growth_experiment", {
             "hypothesis": "A buying guide improves organic clicks",
             "channel": "Shopify blog",
             "success_metric": "Organic visits",
@@ -168,7 +166,7 @@ def test_growth_experiment_rejects_nonzero_budget():
 
 
 def test_growth_experiment_is_not_launched():
-    result = execute_task("GROWTH", "draft_growth_experiment", {
+    result = execute_task("REVENUE", "draft_growth_experiment", {
         "hypothesis": "A buying guide improves organic clicks",
         "channel": "Shopify blog",
         "success_metric": "Organic visits",
@@ -179,7 +177,7 @@ def test_growth_experiment_is_not_launched():
 
 
 def test_analytics_calculates_conversion_and_keeps_cash_separate():
-    result = execute_task("ANALYTICS", "summarise_kpis", {
+    result = execute_task("FINANCE_CONTROL", "summarise_kpis", {
         "orders": 5,
         "gross_sales_pence": 10000,
         "refunds_pence": 500,
@@ -195,7 +193,7 @@ def test_analytics_calculates_conversion_and_keeps_cash_separate():
 
 
 def test_automation_blocks_missing_monitoring_and_rollback():
-    result = execute_task("AUTOMATION", "workflow_readiness_check", {
+    result = execute_task("OPERATIONS", "workflow_readiness_check", {
         "trigger_defined": True,
         "inputs_validated": True,
         "permissions_scoped": True,
