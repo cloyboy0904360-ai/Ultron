@@ -103,7 +103,7 @@ def test_worker_reclaims_stale_lease():
     worker = AgentWorker("FINANCE_CONTROL", queue)
     worker._recover_stale_leases()
     assert queue.issue_status == "ready"
-    assert any("Expired FINANCE lease reclaimed" in item["body"] for item in queue._comments)
+    assert any("Expired FINANCE_CONTROL lease reclaimed" in item["body"] for item in queue._comments)
 
 
 def test_worker_accepts_only_four_core_agent_names():
