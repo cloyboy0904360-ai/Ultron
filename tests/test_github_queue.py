@@ -52,3 +52,15 @@ def test_issue_queue_rejects_issues_with_multiple_agent_labels():
     issues = queue.list_issues("FINANCE", "ready")
 
     assert [issue["number"] for issue in issues] == [10]
+
+
+def test_issue_comments_fetch_most_recent_records_first():
+    queue = GitHubQueue("token", "owner/repo")
+    requested = []
+    queue._request = lambda method, path: requested.append((method, path)) or []
+
+    queue.comments(76)
+
+    assert requested == [
+        ("GET", "/issues/76/comments?per_page=100&sort=created&direction=desc")
+    ]
