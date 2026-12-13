@@ -1,6 +1,5 @@
-from ultron.controller import Controller
-
 from ultron.agents import AGENT_OPERATIONS
+from ultron.controller import Controller
 
 
 class Queue:
