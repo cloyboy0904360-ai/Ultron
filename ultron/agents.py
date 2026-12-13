@@ -97,7 +97,7 @@ def execute_task(agent: str, operation: str, data: dict[str, Any]) -> TaskResult
         offer = _required_text(data, "offer")
         next_step = _required_text(data, "next_step")
         output = {
-            "draft": f"Thank you for your enquiry. {context}\\n\\nWe can help with: {offer}.\\n\\n{next_step}",
+            "draft": f"Thank you for your enquiry. {context}\n\nWe can help with: {offer}.\n\n{next_step}",
             "delivery": "DRAFT_ONLY", "sent": False,
         }
     elif operation == "fulfilment_readiness":
@@ -202,7 +202,7 @@ def execute_task(agent: str, operation: str, data: dict[str, Any]) -> TaskResult
         facts = _text_list(data, "verified_facts")
         next_step = _required_text(data, "next_step")
         output = {
-            "draft": f"Thank you for contacting us. {context}\\n\\n" + " ".join(facts) + f"\\n\\n{next_step}",
+            "draft": f"Thank you for contacting us. {context}\n\n" + " ".join(facts) + f"\n\n{next_step}",
             "delivery": "DRAFT_ONLY", "sent": False, "refund_or_credit_issued": False,
         }
     elif operation == "draft_growth_experiment":
