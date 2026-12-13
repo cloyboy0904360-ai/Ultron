@@ -36,3 +36,9 @@ Additional hardening verified in CI run 49132002163:
 - Latest comments are fetched first; workers select the newest lease and latest five shared records.
 - Controller rejects unsupported multi-task limits rather than silently ignoring them.
 - Controller startup failures now return a structured failure without dereferencing a missing agent name.
+
+Platform connection check:
+- Composio: GitHub, Tiny Harbour Shopify and ULTRON Stripe connections ACTIVE.
+- Make: existing active ULTRON heartbeat receiver and Data Store found; 0 executions and 0 records.
+- eBay: direct Frooition Toolkit Free connection active; 77 active listings in cache; identity as Scottish Pride 369 still needs confirmation.
+- ULTRON runtime Composio credentials and GitHub Actions secret `ULTRON_HEARTBEAT_URL` are NOT VERIFIED.
