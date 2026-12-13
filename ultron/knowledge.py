@@ -8,7 +8,6 @@ from typing import Any
 
 from ultron.agents import AGENT_OPERATIONS
 
-
 MARKER_PREFIX = "<!-- ULTRON_KNOWLEDGE "
 MARKER_SUFFIX = " -->"
 
