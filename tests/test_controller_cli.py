@@ -2,18 +2,16 @@ import json
 import sys
 from pathlib import Path
 
+from ultron import controller as controller_module
 from ultron import worker
 
 
 def test_controller_cli_runs_one_bounded_cycle(monkeypatch, capsys):
-    class FakeController:
-        def __init__(self, queue):
-            self.queue = queue
-
-        def run_cycle(self):
-            return {"status": "COMPLETED", "cycle_id": "cycle-1"}
-
-    monkeypatch.setattr(worker, "Controller", FakeController, raising=False)
+    monkeypatch.setattr(
+        controller_module.Controller,
+        "run_cycle",
+        lambda self: {"status": "COMPLETED", "cycle_id": "cycle-1"},
+    )
     monkeypatch.setattr(worker.GitHubQueue, "from_environment", lambda: object())
     monkeypatch.setattr(sys, "argv", ["ultron.worker", "--controller"])
 
