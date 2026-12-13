@@ -164,9 +164,8 @@ def test_send_heartbeat_retries_transient_network_failure(monkeypatch):
         def __exit__(self, *args):
             return False
 
-    with patch("time.sleep"):
-        with patch("urllib.request.urlopen", side_effect=[URLError("temporary"), Response()]) as send:
-            send_heartbeat({"status": "IDLE", "processed": 0}, "NOVA")
+    with patch("time.sleep"), patch("urllib.request.urlopen", side_effect=[URLError("temporary"), Response()]) as send:
+        send_heartbeat({"status": "IDLE", "processed": 0}, "NOVA")
     assert send.call_count == 2
 
 
@@ -175,7 +174,6 @@ def test_send_heartbeat_does_not_retry_permanent_http_error(monkeypatch):
 
     monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://hook.eu1.make.com/test-secret")
     error = HTTPError("https://hook.eu1.make.com/test-secret", 400, "bad request", {}, None)
-    with patch("urllib.request.urlopen", side_effect=error) as send:
-        with pytest.raises(RuntimeError, match="HTTP 400"):
-            send_heartbeat({"status": "IDLE", "processed": 0}, "NOVA")
+    with patch("urllib.request.urlopen", side_effect=error) as send, pytest.raises(RuntimeError, match="HTTP 400"):
+        send_heartbeat({"status": "IDLE", "processed": 0}, "NOVA")
     assert send.call_count == 1
