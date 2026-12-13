@@ -1,9 +1,11 @@
 from datetime import UTC, datetime, timedelta
+import json
+from unittest.mock import patch
 
 import pytest
 
 from ultron.agents import AGENT_OPERATIONS
-from ultron.worker import AgentWorker, parse_task
+from ultron.worker import AgentWorker, parse_task, send_heartbeat
 
 FENCE = chr(96) * 3
 
@@ -111,3 +113,41 @@ def test_worker_accepts_all_sixteen_registered_agent_names():
     for agent in AGENT_OPERATIONS:
         worker = AgentWorker(agent, FakeQueue())
         assert worker.agent == agent
+
+
+
+def test_send_heartbeat_posts_agent_run_and_status(monkeypatch):
+    monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://hook.eu1.make.com/example-token")
+    monkeypatch.setenv("GITHUB_RUN_ID", "12345")
+    monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repo")
+
+    class Response:
+        status = 200
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+
+    with patch("urllib.request.urlopen", return_value=Response()) as send:
+        send_heartbeat({"status": "IDLE", "processed": 0}, "NOVA")
+
+    request = send.call_args.args[0]
+    payload = json.loads(request.data.decode("utf-8"))
+    assert request.get_method() == "POST"
+    assert payload["agent"] == "NOVA"
+    assert payload["status"] == "IDLE"
+    assert payload["workflow_run_id"] == "12345"
+    assert payload["repository"] == "owner/repo"
+    assert payload["processed"] == 0
+
+
+def test_send_heartbeat_fails_closed_without_secret(monkeypatch):
+    monkeypatch.delenv("ULTRON_HEARTBEAT_URL", raising=False)
+    with pytest.raises(RuntimeError, match="secret is not configured"):
+        send_heartbeat({"status": "IDLE"}, "NOVA")
+
+
+def test_send_heartbeat_rejects_non_make_endpoint(monkeypatch):
+    monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://example.com/hook")
+    with pytest.raises(ValueError, match="Make webhook URL"):
+        send_heartbeat({"status": "IDLE"}, "NOVA")
