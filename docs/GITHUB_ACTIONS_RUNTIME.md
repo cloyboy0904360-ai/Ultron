@@ -17,7 +17,7 @@ The matrix is defined in `.github/workflows/agent-runtime.yml`; operation owners
 
 ## Task submission
 
-Create a GitHub issue authored by a repository owner, collaborator or member. Add `status:ready` and exactly one core-agent label. Include a human-readable description and one fenced `ultron-task` JSON block containing exactly `operation` and `input`.
+Create a GitHub issue authored by a repository owner, collaborator or member. Add `status:ready` and exactly one existing capability label. Existing labels are mapped to one of the four core agents; they do not launch separate legacy workers. Include a human-readable description and one fenced `ultron-task` JSON block containing exactly `operation` and `input`.
 
 Example:
 
@@ -35,7 +35,7 @@ Prepare a search brief for UK pet travel accessories.
 }
 ```
 
-Label the issue `agent:revenue`. The selected core agent must own the requested operation or the task fails closed.
+Label the issue `agent:seo` (an existing REVENUE capability label). The selected core agent must own the requested operation or the task fails closed.
 
 ## Queue lifecycle and evidence
 
@@ -47,7 +47,7 @@ GitHub Issues does not provide a transactional lease primitive. Workers therefor
 
 - Workflow permissions are `contents:read` and `issues:write`.
 - Only repository owners, collaborators and members can submit eligible tasks.
-- Exactly one core-agent label and `status:ready` are required.
+- Exactly one mapped capability label and `status:ready` are required.
 - Credentials and customer secrets must not be placed in issue bodies, logs, docs or source.
 - No spend, payment, refund, supplier order, customer message, publication or production deployment is permitted by these handlers.
 - A passing checklist is not a substitute for human approval or provider verification.
