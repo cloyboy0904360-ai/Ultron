@@ -42,7 +42,7 @@ Before calling all sixteen agents operational, prove each worker independently:
 7. Passes unit, integration, concurrency and recovery tests.
 8. Runs successfully through the actual scheduled/event-triggered workflow.
 
-The sixteen-role/controller feature branch passed Ruff, the full pytest suite and repository policy validation in GitHub Actions run 49130626722. The recurring workflow is configured for five-minute best-effort cycles, but the workflow is not active until merged to the default branch. After merge, verify an actual scheduled or issue-triggered run, shared-ledger writes/reads, contention behavior and safe recovery. A passing handler test is not evidence of an LLM-powered agent or live external integration.
+The sixteen-role/controller feature branch passed Ruff, the full pytest suite and repository policy validation in GitHub Actions run 49132002163 (91 tests). The recurring workflow is configured for five-minute best-effort cycles, but the workflow is not active until merged to the default branch. After merge, verify an actual scheduled or issue-triggered run, shared-ledger writes/reads, contention behavior and safe recovery. A passing handler test is not evidence of an LLM-powered agent or live external integration.
 
 ## Deployment sequence
 
