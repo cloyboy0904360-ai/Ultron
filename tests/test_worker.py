@@ -6,6 +6,7 @@ import pytest
 import ultron.worker as worker_module
 from ultron.agents import AGENT_OPERATIONS
 from ultron.worker import AgentWorker, parse_task
+from ultron.knowledge import KnowledgeStore
 
 FENCE = chr(96) * 3
 
@@ -256,3 +257,68 @@ def test_worker_loads_the_five_most_recent_shared_records(monkeypatch):
     assert '"source_issue": 100' in evidence
     assert '"source_issue": 96' in evidence
     assert '"source_issue": 95' not in evidence
+
+
+def test_make_heartbeat_is_skipped_when_recent_record_exists(monkeypatch):
+    monkeypatch.setenv("ULTRON_KNOWLEDGE_ISSUE_NUMBER", "9001")
+    monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://example.com/hook")
+    queue = FakeQueue()
+    KnowledgeStore(queue).append(
+        9001,
+        "AUTOMATION",
+        "heartbeat",
+        {
+            "source_issue": 9001,
+            "operation": "heartbeat",
+            "status": "COMPLETED",
+            "run_id": "12345678-1234-1234-1234-123456789abc",
+        },
+    )
+
+    def unexpected_request(*args, **kwargs):
+        raise AssertionError("recent heartbeat must suppress the Make request")
+
+    monkeypatch.setattr(worker_module.urllib.request, "urlopen", unexpected_request)
+
+    sent = worker_module.send_heartbeat(
+        {"status": "COMPLETED", "cycle_id": "12345678-1234-1234-1234-123456789def"},
+        "CONTROLLER",
+        queue,
+    )
+
+    assert sent is False
+
+
+def test_make_heartbeat_sends_and_records_when_due(monkeypatch):
+    class Response:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            return False
+
+    monkeypatch.setenv("ULTRON_KNOWLEDGE_ISSUE_NUMBER", "9001")
+    monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://example.com/hook")
+    queue = FakeQueue()
+    requests = []
+    monkeypatch.setattr(
+        worker_module.urllib.request,
+        "urlopen",
+        lambda request, timeout: requests.append((request, timeout)) or Response(),
+    )
+
+    sent = worker_module.send_heartbeat(
+        {
+            "status": "COMPLETED",
+            "cycle_id": "12345678-1234-1234-1234-123456789def",
+            "agents": [{"processed": 1}, {"processed": 0}],
+        },
+        "CONTROLLER",
+        queue,
+    )
+
+    assert sent is True
+    assert len(requests) == 1
+    assert any("ULTRON_KNOWLEDGE" in item["body"] for item in queue._comments)
