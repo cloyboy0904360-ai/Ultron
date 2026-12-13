@@ -177,3 +177,40 @@ def test_send_heartbeat_does_not_retry_permanent_http_error(monkeypatch):
     with patch("urllib.request.urlopen", side_effect=error) as send, pytest.raises(RuntimeError, match="HTTP 400"):
         send_heartbeat({"status": "IDLE", "processed": 0}, "NOVA")
     assert send.call_count == 1
+
+
+
+def test_send_heartbeat_stops_after_bounded_transient_retries(monkeypatch):
+    from urllib.error import URLError
+
+    monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://hook.eu1.make.com/test-secret")
+    with patch("time.sleep"), patch(
+        "urllib.request.urlopen", side_effect=URLError("temporary")
+    ) as send, pytest.raises(RuntimeError, match="failed after 3 attempts") as raised:
+        send_heartbeat({"status": "IDLE", "processed": 0}, "NOVA")
+
+    assert send.call_count == 3
+    assert "test-secret" not in str(raised.value)
+
+
+def test_send_heartbeat_retries_server_http_error(monkeypatch):
+    from urllib.error import HTTPError
+
+    monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://hook.eu1.make.com/test-secret")
+
+    class Response:
+        status = 200
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    transient = HTTPError("https://hook.eu1.make.com/test-secret", 503, "unavailable", {}, None)
+    with patch("time.sleep"), patch(
+        "urllib.request.urlopen", side_effect=[transient, Response()]
+    ) as send:
+        send_heartbeat({"status": "IDLE", "processed": 0}, "NOVA")
+
+    assert send.call_count == 2
