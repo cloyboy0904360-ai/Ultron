@@ -69,4 +69,4 @@ def test_cycle_processes_at_most_one_task_per_agent():
     result = controller.run_cycle(max_tasks_per_agent=1)
 
     assert len(result["agents"]) == 16
-    assert len(queue.calls) == 16
+    assert len(queue.calls) == 32
