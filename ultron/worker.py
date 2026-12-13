@@ -157,21 +157,26 @@ class AgentWorker:
                 "conflict_directives": list(command.conflict_directives),
             }
             shared_context = self._read_shared_context()
-            shared_handover = self._write_shared_handover(
-                number, result.operation, result.status, run_id
-            )
             evidence = {
                 "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
                 "command": command_evidence,
                 "operation": result.operation, "status": result.status, "output": result.output,
                 "shared_context_status": shared_context["status"],
                 "shared_context": shared_context["records"],
-                "shared_handover": shared_handover,
+                "shared_handover": {
+                    "status": "FAILED",
+                    "error_type": "X" * 50,
+                    "error": "x" * 500,
+                },
                 "completed_at": utc_now().isoformat(),
             }
             encoded = json.dumps(evidence, ensure_ascii=False, separators=(",", ":"))
             if len(encoded) > 6000:
                 raise ValueError("task output exceeds the 6000-character evidence limit")
+            shared_handover = self._write_shared_handover(
+                number, result.operation, result.status, run_id
+            )
+            evidence["shared_handover"] = shared_handover
             self.queue.add_comment(number,
                 f"<!-- ULTRON_COMMAND {json.dumps(command_evidence, separators=(',', ':'))} -->\n"
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': result.status})} -->\n"
@@ -213,7 +218,11 @@ def main() -> int:
         print(json.dumps(result, ensure_ascii=False))
         return 0 if result["status"] != "FAILED" else 1
     except (GitHubAPIError, ValueError, TypeError, PermissionError) as exc:
-        print(json.dumps({"agent": args.agent.upper(), "status": "FAILED", "error": str(exc)[:1000]}))
+        print(json.dumps({
+            "agent": args.agent.upper() if args.agent else None,
+            "status": "FAILED",
+            "error": str(exc)[:1000],
+        }))
         return 1
 
 
