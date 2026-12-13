@@ -5,8 +5,8 @@ import pytest
 
 import ultron.worker as worker_module
 from ultron.agents import AGENT_OPERATIONS
-from ultron.worker import AgentWorker, parse_task
 from ultron.knowledge import KnowledgeStore
+from ultron.worker import AgentWorker, parse_task
 
 FENCE = chr(96) * 3
 
