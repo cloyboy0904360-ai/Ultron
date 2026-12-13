@@ -1,15 +1,14 @@
 """Bounded coordinator for the sixteen ULTRON role workers."""
 from __future__ import annotations
 
-from datetime import UTC, datetime
-import uuid
 from collections.abc import Iterable, Mapping
+from datetime import UTC, datetime
 from typing import Any
-
-from ultron.worker import AgentWorker
-from ultron.github_queue import GitHubAPIError
+import uuid
 
 from ultron.agents import AGENT_OPERATIONS
+from ultron.github_queue import GitHubAPIError
+from ultron.worker import AgentWorker
 
 
 RECOVERABLE_AGENT_ERRORS = (
