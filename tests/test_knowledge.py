@@ -1,6 +1,5 @@
 from ultron.knowledge import KnowledgeStore
 
-
 RUN_ID = "12345678-1234-1234-1234-123456789abc"
 
 
