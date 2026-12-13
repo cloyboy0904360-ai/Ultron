@@ -34,18 +34,19 @@ ULTRON has a target network of sixteen role-scoped workers. ULTRON CORE is the c
 - Role allowlists in `ultron/agents.py` are the execution authority; issue labels select the worker.
 - No task may send customer messages, publish listings, spend money, process live payments, place orders or dispatch goods.
 
-## Implementation status
+## Verified implementation status
 
-**Main branch baseline:** six workers were merged in PR #27. Smoke issues #28–#33 recorded five completed deterministic handlers and one expected OPS BLOCKED result with no dispatch.
+**Sixteen-role runtime:** merged to `main`. All sixteen worker jobs completed one controlled full-matrix smoke run (GitHub Actions run #49123383359). All sixteen produced structured issue evidence. Eleven tasks were marked VERIFIED: NOVA, FORGE, SALES, SEO, FINANCE, PIXEL, PM, PRICING, CUSTOMER, GROWTH and ANALYTICS. Five correctly returned BLOCKED because required evidence flags were deliberately false: OPS, GUARDIAN, PRODUCT, SOURCING and AUTOMATION. No task was marked FAILED.
 
-**Sixteen-agent expansion:** the feature branch `feature/ultron-16-agent-runtime` adds the ten missing role handlers, registers all sixteen roles in the worker, expands the GitHub Actions matrix and adds handler/registration tests. This branch is **NOT VERIFIED** until CI completes and the changes are reviewed and merged. Do not describe all sixteen as operational before that evidence exists.
+**What this proves:** all sixteen deterministic role handlers can be invoked by the GitHub Actions runtime, acquire a task, and record a structured result. The role-specific allowlists and draft/fail-closed boundaries were exercised.
 
-The handlers are deterministic and side-effect-free, not LLM-powered agents. GitHub Actions is event-driven/scheduled execution, not a continuously resident 24/7 service. Scheduled recurrence, stale-lease recovery under real workflow execution, concurrency under contention and full acceptance testing remain separate verification gates.
+**What this does not prove:** sixteen independent LLM-powered agents, always-on 24/7 operation, scheduled recurrence, lease recovery under contention, monitoring/alerting, or live Shopify/eBay/Stripe/supplier/carrier integrations. The handlers are deterministic and side-effect-free, not general-purpose AI agents.
 
 ## Production boundaries
 
 - OPS remains BLOCKED without independently verified payment, supplier stock, delivery method and customer address.
 - GUARDIAN checks controls but cannot approve production release.
+- PRODUCT and SOURCING remain blocked until real product/supplier evidence is supplied.
 - Payment and fulfilment adapters, authoritative inventory, AI provider, monitoring and account-level security settings remain separate release gates.
 - No simulated payment, dispatch, sale or delivery is real-world evidence.
 - Production stays BLOCKED until all mandatory gates in `docs/CORE_RELEASE_GATE.md` are independently passed and the user approves the specific release.
