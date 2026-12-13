@@ -37,4 +37,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           ULTRON_AGENT: ${{ matrix.agent }}
+          ULTRON_HEARTBEAT_URL: ${{ secrets.ULTRON_HEARTBEAT_URL }}
         run: python -m ultron.worker --agent "$ULTRON_AGENT"
