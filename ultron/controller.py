@@ -60,12 +60,14 @@ class Controller:
         for agent in self.agents:
             try:
                 result = AgentWorker(agent, self.queue).run_once()
+                shared_handover = result.get("shared_handover", {})
                 outcomes.append({
                     "agent": agent,
                     "status": result.get("status", "FAILED"),
                     "processed": result.get("processed", 1 if result.get("issue") else 0),
                     "issue": result.get("issue"),
                     "run_id": result.get("run_id"),
+                    "shared_handover_status": shared_handover.get("status", "DISABLED"),
                 })
             except RECOVERABLE_AGENT_ERRORS as exc:
                 outcomes.append({
@@ -76,7 +78,11 @@ class Controller:
                     "error": str(exc)[:500],
                 })
 
-        failed = any(item["status"] in {"FAILED", "BLOCKED"} for item in outcomes)
+        failed = any(
+            item["status"] in {"FAILED", "BLOCKED"}
+            or item.get("shared_handover_status") == "FAILED"
+            for item in outcomes
+        )
         completed_at = datetime.now(tz=UTC).isoformat()
         return {
             "cycle_id": cycle_id,
