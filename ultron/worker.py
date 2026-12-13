@@ -6,6 +6,8 @@ import json
 import re
 import sys
 import uuid
+import os
+import urllib.request
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -139,17 +141,47 @@ class AgentWorker:
             return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
 
 
+
+def send_heartbeat(result: dict[str, Any], agent: str) -> None:
+    """Send one authenticated-by-secret heartbeat to the central Make webhook."""
+    endpoint = os.environ.get("ULTRON_HEARTBEAT_URL", "").strip()
+    if not endpoint:
+        raise RuntimeError("ULTRON_HEARTBEAT_URL secret is not configured")
+    payload = {
+        "agent": agent.upper(),
+        "status": str(result.get("status", "FAILED")),
+        "run_id": str(result.get("run_id", os.environ.get("GITHUB_RUN_ID", "unknown"))),
+        "workflow_run_id": os.environ.get("GITHUB_RUN_ID", ""),
+        "repository": os.environ.get("GITHUB_REPOSITORY", ""),
+        "observed_at": utc_now().isoformat(),
+        "processed": int(result.get("processed", 0)),
+    }
+    request = urllib.request.Request(
+        endpoint,
+        data=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        if response.status < 200 or response.status >= 300:
+            raise RuntimeError(f"heartbeat endpoint returned HTTP {response.status}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--agent", required=True)
     args = parser.parse_args()
     try:
         result = AgentWorker(args.agent, GitHubQueue.from_environment()).run_once()
-        print(json.dumps(result, ensure_ascii=False))
-        return 0 if result["status"] != "FAILED" else 1
     except (GitHubAPIError, ValueError, TypeError, PermissionError) as exc:
-        print(json.dumps({"agent": args.agent.upper(), "status": "FAILED", "error": str(exc)[:1000]}))
-        return 1
+        result = {"agent": args.agent.upper(), "status": "FAILED", "error": str(exc)[:1000]}
+    try:
+        send_heartbeat(result, args.agent)
+    except Exception as exc:
+        print(json.dumps({"agent": args.agent.upper(), "status": "HEARTBEAT_FAILED", "error": str(exc)[:500]}))
+        return 2
+    print(json.dumps(result, ensure_ascii=False))
+    return 0 if result["status"] != "FAILED" else 1
 
 
 if __name__ == "__main__":
