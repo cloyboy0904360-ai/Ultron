@@ -10,7 +10,6 @@ from ultron.agents import AGENT_OPERATIONS
 from ultron.github_queue import GitHubAPIError
 from ultron.worker import AgentWorker
 
-
 RECOVERABLE_AGENT_ERRORS = (
     GitHubAPIError,
     OSError,
