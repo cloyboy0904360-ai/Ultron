@@ -4,6 +4,8 @@
 
 Sixteen role workers run as independent GitHub Actions matrix jobs. Triggers are issue opened/labeled/reopened events, a 15-minute scheduled poll and manual workflow dispatch. Each job runs one bounded task and exits; this is event-driven/scheduled execution, not a continuously resident 24/7 service.
 
+For issue events, the workflow starts only the matrix worker whose `agent:<name>` label matches the issue and only when `status:ready` is present and the author is trusted. Scheduled and manual runs execute the full sixteen-worker matrix. This avoids starting fifteen idle jobs for every single-agent issue.
+
 The runtime uses the public repository, GitHub Issues as the queue/evidence ledger, the automatically provided `GITHUB_TOKEN`, and Python standard library handlers. It does not require Make, Shopify, eBay, Stripe, supplier or carrier credentials for internal draft/checklist tasks. It does not include paid AI inference.
 
 ## Sixteen-worker matrix
@@ -70,6 +72,6 @@ GitHub Issues does not provide a transactional lease primitive. The first runtim
 
 ## Verification status and limits
 
-The original six-worker runtime is merged to main and has controlled smoke-test evidence. The sixteen-worker expansion on `feature/ultron-16-agent-runtime` adds ten handlers, expands the matrix and adds tests. It remains **NOT VERIFIED** until the branch's CI and security checks pass and the changes are reviewed.
+The original six-worker runtime is merged to main and has controlled smoke-test evidence. The sixteen-worker expansion is merged to main after CI passed lint, unit tests and repository policy validation. The expanded worker registry, role handlers, issue-routing labels and event-specific routing are present.
 
-No paid AI inference is included. These handlers are deterministic operations, not general-purpose LLM agents. A 15-minute scheduled trigger is not proof of uninterrupted 24/7 availability. Scheduled recurrence, live lease recovery, concurrency under contention, monitoring/alerting, payment/fulfilment adapters and end-to-end commerce tests remain separate gates. Production remains BLOCKED.
+The sixteen role handlers are deterministic operations, not general-purpose LLM agents. A 15-minute scheduled trigger is not proof of uninterrupted 24/7 availability. Scheduled recurrence, live lease recovery, concurrency under contention, monitoring/alerting, payment/fulfilment adapters and end-to-end commerce tests remain separate gates. Production remains BLOCKED.
