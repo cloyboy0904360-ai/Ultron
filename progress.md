@@ -29,7 +29,7 @@ Task 3: configured and CI-verified; runtime activation pending.
 
 Current branch: `feature/ultron-continuous-controller`
 
-Additional hardening verified in CI run 49132002163:
+Additional hardening verified in CI run 49134610187:
 - Shared ledger accepts only trusted GitHub Actions/authorised repository comments.
 - Handover payload is restricted to source issue, allowlisted operation, result status and UUID run ID.
 - Task evidence is saved before a shared handover is published.
@@ -49,3 +49,7 @@ Make cost control:
 - Controller cycles are scheduled every five minutes; Make monitoring heartbeat is limited to one per six hours using a shared-ledger dedupe record.
 - This estimates about 120 Make scenario executions/month and about 360 module operations at three modules per execution, within the reported 1,000-operation Free allowance.
 - No successful webhook execution has yet been recorded; verify after the controller workflow is activated on the default branch.
+
+- Draft stacked PR: #77, targeting `feature/ultron-16-agent-runtime`; GitHub reports it clean and mergeable. It has not been merged.
+- The Security workflow continues to return `startup_failure` without starting a job; security scanning remains NOT VERIFIED.
+- The workflow is still not active on the default branch. The first live scheduled controller run and Make heartbeat remain pending.
