@@ -6,6 +6,7 @@ import json
 import os
 import re
 import sys
+import urllib.request
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -195,30 +196,60 @@ class AgentWorker:
             return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
 
 
+def send_heartbeat(result: dict[str, Any], agent: str) -> None:
+    """Send one bounded run summary to the configured Make webhook."""
+    endpoint = os.environ.get("ULTRON_HEARTBEAT_URL", "").strip()
+    if not endpoint:
+        raise RuntimeError("ULTRON_HEARTBEAT_URL secret is not configured")
+    if not endpoint.startswith("https://"):
+        raise RuntimeError("ULTRON_HEARTBEAT_URL must use HTTPS")
+    processed = result.get("processed")
+    if processed is None:
+        processed = sum(item.get("processed", 0) for item in result.get("agents", []))
+    payload = {
+        "agent": agent.upper(),
+        "status": str(result.get("status", "FAILED")),
+        "run_id": str(result.get("run_id", result.get("cycle_id", os.environ.get("GITHUB_RUN_ID", "unknown")))),
+        "workflow_run_id": os.environ.get("GITHUB_RUN_ID", ""),
+        "repository": os.environ.get("GITHUB_REPOSITORY", ""),
+        "observed_at": utc_now().isoformat(),
+        "processed": int(processed),
+    }
+    request = urllib.request.Request(
+        endpoint,
+        data=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(request, timeout=10) as response:
+        if response.status < 200 or response.status >= 300:
+            raise RuntimeError(f"heartbeat endpoint returned HTTP {response.status}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--agent")
     mode.add_argument("--controller", action="store_true")
     args = parser.parse_args()
+    agent = "CONTROLLER" if args.controller else args.agent.upper()
     try:
         queue = GitHubQueue.from_environment()
         if args.controller:
             from ultron.controller import Controller
 
             result = Controller(queue).run_cycle()
-            print(json.dumps(result, ensure_ascii=False))
-            return 0 if result["status"] == "COMPLETED" else 1
-        result = AgentWorker(args.agent, queue).run_once()
-        print(json.dumps(result, ensure_ascii=False))
-        return 0 if result["status"] != "FAILED" else 1
+        else:
+            result = AgentWorker(args.agent, queue).run_once()
     except (GitHubAPIError, ValueError, TypeError, PermissionError) as exc:
-        print(json.dumps({
-            "agent": args.agent.upper() if args.agent else None,
-            "status": "FAILED",
-            "error": str(exc)[:1000],
-        }))
-        return 1
+        result = {"agent": agent, "status": "FAILED", "error": str(exc)[:1000]}
+    try:
+        send_heartbeat(result, agent)
+    except (OSError, RuntimeError, ValueError) as exc:
+        print(json.dumps({"agent": agent, "status": "HEARTBEAT_FAILED", "error": str(exc)[:500]}))
+        return 2
+    print(json.dumps(result, ensure_ascii=False))
+    return 0 if result["status"] == "COMPLETED" else 1
 
 
 if __name__ == "__main__":
