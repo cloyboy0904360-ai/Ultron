@@ -57,3 +57,18 @@ def test_recurring_workflow_uses_controller_and_public_ledger():
     assert "issues: write" in workflow
     assert "author_association" in workflow
     assert "matrix:" not in workflow
+
+
+def test_controller_cli_reports_startup_failure_without_agent_name(monkeypatch, capsys):
+    def fail_to_connect():
+        raise worker.GitHubAPIError("missing GitHub token")
+
+    monkeypatch.setattr(worker.GitHubQueue, "from_environment", fail_to_connect)
+    monkeypatch.setattr(sys, "argv", ["ultron.worker", "--controller"])
+
+    exit_code = worker.main()
+
+    assert exit_code == 1
+    result = json.loads(capsys.readouterr().out)
+    assert result["status"] == "FAILED"
+    assert result["agent"] is None
