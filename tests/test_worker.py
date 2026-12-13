@@ -111,3 +111,29 @@ def test_worker_accepts_all_sixteen_registered_agent_names():
     for agent in AGENT_OPERATIONS:
         worker = AgentWorker(agent, FakeQueue())
         assert worker.agent == agent
+
+
+def test_worker_publishes_non_sensitive_handover_reference_when_configured(monkeypatch):
+    monkeypatch.setenv("ULTRON_KNOWLEDGE_ISSUE_NUMBER", "9001")
+    queue = FakeQueue()
+
+    result = AgentWorker("FINANCE", queue).run_once()
+
+    assert result["status"] == "COMPLETED"
+    handover = next(
+        item["body"] for item in queue._comments
+        if "ULTRON_KNOWLEDGE" in item["body"]
+    )
+    assert '"source_issue":42' in handover
+    assert '"operation":"calculate_margin"' in handover
+    assert '"run_id":' in handover
+
+
+def test_worker_does_not_write_shared_handover_when_not_configured(monkeypatch):
+    monkeypatch.delenv("ULTRON_KNOWLEDGE_ISSUE_NUMBER", raising=False)
+    queue = FakeQueue()
+
+    result = AgentWorker("FINANCE", queue).run_once()
+
+    assert result["status"] == "COMPLETED"
+    assert not any("ULTRON_KNOWLEDGE" in item["body"] for item in queue._comments)
