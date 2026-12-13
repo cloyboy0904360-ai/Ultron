@@ -4,20 +4,20 @@
 
 **Current decision: BLOCKED — DO NOT DEPLOY TO PRODUCTION.**
 
-The repository is a tested foundation, not a live commerce operating system. The sixteen-role handler expansion is being developed on `feature/ultron-16-agent-runtime`; it is not yet evidence of sixteen operational AI agents or a production-ready commerce system.
+The sixteen-role worker runtime is merged and has completed one controlled full-matrix smoke run. The repository remains a tested automation foundation, not a live commerce operating system.
 
 ## Mandatory release gates
 
 | Gate | Required evidence | Current status |
 | --- | --- | --- |
 | Core controller | Secure runtime, validated configuration, task lifecycle, crash recovery and health checks | BLOCKED — full always-on controller not implemented |
-| Sixteen role workers | Separate queues, worker identities, permissions, leases, retries, tests and audit records | PARTIAL — six baseline workers have smoke evidence; ten additional handlers and the sixteen-job matrix are in an unverified feature branch |
+| Sixteen role workers | Separate queues, worker identities, permissions, leases, retries, tests and audit records | PARTIAL — all 16 deterministic handlers executed once; 11 completed and 5 correctly blocked; scheduled recurrence, contention and full recovery acceptance remain unverified |
 | AI execution adapters | Approved provider, credentials in secret storage, rate limits and failure handling | BLOCKED — no AI provider connected; current handlers are deterministic |
 | Payment | Provider adapter, signed webhook verification, idempotency, amount/currency/order matching and settlement reconciliation | BLOCKED — no live provider adapter |
 | Fulfilment | Supplier/carrier adapter, verified dispatch response and delivery confirmation | BLOCKED — no live provider adapter |
 | Inventory | Authoritative supplier stock, price and availability checks; reservation and rollback | BLOCKED — no live supplier feed |
 | Customer acquisition | Approved channel, compliant consent and message controls | BLOCKED — no live customer channel |
-| Security | Secret storage, least privilege, branch protection, dependency/secret scanning and incident response | PARTIAL — repository controls exist; account-level settings need verification |
+| Security | Secret storage, least privilege, branch protection, dependency/secret scanning and incident response | PARTIAL — repository baseline exists; the Security Actions workflow returned startup_failure on recent PR checks and account-level settings need verification |
 | Operations | Monitoring, alerting, backups, restore test, log retention and rollback | BLOCKED — not production-proven |
 | Financial controls | No-spend default, explicit approvals, reconciled ledger and evidence capture | PARTIAL — policy documented; live ledger integration absent |
 
@@ -31,7 +31,7 @@ The repository is a tested foundation, not a live commerce operating system. The
 
 ## Sixteen-agent acceptance test
 
-Before calling all sixteen agents operational, prove each worker independently:
+Before calling the network fully operational, prove each worker independently:
 1. Acquires only its own eligible task.
 2. Records a unique run ID, lease/heartbeat and bounded attempt.
 3. Recovers an expired lease without duplicating side effects.
@@ -41,13 +41,13 @@ Before calling all sixteen agents operational, prove each worker independently:
 7. Passes unit, integration, concurrency and recovery tests.
 8. Runs successfully through the actual scheduled/event-triggered workflow.
 
-The ten new role handlers must pass CI before merge. A passing handler test is not evidence of an LLM-powered agent or live external integration.
+**Evidence obtained:** all sixteen workers completed one controlled manual matrix run (#49123383359). Eleven tasks were marked VERIFIED and five were correctly BLOCKED because their smoke-test evidence flags were deliberately false. This is proof of one bounded handler execution per role, not proof of recurring operation, LLM reasoning or live commerce.
 
 ## Deployment sequence
 
-1. Complete and review the sixteen-worker runtime.
-2. Pass unit, integration, concurrency, security and recovery tests.
-3. Verify scheduled recurrence and operational monitoring.
+1. Verify scheduled recurrence, lease recovery and concurrency behaviour.
+2. Repair and verify the Security Actions workflow; confirm branch protection and secret handling.
+3. Connect an approved AI provider only if a genuinely LLM-powered agent network is required and a no-cost option is available.
 4. Configure development and staging credentials without exposing secrets.
 5. Connect one payment provider and one fulfilment provider in test mode.
 6. Verify signed webhooks, idempotency, stock reservation, refund/error handling and reconciliation.
