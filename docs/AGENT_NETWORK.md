@@ -46,7 +46,7 @@ Each worker reads the latest five versioned handover records before executing it
 
 **Sixteen-role and controller feature branch:** `feature/ultron-continuous-controller` contains the sixteen deterministic role handlers, bounded central controller, versioned shared handover store, worker read/write integration, and a single serialized GitHub Actions controller workflow configured for best-effort five-minute cycles. The legacy `--agent` entry point remains supported.
 
-**CI evidence:** GitHub Actions run 49132002163 passed Ruff lint, the full pytest suite (91 tests) and repository policy validation. This verifies code and workflow policy tests, not a live scheduled cycle.
+**CI evidence:** GitHub Actions run 49134610187 passed Ruff lint, the full pytest suite (94 tests) and repository policy validation. This verifies code and workflow policy tests, not a live scheduled cycle.
 
 **Make heartbeat:** an existing active Make webhook receiver and Data Store were found. The encrypted GitHub Actions secret `ULTRON_HEARTBEAT_URL` is configured and its name verified. To protect the Make Free allowance (1,000 operations/month), the controller deduplicates heartbeats through issue #76 and sends at most once every six hours (approximately 360 module operations/month for the three-module scenario). The scenario still has zero executions and zero records until the first real controller run.
 
