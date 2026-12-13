@@ -1,30 +1,39 @@
 # ULTRON Master Control Dashboard
 
-## A-P consolidated sections
+## Current operating model
 
-| Section | Current position | Completed work | Outstanding work | Problems | Next action | Evidence | Priority |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| A. Business portfolio | Partial visibility via GitHub assets only | Repositories inventoried | Non-GitHub businesses not yet connected | External account access missing | Add authorized account integrations | `docs/ASSET_AUDIT.md` | High |
-| B. Digital assets and domains | Blocked | None (no domain console access) | Domain ownership/DNS/SSL audit | Access unavailable | Provide registrar/hosting access | `docs/ASSET_AUDIT.md` blockers | High |
-| C. Revenue opportunities | Core path identified | Payment-to-delivery development pathway implemented | Real payment and fulfilment connection | No verified provider adapters | Connect one approved payment + order channel after readiness | PR #8 + `ultron/pathway.py` | Critical |
-| D. Customer acquisition | Not connected | Draft-only SALES handler and issue queue exist | Select and activate one acquisition channel | No live customer channel | Verify one channel and approval scope | Issue #14 | Critical |
-| E. Product inventory | Prototype catalog available in code | Seed catalogue + stock controls in pathway | Live inventory source integration | No supplier integration evidence | Connect supplier/feed after verification | `tests/test_pathway.py` | High |
-| F. Suppliers and fulfilment | Partial, fail-closed | Fulfilment readiness handler blocks missing evidence | Real supplier/carrier integration | No verified supplier/carrier account | Add adapter only after evidence and approval | `ultron/pathway.py`, issue #63 | High |
-| G. Payments and finance | Stripe connected, account identity mismatch | Stripe account reports charges and payouts enabled; no current requirements due | Confirm correct business/account for Tiny Harbour and verify settlement feed/webhook delivery | Connected Stripe profile is Scottish pride and its business URL is Scottishpride.myshopify.com, not Tiny Harbour; existing Make webhook processing is unverified | Confirm intended Stripe account before linking it to Tiny Harbour | Stripe account read-only audit, 13 Dec 2026 | Critical |
-| H. Agent runtime | SIXTEEN ROLE WORKERS EXECUTED — 11 VERIFIED, 5 BLOCKED AS DESIGNED | Sixteen worker jobs completed one full-matrix smoke run; each posted lease and structured result evidence | Scheduled recurrence, stale-lease recovery under contention, monitoring and LLM provider | Deterministic handlers only; not continuous 24/7 AI agents | Complete scheduled and recovery acceptance | Workflow run #49123383359; issues #59–#74 | High |
-| I. GitHub and development | Sixteen-role runtime merged | Sixteen role handlers, registry, worker matrix, queue labels and routing merged; CI passed | Verify scheduled recurrence and operational alerting | Security Actions workflow returned startup_failure on recent PR checks | Repair security workflow and verify account settings | PRs #26–#27, #57, #58, #75; run #49123383359 | High |
-| J. Automations and integrations | BLOCKED BY EXTERNAL ACCESS | GitHub Actions role runtime works | Restore Make and connect Shopify/eBay accounts; verify supplier APIs | Make API calls return 401; fresh Make authorisation pending; Shopify and eBay connections pending user authentication | Complete the three connection links, then verify active status before using tools | Composio connection audit, 13 Dec 2026 | High |
-| K. Websites and SEO | Partially prepared | SEO handler can prepare research briefs | Domain audit, search-console and live SEO work | Domain/search-console access unavailable | Connect authorised domain and analytics access | Issues #18, #62 | Medium |
-| L. Trust and asset register | Not started | None | Build structured asset registry | No source asset documents loaded | Provide source records and legal documents | N/A | Medium |
-| M. Personal administration | Not started | None | Case-management setup | No case corpus loaded for this project | Define scope separately | N/A | Medium |
-| N. Outstanding approvals | Active | Approval-gated tasks identified | AI provider, correct payment account, sales channel, Shopify and security settings | Missing or invalid credentials and account approvals | Resolve one integration at a time | Issues #13, #14, #19 | Critical |
-| O. Blockers and risks | Visible | Blockers documented | Resolve external access dependencies | Payment/channel access, Make authentication, security workflow and account-level settings | Restore access and verify in read-only mode | `docs/ASSET_AUDIT.md`, Security workflow run | Critical |
-| P. Verified achievements | Growing | Sixteen handler smoke tasks recorded; 11 verified, five fail-closed; CI passed | First real paid customer transaction and production release | No live commerce adapters; no verified settled revenue | Connect one authorised payment + fulfilment route after proof | Workflow run #49123383359, issues #59–#74 | Critical |
+ULTRON CORE coordinates four core workers. Former sixteen capabilities are grouped into four allowlists; the legacy identities are no longer scheduled.
 
-## Single highest-priority next action
+| Agent | Scope | Runtime status |
+| --- | --- | --- |
+| REVENUE | Opportunities, sales drafts, SEO, growth and customer drafts | NOT VERIFIED — four-agent branch pending CI and smoke test |
+| COMMERCE | Product, supplier, pricing, listing and fulfilment checks | NOT VERIFIED — four-agent branch pending CI and smoke test |
+| OPERATIONS | Engineering, task coordination and automation readiness | NOT VERIFIED — four-agent branch pending CI and smoke test |
+| FINANCE_CONTROL | Finance calculations, security checks and KPI summaries | NOT VERIFIED — four-agent branch pending CI and smoke test |
 
-**Complete the pending Make, Shopify and eBay authentication links. Confirm the correct Stripe business account before connecting any store.**
+## Platform and business status
 
-## Production release status
+| Area | Status | Evidence / next action |
+| --- | --- | --- |
+| GitHub runtime | RUNNING — implementation branch created | Verify CI and all four agent smoke tasks before opening release gate |
+| Make heartbeat | BLOCKED / NOT VERIFIED | Existing scenario active, but zero executions and zero Data Store records; verify webhook mapping and actual check-ins |
+| Tiny Harbour Shopify | ACCESS / CONNECTION NOT VERIFIED | Verify approved store connection read-only; no product changes |
+| eBay | ACCESS / CONNECTION NOT VERIFIED | Verify account connection read-only; no listing changes |
+| Stripe | AWAITING ACCOUNT CONFIRMATION | Existing connected profile has Scottish Pride identity; do not attach it to Tiny Harbour without confirmation |
+| Scottish Pride Shopify | EXCLUDED | Must remain outside ULTRON commerce scope |
+| Suppliers and fulfilment | BLOCKED | Require verified supplier identity, stock, reseller terms and delivery evidence |
+| Security workflow | BLOCKED | Prior Security Actions run reported startup_failure; investigate separately |
+| Revenue | NOT VERIFIED | No first customer payment and completed delivery evidenced in this operating cycle |
 
-**BLOCKED — NOT LIVE.** The sixteen deterministic role handlers have each completed one controlled smoke test. Real payment and carrier adapters, verified supplier inventory, an approved AI provider if required, recurring/recovery monitoring, and staging-to-production verification remain outstanding. See `docs/CORE_RELEASE_GATE.md`.
+## Operating sequence
+
+1. Pass CI and run one controlled task through each of the four agents.
+2. Verify scheduled recurrence, queue recovery and evidence capture.
+3. Verify Make heartbeat end-to-end; do not infer connectivity from an active scenario.
+4. Verify approved Tiny Harbour and eBay connections in read-only mode.
+5. Confirm the intended Stripe account before any store association.
+6. Select one zero-upfront revenue opportunity and proceed only through explicit approval gates.
+
+## Production decision
+
+**BLOCKED — NOT LIVE.** The four-agent implementation is not yet accepted. Deterministic handlers are not independent LLM agents or continuous 24/7 processes. Live payment, inventory, customer communications and fulfilment remain disabled until independently verified and explicitly approved.
