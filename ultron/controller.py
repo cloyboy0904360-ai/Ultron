@@ -48,8 +48,8 @@ class Controller:
         }
 
     def run_cycle(self, max_tasks_per_agent: int = 1) -> dict[str, Any]:
-        if type(max_tasks_per_agent) is not int or max_tasks_per_agent < 1:
-            raise ValueError("max_tasks_per_agent must be a positive integer")
+        if type(max_tasks_per_agent) is not int or max_tasks_per_agent != 1:
+            raise ValueError("current worker contract supports one task per agent")
 
         cycle_id = str(uuid.uuid4())
         started_at = datetime.now(tz=UTC).isoformat()
