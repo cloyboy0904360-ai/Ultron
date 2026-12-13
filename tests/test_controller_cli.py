@@ -75,7 +75,7 @@ def test_controller_cli_reports_startup_failure_without_agent_name(monkeypatch, 
     assert exit_code == 1
     result = json.loads(capsys.readouterr().out)
     assert result["status"] == "FAILED"
-    assert result["agent"] is None
+    assert result["agent"] == "CONTROLLER"
 
 
 def test_controller_cli_returns_heartbeat_failure_code(monkeypatch, capsys):
