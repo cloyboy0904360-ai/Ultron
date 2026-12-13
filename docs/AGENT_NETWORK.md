@@ -48,7 +48,9 @@ Each worker reads the latest five versioned handover records before executing it
 
 **CI evidence:** GitHub Actions run 49132002163 passed Ruff lint, the full pytest suite (91 tests) and repository policy validation. This verifies code and workflow policy tests, not a live scheduled cycle.
 
-**Activation status:** the workflow is on a feature branch. GitHub scheduled workflows run from the default branch, so the five-minute schedule is **NOT ACTIVE** until the change is reviewed and merged to the default branch. A real scheduled/event-triggered run, contention test and operational monitoring check are still required.
+**Make heartbeat:** an existing active Make webhook receiver and Data Store were found. The controller posts one cycle summary to the webhook using the GitHub Actions secret `ULTRON_HEARTBEAT_URL`. The scenario currently has zero executions and zero records; the secret is not verified.
+
+**Activation status:** the workflow is on a feature branch. GitHub scheduled workflows run from the default branch, so the five-minute schedule is **NOT ACTIVE** until the change is reviewed and merged to the default branch. A real scheduled/event-triggered run, Make heartbeat, contention test and operational monitoring check are still required.
 
 The handlers remain deterministic and side-effect-free, not LLM-powered agents. GitHub Actions is best-effort scheduled execution, not a guaranteed continuously resident 24/7 service.
 
