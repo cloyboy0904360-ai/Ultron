@@ -5,7 +5,7 @@ on:
     - cron: "*/15 * * * *"
   workflow_dispatch:
   issues:
-    types: [opened, labeled, reopened]
+    types: [labeled, reopened]
 
 permissions:
   contents: read
@@ -16,8 +16,10 @@ jobs:
     if: >-
       github.event_name != 'issues' ||
       (
-        contains(github.event.issue.labels.*.name, format('agent:{0}', matrix.agent)) &&
-        contains(github.event.issue.labels.*.name, 'status:ready') &&
+        (
+          github.event.action == 'reopened' ||
+          github.event.label.name == format('agent:{0}', matrix.agent)
+        ) &&
         (
           github.event.issue.author_association == 'OWNER' ||
           github.event.issue.author_association == 'COLLABORATOR' ||
