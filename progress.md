@@ -28,3 +28,11 @@ Task 3: configured and CI-verified; runtime activation pending.
 - The workflow is still on a feature branch; it will not run on schedule until merged to the default branch.
 
 Current branch: `feature/ultron-continuous-controller`
+
+Additional hardening verified in CI run 49132002163:
+- Shared ledger accepts only trusted GitHub Actions/authorised repository comments.
+- Handover payload is restricted to source issue, allowlisted operation, result status and UUID run ID.
+- Task evidence is saved before a shared handover is published.
+- Latest comments are fetched first; workers select the newest lease and latest five shared records.
+- Controller rejects unsupported multi-task limits rather than silently ignoring them.
+- Controller startup failures now return a structured failure without dereferencing a missing agent name.
