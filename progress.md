@@ -13,7 +13,18 @@ Task 1: complete
   - repository policy validation: success.
 - Controller remains a bounded scheduled-run coordinator; this does not prove continuous 24/7 hosting or AI-provider execution.
 
-Task 2: not started.
-Task 3: not started.
+Task 2: implemented and CI-verified.
+- Added versioned shared knowledge records in `ultron/knowledge.py`.
+- Created public, non-sensitive shared ledger issue #76.
+- Workers now read the latest five handovers and append non-sensitive source-issue references.
+- CI verified in run 49130626722.
+
+Task 3: configured and CI-verified; runtime activation pending.
+- Added `--controller` CLI while preserving legacy `--agent`.
+- Replaced the sixteen-job matrix with one serialized controller workflow.
+- Configured best-effort five-minute schedule, manual dispatch and trusted issue events.
+- Configured shared ledger issue #76.
+- CI verified in run 49130626722.
+- The workflow is still on a feature branch; it will not run on schedule until merged to the default branch.
 
 Current branch: `feature/ultron-continuous-controller`
