@@ -13,7 +13,7 @@ def test_controller_cli_runs_one_bounded_cycle(monkeypatch, capsys):
         lambda self: {"status": "COMPLETED", "cycle_id": "cycle-1"},
     )
     heartbeat_calls = []
-    monkeypatch.setattr(worker, "send_heartbeat", lambda result, agent: heartbeat_calls.append((result, agent)), raising=False)
+    monkeypatch.setattr(worker, "send_heartbeat", lambda result, agent, queue: heartbeat_calls.append((result, agent)) or True, raising=False)
     monkeypatch.setattr(worker.GitHubQueue, "from_environment", lambda: object())
     monkeypatch.setattr(sys, "argv", ["ultron.worker", "--controller"])
 
@@ -21,7 +21,7 @@ def test_controller_cli_runs_one_bounded_cycle(monkeypatch, capsys):
 
     assert exit_code == 0
     result = json.loads(capsys.readouterr().out)
-    assert result == {"status": "COMPLETED", "cycle_id": "cycle-1"}
+    assert result == {"status": "COMPLETED", "cycle_id": "cycle-1", "heartbeat_status": "SENT"}
     assert heartbeat_calls == [(result, "CONTROLLER")]
 
 
@@ -44,7 +44,7 @@ def test_legacy_single_agent_cli_remains_supported(monkeypatch, capsys):
 
     assert exit_code == 0
     result = json.loads(capsys.readouterr().out)
-    assert result == {"agent": "FINANCE", "status": "COMPLETED"}
+    assert result == {"agent": "FINANCE", "status": "COMPLETED", "heartbeat_status": "SENT"}
     assert heartbeat_calls == [(result, "FINANCE")]
 
 
@@ -67,7 +67,7 @@ def test_controller_cli_reports_startup_failure_without_agent_name(monkeypatch, 
         raise worker.GitHubAPIError("missing GitHub token")
 
     monkeypatch.setattr(worker.GitHubQueue, "from_environment", fail_to_connect)
-    monkeypatch.setattr(worker, "send_heartbeat", lambda result, agent: None, raising=False)
+    monkeypatch.setattr(worker, "send_heartbeat", lambda result, agent, queue: None, raising=False)
     monkeypatch.setattr(sys, "argv", ["ultron.worker", "--controller"])
 
     exit_code = worker.main()
@@ -76,10 +76,11 @@ def test_controller_cli_reports_startup_failure_without_agent_name(monkeypatch, 
     result = json.loads(capsys.readouterr().out)
     assert result["status"] == "FAILED"
     assert result["agent"] == "CONTROLLER"
+    assert result["heartbeat_status"] == "SKIPPED"
 
 
 def test_controller_cli_returns_heartbeat_failure_code(monkeypatch, capsys):
-    def fail_heartbeat(result, agent):
+    def fail_heartbeat(result, agent, queue):
         raise RuntimeError("heartbeat URL is not configured")
 
     monkeypatch.setattr(worker, "send_heartbeat", fail_heartbeat, raising=False)
