@@ -2,9 +2,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+import ultron.worker as worker_module
 from ultron.agents import AGENT_OPERATIONS
 from ultron.worker import AgentWorker, parse_task
-import ultron.worker as worker_module
 
 FENCE = chr(96) * 3
 
@@ -168,9 +168,10 @@ def test_worker_reads_recent_shared_handover_context(monkeypatch):
 
 def test_worker_does_not_publish_handover_before_oversized_evidence_is_rejected(monkeypatch):
     class OversizedResult:
-        operation = "calculate_margin"
-        status = "COMPLETED"
-        output = {"large": "x" * 7000}
+        def __init__(self):
+            self.operation = "calculate_margin"
+            self.status = "COMPLETED"
+            self.output = {"large": "x" * 7000}
 
     monkeypatch.setenv("ULTRON_KNOWLEDGE_ISSUE_NUMBER", "9001")
     monkeypatch.setattr(worker_module, "execute_task", lambda *args: OversizedResult())
