@@ -135,7 +135,7 @@ def test_send_heartbeat_posts_four_agent_run_and_status(monkeypatch):
     request = send.call_args.args[0]
     payload = json.loads(request.data.decode("utf-8"))
     assert request.get_method() == "POST"
-    assert payload["agent"] == "REVENUE"
+    assert payload["agent"] == "nova"
     assert payload["status"] == "IDLE"
     assert payload["workflow_run_id"] == "12345"
     assert payload["repository"] == "owner/repo"
