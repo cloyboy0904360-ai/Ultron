@@ -13,7 +13,8 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from ultron.agents import AGENT_OPERATIONS, execute_task
+from ultron.agents import execute_task
+from ultron.agent_registry import get_agent, resolve_operation
 from ultron.commands import parse_command
 from ultron.github_queue import GitHubAPIError, GitHubQueue
 
@@ -57,10 +58,10 @@ def _marker(comment: dict[str, Any], prefix: str) -> dict[str, Any] | None:
 
 class AgentWorker:
     def __init__(self, agent: str, queue: GitHubQueue):
-        self.agent = agent.upper()
+        definition = get_agent(agent)
+        self.agent = definition.agent_id
+        self.group = definition.group
         self.queue = queue
-        if self.agent not in AGENT_OPERATIONS:
-            raise ValueError("unknown ULTRON core agent")
 
     def _recover_stale_leases(self) -> None:
         for issue in self.queue.list_issues(self.agent, "running"):
@@ -107,7 +108,8 @@ class AgentWorker:
         try:
             command = parse_command(issue.get("body", ""))
             operation, task_input = parse_task(command.task)
-            result = execute_task(self.agent, operation, task_input)
+            resolve_operation(self.agent, operation)
+            result = execute_task(self.group, operation, task_input)
             command_evidence = {
                 "commands": list(command.commands),
                 "command_groups": list(command.command_groups),
@@ -146,12 +148,8 @@ class AgentWorker:
 def send_heartbeat(result: dict[str, Any], agent: str) -> None:
     """Report one core-agent run to the central Make webhook."""
     endpoint = os.environ.get("ULTRON_HEARTBEAT_URL", "").strip()
-    if not endpoint:
-        raise RuntimeError("ULTRON_HEARTBEAT_URL secret is not configured")
-    if not endpoint.startswith("https://hook.eu1.make.com/"):
-        raise ValueError("ULTRON_HEARTBEAT_URL must be an HTTPS Make webhook URL")
     payload = {
-        "agent": agent.upper(),
+        "agent": get_agent(agent).agent_id,
         "status": str(result.get("status", "FAILED")),
         "run_id": str(result.get("run_id", os.environ.get("GITHUB_RUN_ID", "unknown"))),
         "workflow_run_id": os.environ.get("GITHUB_RUN_ID", ""),
@@ -159,6 +157,20 @@ def send_heartbeat(result: dict[str, Any], agent: str) -> None:
         "observed_at": utc_now().isoformat(),
         "processed": int(result.get("processed", 1 if result.get("issue") else 0)),
     }
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+    if summary_path:
+        with open(summary_path, "a", encoding="utf-8") as summary:
+            summary.write(
+                f"### ULTRON heartbeat: {payload['agent']}\\n\\n"
+                f"- Status: {payload['status']}\\n"
+                f"- Run: {payload['run_id']}\\n"
+                f"- Observed: {payload['observed_at']}\\n"
+                f"- Tasks processed: {payload['processed']}\\n\\n"
+            )
+    if not endpoint:
+        return
+    if not endpoint.startswith("https://hook.eu1.make.com/"):
+        raise ValueError("ULTRON_HEARTBEAT_URL must be an HTTPS Make webhook URL")
     request = urllib.request.Request(
         endpoint,
         data=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
