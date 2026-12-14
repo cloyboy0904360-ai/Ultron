@@ -91,7 +91,7 @@ def test_worker_is_idle_when_no_task_is_ready():
     queue = FakeQueue()
     queue.issue_status = "running"
     result = AgentWorker("finance", queue).run_once()
-    assert result == {"agent": "FINANCE_CONTROL", "status": "IDLE", "processed": 0}
+    assert result == {"agent": "finance", "status": "IDLE", "processed": 0}
 
 
 def test_worker_reclaims_stale_lease():
