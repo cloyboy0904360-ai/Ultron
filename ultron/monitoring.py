@@ -36,7 +36,7 @@ def _timestamp(value: datetime | None) -> str:
     current = value or datetime.now(UTC)
     if current.tzinfo is None:
         raise ValueError("heartbeat timestamps must be timezone-aware")
-    return current.astimezone(timezone.utc).isoformat()
+    return current.astimezone(UTC).isoformat()
 
 
 def _db(store: TaskStore) -> sqlite3.Connection:
@@ -105,7 +105,7 @@ def get_health(
     agent = get_agent(agent_id)
     if type(stale_after_seconds) is not int or stale_after_seconds < 1:
         raise ValueError("stale_after_seconds must be a positive integer")
-    current = now or datetime.now(timezone.utc)
+    current = now or datetime.now(UTC)
     if current.tzinfo is None:
         raise ValueError("health check time must be timezone-aware")
     with _db(store) as db:
@@ -116,7 +116,7 @@ def get_health(
     if row is None:
         return "UNKNOWN"
     last_seen = datetime.fromisoformat(row[0])
-    age = (current.astimezone(timezone.utc) - last_seen).total_seconds()
+    age = (current.astimezone(UTC) - last_seen).total_seconds()
     return "ONLINE" if 0 <= age <= stale_after_seconds else "STALE"
 
 
