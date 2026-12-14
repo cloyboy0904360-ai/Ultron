@@ -15,7 +15,7 @@ from ultron.agent_registry import AGENTS
 def _parse_time(value: str | None) -> datetime | None:
     if not value:
         return None
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    parsed = datetime.fromisoformat(value)
     if parsed.tzinfo is None:
         return None
     return parsed.astimezone(UTC)
