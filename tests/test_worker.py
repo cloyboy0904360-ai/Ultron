@@ -21,7 +21,12 @@ class FakeQueue:
         self._comments = comments or []
 
     def list_issues(self, agent, status):
-        return [self.issue] if agent == "finance" and status == self.issue_status else []
+        assigned = [
+            label["name"].removeprefix("agent:")
+            for label in self.issue.get("labels", [])
+            if label["name"].startswith("agent:")
+        ]
+        return [self.issue] if assigned == [agent] and status == self.issue_status else []
 
     def comments(self, issue_number):
         return list(self._comments)
@@ -217,3 +222,16 @@ def test_send_heartbeat_retries_server_http_error(monkeypatch):
         send_heartbeat({"status": "IDLE"}, "product")
 
     assert send.call_count == 2
+
+
+def test_worker_keeps_incomplete_fulfilment_evidence_blocked():
+    queue = FakeQueue()
+    queue.issue["labels"] = [{"name": "agent:ops"}, {"name": "status:ready"}]
+    queue.issue["body"] = (
+        FENCE + "ultron-task\n"
+        + '{"operation":"fulfilment_readiness","input":{"payment_verified":false,"supplier_stock_verified":false,"delivery_method_verified":false,"customer_address_present":false}}'
+        + "\n" + FENCE
+    )
+    result = AgentWorker("ops", queue).run_once()
+    assert result["status"] == "BLOCKED"
+    assert queue.issue_status == "blocked"
