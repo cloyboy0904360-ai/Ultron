@@ -17,6 +17,7 @@ from ultron.agent_registry import get_agent, resolve_operation
 from ultron.agents import execute_task
 from ultron.commands import parse_command
 from ultron.github_queue import GitHubAPIError, GitHubQueue
+from ultron.handoffs import verify_evidence
 
 FENCE = chr(96) * 3
 TASK_BLOCK = re.compile(re.escape(FENCE + "ultron-task") + r"\s*(\{.*?\})\s*" + re.escape(FENCE), re.DOTALL)
@@ -123,6 +124,14 @@ class AgentWorker:
                 "operation": result.operation, "status": result.status, "output": result.output,
                 "completed_at": utc_now().isoformat(),
             }
+            verification = verify_evidence(
+                evidence,
+                ["agent", "issue", "run_id", "operation", "status", "output", "completed_at"],
+            )
+            evidence["verification"] = {
+                "verified": verification.verified,
+                "missing_evidence": list(verification.missing_evidence),
+            }
             encoded = json.dumps(evidence, ensure_ascii=False, separators=(",", ":"))
             if len(encoded) > 6000:
                 raise ValueError("task output exceeds the 6000-character evidence limit")
@@ -130,7 +139,8 @@ class AgentWorker:
                 f"<!-- ULTRON_COMMAND {json.dumps(command_evidence, separators=(',', ':'))} -->\n"
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': result.status})} -->\n"
                 f"**ULTRON {self.agent} evidence**\n\n{FENCE}json\n{json.dumps(evidence, ensure_ascii=False, indent=2)}\n{FENCE}")
-            self.queue.set_status(issue, "verified" if result.status == "COMPLETED" else "blocked")
+            verified = result.status == "COMPLETED" and verification.verified
+            self.queue.set_status(issue, "verified" if verified else "blocked")
             return {"agent": self.agent, "status": result.status, "issue": number, "run_id": run_id}
         except (ValueError, TypeError, PermissionError, GitHubAPIError) as exc:
             failure = {
