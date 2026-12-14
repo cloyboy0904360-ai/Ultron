@@ -49,5 +49,5 @@ description: test
 def test_repository_contains_a_skill_for_every_agent():
     root = Path(__file__).resolve().parents[1]
     expected = {f"ultron-{agent_id}" for agent_id in AGENTS}
-    assert set(discover_project_skills(root, "claude")) == expected
-    assert set(discover_project_skills(root, "codex")) == expected
+    assert set(discover_project_skills(root, "claude")) == expected | {"create-plan"}
+    assert set(discover_project_skills(root, "codex")) == expected | {"create-plan", "gh-address-comments"}
