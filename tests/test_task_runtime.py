@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -34,7 +34,7 @@ def test_claim_is_agent_scoped_and_only_claimed_once(tmp_path):
 
 def test_expired_lease_is_reclaimed_and_attempt_increments(tmp_path):
     store = TaskStore(tmp_path / "tasks.sqlite")
-    now = datetime(2026, 12, 14, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 14, tzinfo=UTC)
     task = store.submit("seo", "keyword_brief", {"seed_topic": "x"}, "lease-1", now=now)
     first = store.claim("seo", lease_seconds=30, now=now)
     assert first.attempt == 1
