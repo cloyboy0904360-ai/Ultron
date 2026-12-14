@@ -36,7 +36,11 @@ def test_discovers_all_project_skills_separately_for_claude_and_codex(tmp_path):
         skill = tmp_path / folder / "ultron-nova"
         skill.mkdir(parents=True)
         (skill / "SKILL.md").write_text(
-            "---\\nname: ultron-nova\\ndescription: test\\n---\\n",
+            """---
+name: ultron-nova
+description: test
+---
+""",
             encoding="utf-8",
         )
         assert discover_project_skills(tmp_path, provider) == ["ultron-nova"]
