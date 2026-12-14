@@ -17,11 +17,11 @@ def test_claude_adapter_uses_user_project_sources_exact_skill_and_safe_tools(mon
     fake_sdk.ClaudeAgentOptions = FakeOptions
     monkeypatch.setitem(sys.modules, "claude_agent_sdk", fake_sdk)
 
-    options = create_claude_options("nova", ".", ["ultron-nova"])
+    options = create_claude_options("nova", ".", ["ultron-nova", "create-plan"])
 
     assert isinstance(options, FakeOptions)
     assert captured["setting_sources"] == ["user", "project"]
-    assert captured["skills"] == ["ultron-nova"]
+    assert captured["skills"] == ["ultron-nova", "create-plan"]
     assert captured["allowed_tools"] == ["Read", "Grep", "Glob"]
 
 
