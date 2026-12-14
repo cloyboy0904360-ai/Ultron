@@ -71,7 +71,14 @@ class GitHubQueue:
         trusted = {"OWNER", "COLLABORATOR", "MEMBER"}
         eligible: list[dict[str, Any]] = []
         for item in issues:
-            if "pull_request" in item or item.get("author_association") not in trusted:
+            author = item.get("user", {}).get("login", "")
+            trusted_member = item.get("author_association") in trusted
+            trusted_handoff_bot = (
+                item.get("author_association") == "BOT"
+                and author == "github-actions[bot]"
+                and "<!-- ULTRON_HANDOFF_KEY " in item.get("body", "")
+            )
+            if "pull_request" in item or not (trusted_member or trusted_handoff_bot):
                 continue
             issue_labels = [
                 label.get("name", "")
