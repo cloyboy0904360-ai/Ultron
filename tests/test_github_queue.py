@@ -26,7 +26,7 @@ def test_issue_queue_ignores_untrusted_authors_and_pull_requests():
             "labels": [{"name": "agent:finance"}, {"name": "status:ready"}],
         },
     ]
-    issues = queue.list_issues("FINANCE_CONTROL", "ready")
+    issues = queue.list_issues("finance", "ready")
     assert [issue["number"] for issue in issues] == [1, 4]
 
 
@@ -49,31 +49,31 @@ def test_issue_queue_rejects_issues_with_multiple_agent_labels():
         },
     ]
 
-    issues = queue.list_issues("FINANCE_CONTROL", "ready")
+    issues = queue.list_issues("finance", "ready")
 
     assert [issue["number"] for issue in issues] == [10]
 
 
-def test_core_agent_polls_all_legacy_capability_labels():
+def test_individual_agent_polls_only_its_exact_label():
     queue = GitHubQueue("token", "owner/repo")
     requested = []
 
     def fake_request(method, path):
         requested.append(path)
-        if "agent%3Asales" in path or "agent:sales" in path:
-            return [{"number": 21, "author_association": "OWNER", "labels": [{"name": "agent:sales"}, {"name": "status:ready"}]}]
+        if "agent%3Aseo" in path or "agent:seo" in path:
+            return [{"number": 21, "author_association": "OWNER", "labels": [{"name": "agent:seo"}, {"name": "status:ready"}]}]
         return []
 
     queue._request = fake_request
-    issues = queue.list_issues("REVENUE", "ready")
+    issues = queue.list_issues("seo", "ready")
 
     assert [issue["number"] for issue in issues] == [21]
-    assert len(requested) == 5
+    assert len(requested) == 1
 
 
-def test_core_agent_rejects_unknown_worker_identity():
+def test_queue_rejects_unknown_worker_identity():
     import pytest
 
     queue = GitHubQueue("token", "owner/repo")
-    with pytest.raises(ValueError, match="unknown ULTRON core agent"):
-        queue.list_issues("NOVA", "ready")
+    with pytest.raises(KeyError, match="unknown agent"):
+        queue.list_issues("not-a-worker", "ready")
