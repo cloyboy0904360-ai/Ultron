@@ -1,4 +1,4 @@
-"""One-shot GitHub Actions worker for one of ULTRON's four core agents."""
+"""One-shot GitHub Actions worker for one independent ULTRON agent."""
 from __future__ import annotations
 
 import argparse
@@ -13,8 +13,8 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from ultron.agents import execute_task
 from ultron.agent_registry import get_agent, resolve_operation
+from ultron.agents import execute_task
 from ultron.commands import parse_command
 from ultron.github_queue import GitHubAPIError, GitHubQueue
 
