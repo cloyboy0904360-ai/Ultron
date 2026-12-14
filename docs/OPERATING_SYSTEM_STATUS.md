@@ -6,7 +6,7 @@
 
 ## Implemented in this branch
 
-- CI evidence: GitHub Actions run `49274876010` completed successfully on the tested branch commit; `ruff check .`, `pytest -q`, and `python scripts/validate_repository.py` all passed.
+- CI evidence: GitHub Actions run `49275757657` completed successfully on the tested branch commit; `ruff check .`, `pytest -q`, and `python scripts/validate_repository.py` all passed.
 
 - Sixteen independent agent identities with individual operation allowlists, one named skill each and a read-only tool scope.
 - Thirty-two original agent-specific skill files: one Claude skill and one Codex project skill per agent; a shared original `create-plan` skill for both runtimes; and the upstream Apache-2.0 `gh-address-comments` Codex skill with its helper script and licence.
@@ -41,4 +41,4 @@
 8. If enabled, install/configure the Claude Agent SDK in the intended environment and verify one read-only model task using the correct skill.
 9. Confirm the user-facing operator process for starting, monitoring, pausing and recovering tasks.
 
-**Completion rule:** do not mark ULTRON 100% complete until all applicable acceptance gates have evidence. The feature branch and draft pull request are not production activation.
+**Completion rule:** do not mark ULTRON 100% complete until all applicable acceptance gates have evidence. The feature branch and draft pull request are not production activation. The experimental upstream `create-plan` path from the deprecated `openai/skills` repository was not retrievable, so ULTRON includes an original project-local `create-plan` skill instead.
