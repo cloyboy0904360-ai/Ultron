@@ -1,6 +1,6 @@
 import pytest
 
-from ultron.skills import validate_skill_selection
+from ultron.skills import discover_project_skills, validate_skill_selection
 
 
 def test_exact_skill_names_are_accepted():
@@ -26,3 +26,14 @@ def test_unknown_exact_skill_is_rejected():
 def test_duplicate_skill_selection_is_rejected():
     with pytest.raises(ValueError, match="duplicate"):
         validate_skill_selection(["create-plan"], ["create-plan", "create-plan"])
+
+
+def test_discovers_all_project_skills_separately_for_claude_and_codex(tmp_path):
+    for provider, folder in [("claude", ".claude/skills"), ("codex", ".agents/skills")]:
+        skill = tmp_path / folder / "ultron-nova"
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").write_text(
+            "---\\nname: ultron-nova\\ndescription: test\\n---\\n",
+            encoding="utf-8",
+        )
+        assert discover_project_skills(tmp_path, provider) == ["ultron-nova"]
