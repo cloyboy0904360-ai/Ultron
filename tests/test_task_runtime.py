@@ -45,7 +45,7 @@ def test_expired_lease_is_reclaimed_and_attempt_increments(tmp_path):
 
 def test_retry_ceiling_moves_expired_task_to_failed(tmp_path):
     store = TaskStore(tmp_path / "tasks.sqlite", max_attempts=1)
-    now = datetime(2026, 12, 14, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 14, tzinfo=UTC)
     task = store.submit("seo", "keyword_brief", {"seed_topic": "x"}, "lease-2", now=now)
     store.claim("seo", lease_seconds=1, now=now)
     assert store.claim("seo", lease_seconds=1, now=now + timedelta(seconds=2)) is None
