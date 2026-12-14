@@ -6,6 +6,7 @@ execute third-party skills. Skill content must be reviewed before enabling it.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -124,3 +125,26 @@ def codex_install_command(skill_name: str, source: str) -> CodexInstallCommand:
     else:
         command = f"$skill-installer {source}"
     return CodexInstallCommand(command=command, source=source)
+
+
+def discover_project_skills(root: str | Path, provider: Literal["claude", "codex"]) -> list[str]:
+    """Discover project-local skills using the provider's supported directory."""
+    if provider not in {"claude", "codex"}:
+        raise ValueError("provider must be claude or codex")
+    folder = ".claude/skills" if provider == "claude" else ".agents/skills"
+    base = Path(root) / folder
+    names: list[str] = []
+    if not base.exists():
+        return names
+    for skill_file in sorted(base.glob("*/SKILL.md")):
+        content = skill_file.read_text(encoding="utf-8")
+        match = re.search(r"^name:\\s*([A-Za-z0-9_-]+)\\s*$", content, re.MULTILINE)
+        if not match:
+            raise ValueError(f"skill has no valid exact name: {skill_file}")
+        name = match.group(1)
+        if name != skill_file.parent.name:
+            raise ValueError(f"skill name must match its directory: {skill_file}")
+        if name.endswith(":*") or "*" in name:
+            raise ValueError(f"wildcard skill name is not allowed: {name}")
+        names.append(name)
+    return names
