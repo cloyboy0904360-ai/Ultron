@@ -6,7 +6,6 @@ execute third-party skills. Skill content must be reviewed before enabling it.
 from __future__ import annotations
 
 import json
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -138,10 +137,14 @@ def discover_project_skills(root: str | Path, provider: Literal["claude", "codex
         return names
     for skill_file in sorted(base.glob("*/SKILL.md")):
         content = skill_file.read_text(encoding="utf-8")
-        match = re.search(r"^name:\\s*([A-Za-z0-9_-]+)\\s*$", content, re.MULTILINE)
-        if not match:
+        name = next(
+            (line.partition(":")[2].strip() for line in content.splitlines() if line.startswith("name:")),
+            "",
+        )
+        if not name or any(char.isspace() for char in name):
             raise ValueError(f"skill has no valid exact name: {skill_file}")
-        name = match.group(1)
+        if any(char not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-" for char in name):
+            raise ValueError(f"skill has no valid exact name: {skill_file}")
         if name != skill_file.parent.name:
             raise ValueError(f"skill name must match its directory: {skill_file}")
         if name.endswith(":*") or "*" in name:
