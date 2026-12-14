@@ -1,0 +1,16 @@
+[
+  {
+    "name": "create-plan",
+    "provider": "codex",
+    "source": "https://github.com/openai/skills/tree/main/skills/.experimental/create-plan",
+    "install_hint": "Experimental upstream skill; review source and repository deprecation status before enabling.",
+    "enabled": false
+  },
+  {
+    "name": "gh-address-comments",
+    "provider": "codex",
+    "source": "gh-address-comments",
+    "install_hint": "Upstream Codex installer slug; review source and permissions before enabling.",
+    "enabled": false
+  }
+]
