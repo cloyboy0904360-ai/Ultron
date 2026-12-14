@@ -146,7 +146,7 @@ class AgentWorker:
 
 
 def send_heartbeat(result: dict[str, Any], agent: str) -> None:
-    """Report one core-agent run to the central Make webhook."""
+    """Report one agent run to GitHub Actions and an optional Make webhook."""
     endpoint = os.environ.get("ULTRON_HEARTBEAT_URL", "").strip()
     payload = {
         "agent": get_agent(agent).agent_id,
@@ -161,11 +161,11 @@ def send_heartbeat(result: dict[str, Any], agent: str) -> None:
     if summary_path:
         with open(summary_path, "a", encoding="utf-8") as summary:
             summary.write(
-                f"### ULTRON heartbeat: {payload['agent']}\\n\\n"
-                f"- Status: {payload['status']}\\n"
-                f"- Run: {payload['run_id']}\\n"
-                f"- Observed: {payload['observed_at']}\\n"
-                f"- Tasks processed: {payload['processed']}\\n\\n"
+                f"### ULTRON heartbeat: {payload['agent']}\n\n"
+                f"- Status: {payload['status']}\n"
+                f"- Run: {payload['run_id']}\n"
+                f"- Observed: {payload['observed_at']}\n"
+                f"- Tasks processed: {payload['processed']}\n\n"
             )
     if not endpoint:
         return
