@@ -7,6 +7,7 @@ class FakeQueue:
     def __init__(self):
         self.issues = []
         self.comments = []
+        self.parent_status = None
 
     def _request(self, method, path, payload=None):
         if method == "GET":
@@ -16,6 +17,9 @@ class FakeQueue:
             self.issues.append(issue)
             return issue
         raise AssertionError((method, path))
+
+    def set_status(self, issue, status):
+        self.parent_status = status
 
     def add_comment(self, issue_number, body):
         self.comments.append((issue_number, body))
@@ -39,6 +43,7 @@ def test_github_handoff_creates_child_issue_with_trace_and_task_contract():
     assert "ULTRON_HANDOFF_TRACE [\"nova\",\"pm\"]" in child["body"]
     assert "ultron-task" in child["body"]
     assert queue.comments[0][0] == 42
+    assert queue.parent_status == "handoff"
 
 
 def test_github_handoff_is_idempotent_for_same_parent_and_request():
