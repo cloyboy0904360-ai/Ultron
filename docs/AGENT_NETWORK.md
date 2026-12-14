@@ -28,13 +28,13 @@ The canonical IDs are lowercase: `nova`, `sales`, `seo`, `growth`, `customer`, `
 - The issue body contains one fenced `ultron-task` JSON object with exactly `operation` and `input`.
 - The GitHub worker resolves the individual agent, checks that agent's capability allowlist, executes the existing deterministic Python handler, and writes structured evidence.
 - `ultron/task_runtime.py` provides a local SQLite queue with idempotency keys, atomic claims, leases, bounded retries, lifecycle transitions and an event history. `ultron/runtime.py` is its public submission/execution entrypoint.
-- `ultron/handoffs.py` supports local child tasks. `ultron/github_handoffs.py` creates idempotent GitHub Issue handoffs with a bounded trace and cycle checks. The target agent receives a separate child task.
+- `ultron/handoffs.py` supports local child tasks. `ultron/github_handoffs.py` creates idempotent GitHub Issue handoffs with a bounded trace and cycle checks. The parent issue is paused while the target agent receives a separate ready child task.
 - GitHub-generated handoff issues are eligible only when they carry ULTRON's internal handoff marker and are authored by `github-actions[bot]`.
 
 ## Heartbeat and monitoring
 
 - The scheduled workflow runs sixteen independent worker jobs every fifteen minutes.
-- Each worker writes an agent-specific heartbeat summary to its GitHub Actions run. If `ULTRON_HEARTBEAT_URL` is configured, it also sends the same event to the Make webhook with bounded retries.
+- Each worker writes an agent-specific heartbeat summary to its GitHub Actions run. Issue-triggered and scheduled runs share the same per-agent concurrency group to prevent overlapping claims. If `ULTRON_HEARTBEAT_URL` is configured, it also sends the same event to the Make webhook with bounded retries.
 - `.github/workflows/agent-watchdog.yml` runs every thirty minutes. `ultron/watchdog.py` checks the latest worker jobs and reports ONLINE, RUNNING, FAILED, STALE or UNKNOWN for every identity.
 - A successful heartbeat is not proof of task completion. Task completion still requires a result record and evidence.
 - GitHub Actions is scheduled/event-driven, not a continuously resident 24/7 process.
