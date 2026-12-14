@@ -15,7 +15,8 @@ The canonical IDs are lowercase: `nova`, `sales`, `seo`, `growth`, `customer`, `
 
 ## Skills and model adapters
 
-- Each agent has a separate project skill in `.claude/skills/ultron-<agent>/SKILL.md` and `.agents/skills/ultron-<agent>/SKILL.md`.
+- Each agent has a separate project skill in `.claude/skills/ultron-<agent>/SKILL.md` and `.agents/skills/ultron-<agent>/SKILL.md`. NOVA, PM, FORGE and AUTOMATION also receive the shared `create-plan` skill.
+- Codex additionally has the upstream Apache-2.0 `gh-address-comments` skill and its GitHub CLI helper script. It is Codex-only and requires a separately authenticated `gh` CLI.
 - `ultron/agent_registry.py` assigns one exact skill name and a read-only tool allowlist to each agent.
 - Claude Agent SDK configuration is in `ultron/claude_adapter.py`. It uses the project working directory, `setting_sources=["user","project"]`, exact skill names, and each agent's allowlisted tools. The SDK is optional and is not installed or authenticated by this repository.
 - Codex discovers project skills from `.agents/skills/`. `ultron/skills.py` validates exact skill names and creates reviewable installer commands; it does not run third-party installers automatically.
