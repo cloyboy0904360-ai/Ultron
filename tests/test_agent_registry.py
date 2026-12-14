@@ -33,7 +33,8 @@ def test_each_agent_has_its_own_group_and_capability_allowlist(agent_id, expecte
     assert agent.agent_id == agent_id
     assert agent.group == group
     assert set(agent.capabilities) == capabilities
-    assert agent.skills == (f"ultron-{agent_id}",)
+    expected_skills = (f"ultron-{agent_id}", "create-plan") if agent_id in {"nova", "pm", "forge", "automation"} else (f"ultron-{agent_id}",)
+    assert agent.skills == expected_skills
     assert agent.allowed_tools == ("Read", "Grep", "Glob")
 
 
