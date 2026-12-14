@@ -38,12 +38,12 @@ def load_skill_registry(path: str | Path) -> list[SkillDefinition]:
     """Load a JSON skill catalogue without implicitly enabling its entries."""
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(raw, list):
-        raise ValueError("skill registry must be a JSON list")
+        raise TypeError("skill registry must be a JSON list")
     definitions: list[SkillDefinition] = []
     names: set[tuple[str, str]] = set()
     for item in raw:
         if not isinstance(item, dict):
-            raise ValueError("each skill registry entry must be an object")
+            raise TypeError("each skill registry entry must be an object")
         name = item.get("name")
         provider = item.get("provider")
         source = item.get("source")
@@ -82,7 +82,7 @@ def validate_skill_selection(
     if selection == "all":
         return list(dict.fromkeys(available_names))
     if not isinstance(selection, list):
-        raise ValueError("skill selection must be 'all' or a list of exact skill names")
+        raise TypeError("skill selection must 'all' or a list of exact skill names")
     if any(not isinstance(name, str) or not name or any(c.isspace() for c in name) for name in selection):
         raise ValueError("skills must be exact non-empty names")
     if any("*" in name for name in selection):
