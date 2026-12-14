@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
-from ultron.agents import TaskResult, execute_task
 from ultron.agent_registry import get_agent, resolve_operation
+from ultron.agents import TaskResult, execute_task
 from ultron.handoffs import verify_evidence
 from ultron.monitoring import (
     RunEvidence,
