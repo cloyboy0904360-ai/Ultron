@@ -204,11 +204,11 @@ def main() -> int:
     args = parser.parse_args()
     try:
         result = AgentWorker(args.agent, GitHubQueue.from_environment()).run_once()
-    except (GitHubAPIError, ValueError, TypeError, PermissionError) as exc:
+    except (GitHubAPIError, ValueError, TypeError, PermissionError, KeyError) as exc:
         result = {"agent": args.agent.upper(), "status": "FAILED", "error": str(exc)[:1000]}
     try:
         send_heartbeat(result, args.agent)
-    except (OSError, RuntimeError, ValueError) as exc:
+    except (OSError, RuntimeError, ValueError, KeyError) as exc:
         print(json.dumps({"agent": args.agent.upper(), "status": "HEARTBEAT_FAILED", "error": str(exc)[:500]}))
         return 2
     print(json.dumps(result, ensure_ascii=False))
