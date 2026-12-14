@@ -5,17 +5,20 @@ from pathlib import Path
 from typing import Any
 
 from ultron.agent_registry import get_agent
-from ultron.skills import validate_skill_selection
+from ultron.skills import discover_project_skills, validate_skill_selection
 
 
 def create_claude_options(
     agent_id: str,
     cwd: str | Path,
-    discovered_skill_names: list[str],
+    discovered_skill_names: list[str] | None = None,
 ) -> Any:
-    """Create the user's requested Claude SDK options with exact skill names."""
+    """Create Claude SDK options using project-local exact skill names."""
     agent = get_agent(agent_id)
-    selection = validate_skill_selection(discovered_skill_names, list(agent.skills))
+    discovered = discovered_skill_names
+    if discovered is None:
+        discovered = discover_project_skills(cwd, "claude")
+    selection = validate_skill_selection(discovered, list(agent.skills))
     try:
         from claude_agent_sdk import ClaudeAgentOptions
     except ImportError as exc:
@@ -34,7 +37,7 @@ async def run_claude_agent(
     agent_id: str,
     prompt: str,
     cwd: str | Path,
-    discovered_skill_names: list[str],
+    discovered_skill_names: list[str] | None = None,
 ) -> list[Any]:
     """Run one explicitly requested Claude SDK turn and return its messages."""
     if not isinstance(prompt, str) or not prompt.strip():
