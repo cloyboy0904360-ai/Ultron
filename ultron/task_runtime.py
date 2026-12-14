@@ -141,13 +141,14 @@ class TaskStore:
         agent_id: str,
         operation: str,
         input_data: dict[str, Any],
-        idempotency_key: str,
+        idempotency_key: str | None = None,
         now: datetime | None = None,
     ) -> TaskRecord:
         agent = get_agent(agent_id)
         resolve_operation(agent.agent_id, operation)
         if not isinstance(input_data, dict):
             raise TypeError("task input must be a JSON object")
+        idempotency_key = idempotency_key or str(uuid.uuid4())
         if not isinstance(idempotency_key, str) or not idempotency_key.strip():
             raise ValueError("idempotency_key must be a non-empty string")
         try:
