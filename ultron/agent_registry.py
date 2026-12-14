@@ -41,6 +41,8 @@ AGENTS: dict[str, AgentDefinition] = {
         agent_id=agent_id,
         group=group,
         capabilities=frozenset(capabilities),
+        skills=(f"ultron-{agent_id}",),
+        allowed_tools=("Read", "Grep", "Glob"),
     )
     for agent_id, group, capabilities in _AGENT_ROWS
 }
