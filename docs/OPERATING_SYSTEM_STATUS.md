@@ -6,6 +6,8 @@
 
 ## Implemented in this branch
 
+- CI evidence: GitHub Actions run `49274876010` completed successfully on the tested branch commit; `ruff check .`, `pytest -q`, and `python scripts/validate_repository.py` all passed.
+
 - Sixteen independent agent identities with individual operation allowlists, one named skill each and a read-only tool scope.
 - Thirty-two original project skill files: one Claude skill and one Codex project skill per agent.
 - Claude Agent SDK adapter using the supplied project/user settings and exact-name skill loading.
