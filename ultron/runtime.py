@@ -87,11 +87,7 @@ def run_one(store: TaskStore, agent_id: str) -> ExecutionResult | None:
     except (ValueError, TypeError, PermissionError, KeyError) as exc:
         output = {"error_type": type(exc).__name__, "error": str(exc)[:1000]}
         final_status = TaskStatus.FAILED
-        current = store.get(task.task_id).status
-        if TaskStatus.FAILED in {
-            TaskStatus.FAILED if final_status in {TaskStatus.FAILED} else TaskStatus.PAUSED
-        }:
-            store.transition(task.task_id, TaskStatus.FAILED, detail=str(exc)[:500])
+        store.transition(task.task_id, TaskStatus.FAILED, detail=str(exc)[:500])
 
     finished = datetime.now(UTC)
     record_run_evidence(
