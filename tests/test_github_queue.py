@@ -77,3 +77,25 @@ def test_queue_rejects_unknown_worker_identity():
     queue = GitHubQueue("token", "owner/repo")
     with pytest.raises(KeyError, match="unknown agent"):
         queue.list_issues("not-a-worker", "ready")
+
+
+def test_issue_queue_accepts_only_marked_ultron_handoff_bot_tasks():
+    queue = GitHubQueue("token", "owner/repo")
+    queue._request = lambda method, path: [
+        {
+            "number": 31,
+            "author_association": "BOT",
+            "user": {"login": "github-actions[bot]"},
+            "body": "<!-- ULTRON_HANDOFF_KEY abc123 -->",
+            "labels": [{"name": "agent:pm"}, {"name": "status:ready"}],
+        },
+        {
+            "number": 32,
+            "author_association": "BOT",
+            "user": {"login": "other-bot[bot]"},
+            "body": "<!-- ULTRON_HANDOFF_KEY abc123 -->",
+            "labels": [{"name": "agent:pm"}, {"name": "status:ready"}],
+        },
+    ]
+    issues = queue.list_issues("pm", "ready")
+    assert [issue["number"] for issue in issues] == [31]
