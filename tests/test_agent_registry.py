@@ -2,7 +2,6 @@ import pytest
 
 from ultron.agent_registry import AGENTS, get_agent, resolve_operation
 
-
 EXPECTED = {
     "nova": ("REVENUE", {"break_down_objective"}),
     "sales": ("REVENUE", {"draft_reply"}),
