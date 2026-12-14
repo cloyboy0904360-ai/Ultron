@@ -1,5 +1,8 @@
+from pathlib import Path
+
 import pytest
 
+from ultron.agent_registry import AGENTS
 from ultron.skills import discover_project_skills, validate_skill_selection
 
 
@@ -37,3 +40,10 @@ def test_discovers_all_project_skills_separately_for_claude_and_codex(tmp_path):
             encoding="utf-8",
         )
         assert discover_project_skills(tmp_path, provider) == ["ultron-nova"]
+
+
+def test_repository_contains_a_skill_for_every_agent():
+    root = Path(__file__).resolve().parents[1]
+    expected = {f"ultron-{agent_id}" for agent_id in AGENTS}
+    assert set(discover_project_skills(root, "claude")) == expected
+    assert set(discover_project_skills(root, "codex")) == expected
