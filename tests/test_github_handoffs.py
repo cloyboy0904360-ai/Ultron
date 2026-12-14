@@ -43,7 +43,7 @@ def test_github_handoff_creates_child_issue_with_trace_and_task_contract():
     assert "ULTRON_HANDOFF_TRACE [\"nova\",\"pm\"]" in child["body"]
     assert "ultron-task" in child["body"]
     assert queue.comments[0][0] == 42
-    assert queue.parent_status == "handoff"
+    assert queue.parent_status == "paused"
 
 
 def test_github_handoff_is_idempotent_for_same_parent_and_request():
