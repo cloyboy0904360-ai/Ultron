@@ -1,39 +1,48 @@
-# ULTRON Four-Agent Operating Network
+# ULTRON Sixteen-Agent Operating Network
 
-ULTRON CORE coordinates four active worker identities. The sixteen existing capabilities are retained as operations inside these four agents; legacy worker identities are no longer accepted by the runtime.
+## Operating model
 
-## Core agents and capability ownership
+ULTRON CORE coordinates sixteen independently addressable worker identities. The four historical groups are policy domains only; they do not merge identities or grant group-wide permissions.
 
-| Core agent | Retained capabilities | Operations |
-| --- | --- | --- |
-| REVENUE | NOVA, SALES, SEO, GROWTH, CUSTOMER | `break_down_objective`, `draft_reply`, `keyword_brief`, `draft_growth_experiment`, `draft_customer_response` |
-| COMMERCE | PRODUCT, SOURCING, PRICING, PIXEL, OPS | `draft_product_listing`, `product_quality_check`, `supplier_evidence_check`, `calculate_unit_economics`, `fulfilment_readiness` |
-| OPERATIONS | FORGE, PM, AUTOMATION | `code_review_checklist`, `prioritise_tasks`, `workflow_readiness_check` |
-| FINANCE_CONTROL | FINANCE, GUARDIAN, ANALYTICS | `calculate_margin`, `security_gate`, `summarise_kpis` |
+| Policy group | Independent agents | Individual responsibility |
+|---|---|---|
+| REVENUE | NOVA, SALES, SEO, GROWTH, CUSTOMER | Objective breakdown, sales drafts, search briefs, zero-budget growth experiments, customer response drafts |
+| COMMERCE | PRODUCT, SOURCING, PRICING, PIXEL, OPS | Product listings and quality, supplier evidence, unit economics, listing quality, fulfilment readiness |
+| OPERATIONS | FORGE, PM, AUTOMATION | Engineering review, task sequencing, workflow reliability |
+| FINANCE_CONTROL | FINANCE, GUARDIAN, ANALYTICS | Margin calculations, security gates, KPI reporting |
 
-ULTRON CORE is the orchestrator, approval gate and shared status authority. It is not a fifth worker.
+The canonical IDs are lowercase: `nova`, `sales`, `seo`, `growth`, `customer`, `product`, `sourcing`, `pricing`, `pixel`, `ops`, `forge`, `pm`, `automation`, `finance`, `guardian`, and `analytics`.
 
-## Queue and runtime
+## Skills and model adapters
 
-- Queue: GitHub Issues in this repository.
-- Each task uses exactly one existing capability label. The runtime maps `agent:nova`, `agent:sales`, `agent:seo`, `agent:growth`, and `agent:customer` to REVENUE; `agent:product`, `agent:sourcing`, `agent:pricing`, `agent:pixel`, and `agent:ops` to COMMERCE; `agent:forge`, `agent:pm`, and `agent:automation` to OPERATIONS; and `agent:finance`, `agent:guardian`, and `agent:analytics` to FINANCE_CONTROL. These labels are compatibility selectors, not separate worker identities.
-- Each task also has exactly one lifecycle label: `status:ready`, `status:running`, `status:verified`, `status:blocked`, `status:awaiting-approval`, `status:failed`, or `status:paused`.
-- The fenced `ultron-task` JSON block is the executable contract; free text is context only.
-- Issue-triggered runs map the existing capability label to one of four core agents and process one bounded task. Scheduled/manual runs poll the mapped legacy labels once per core agent every fifteen minutes or on manual dispatch.
-- Every worker acquires one task, records a lease/attempt and writes structured evidence.
-- Only trusted repository members' issues are eligible.
-- The four core agent allowlists in `ultron/agents.py` are the execution authority.
+- Each agent has a separate project skill in `.claude/skills/ultron-<agent>/SKILL.md` and `.agents/skills/ultron-<agent>/SKILL.md`.
+- `ultron/agent_registry.py` assigns one exact skill name and a read-only tool allowlist to each agent.
+- Claude Agent SDK configuration is in `ultron/claude_adapter.py`. It uses the project working directory, `setting_sources=["user","project"]`, exact skill names, and each agent's allowlisted tools. The SDK is optional and is not installed or authenticated by this repository.
+- Codex discovers project skills from `.agents/skills/`. `ultron/skills.py` validates exact skill names and creates reviewable installer commands; it does not run third-party installers automatically.
+- The supplied wildcard form such as `docs:*` is rejected. Use exact skill names or `"all"` in the Claude SDK where appropriate.
+- The current default tool allowlist is `Read`, `Grep`, and `Glob`. Agents cannot edit files or run shell commands through the Claude adapter until a separately reviewed permission change is made.
 
-## Safety boundaries
+## Task flow
 
-- REVENUE drafts only; it cannot send messages, publish campaigns or claim sales.
-- COMMERCE checks product, supplier and fulfilment evidence; it cannot publish listings, place supplier orders or dispatch goods.
-- OPERATIONS prepares technical and workflow checks; it cannot merge or deploy.
-- FINANCE_CONTROL calculates and checks controls; it cannot spend, transfer, refund or grant production approval.
-- No task can send customer messages, publish listings, spend money, process live payments, place orders or dispatch goods.
+- GitHub Issues are the shared remote queue for scheduled workers. Each issue must carry exactly one `agent:<id>` label and one lifecycle label such as `status:ready`.
+- The issue body contains one fenced `ultron-task` JSON object with exactly `operation` and `input`.
+- The GitHub worker resolves the individual agent, checks that agent's capability allowlist, executes the existing deterministic Python handler, and writes structured evidence.
+- `ultron/task_runtime.py` provides a local SQLite queue with idempotency keys, atomic claims, leases, bounded retries, lifecycle transitions and an event history. `ultron/runtime.py` is its public submission/execution entrypoint.
+- `ultron/handoffs.py` supports local child tasks. `ultron/github_handoffs.py` creates idempotent GitHub Issue handoffs with a bounded trace and cycle checks. The target agent receives a separate child task.
+- GitHub-generated handoff issues are eligible only when they carry ULTRON's internal handoff marker and are authored by `github-actions[bot]`.
 
-## Runtime truth
+## Heartbeat and monitoring
 
-The four-agent runtime is being introduced on a separate feature branch. It is not production-live until CI, four-agent smoke tests, scheduled recurrence, queue/lease recovery and Make heartbeat delivery have been independently verified.
+- The scheduled workflow runs sixteen independent worker jobs every fifteen minutes.
+- Each worker writes an agent-specific heartbeat summary to its GitHub Actions run. If `ULTRON_HEARTBEAT_URL` is configured, it also sends the same event to the Make webhook with bounded retries.
+- `.github/workflows/agent-watchdog.yml` runs every thirty minutes. `ultron/watchdog.py` checks the latest worker jobs and reports ONLINE, RUNNING, FAILED, STALE or UNKNOWN for every identity.
+- A successful heartbeat is not proof of task completion. Task completion still requires a result record and evidence.
+- GitHub Actions is scheduled/event-driven, not a continuously resident 24/7 process.
 
-The handlers remain deterministic Python operations, not independent LLM-powered agents. No paid inference provider is assumed. Shopify Scottish Pride is excluded; Tiny Harbour, eBay and the approved Stripe account remain separate integrations requiring read-only verification and explicit approval before any commerce action.
+## Safety and truthfulness
+
+- The current handlers are deterministic Python functions. They are not sixteen independently reasoning LLM agents.
+- Claude model execution is optional and remains unavailable until the SDK, model access and authentication are configured in the execution environment.
+- Codex skill files are present in the repository; this does not prove a Codex runtime has loaded them.
+- No spending, transfers, refunds, supplier orders, dispatch, customer messages, publishing, live payments, merges or deployments are permitted by the worker runtime.
+- Missing access, approvals, stock evidence, tests or provider credentials must result in BLOCKED, AWAITING_APPROVAL, FAILED, NOT VERIFIED or ACCESS UNAVAILABLE—not simulated success.
