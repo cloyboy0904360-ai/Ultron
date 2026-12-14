@@ -9,7 +9,7 @@ import urllib.parse
 import urllib.request
 from typing import Any
 
-from ultron.agents import AGENT_LABELS
+from ultron.agent_registry import get_agent
 
 
 class GitHubAPIError(RuntimeError):
@@ -64,27 +64,31 @@ class GitHubQueue:
         raise GitHubAPIError("GitHub API request exhausted retries")
 
     def list_issues(self, agent: str, status: str) -> list[dict[str, Any]]:
-        core_agent = agent.upper()
-        if core_agent not in AGENT_LABELS:
-            raise ValueError("unknown ULTRON core agent")
+        definition = get_agent(agent)
+        agent_label = f"agent:{definition.agent_id}"
+        labels = urllib.parse.quote(f"{agent_label},status:{status.lower()}", safe=",")
+        issues = self._request("GET", f"/issues?state=open&labels={labels}&per_page=100")
         trusted = {"OWNER", "COLLABORATOR", "MEMBER"}
-        eligible_by_number: dict[int, dict[str, Any]] = {}
-        for agent_label in AGENT_LABELS[core_agent]:
-            labels = urllib.parse.quote(f"{agent_label},status:{status.lower()}", safe=",")
-            issues = self._request("GET", f"/issues?state=open&labels={labels}&per_page=100")
-            for item in issues:
-                if "pull_request" in item or item.get("author_association") not in trusted:
-                    continue
-                issue_labels = [
-                    label.get("name", "")
-                    for label in item.get("labels", [])
-                    if isinstance(label, dict)
-                ]
-                agent_labels = [name for name in issue_labels if name.startswith("agent:")]
-                if len(agent_labels) != 1 or agent_labels[0] not in AGENT_LABELS[core_agent]:
-                    continue
-                eligible_by_number[item["number"]] = item
-        return list(eligible_by_number.values())
+        eligible: list[dict[str, Any]] = []
+        for item in issues:
+            author = item.get("user", {}).get("login", "")
+            trusted_member = item.get("author_association") in trusted
+            trusted_handoff_bot = (
+                item.get("author_association") == "BOT"
+                and author == "github-actions[bot]"
+                and "<!-- ULTRON_HANDOFF_KEY " in item.get("body", "")
+            )
+            if "pull_request" in item or not (trusted_member or trusted_handoff_bot):
+                continue
+            issue_labels = [
+                label.get("name", "")
+                for label in item.get("labels", [])
+                if isinstance(label, dict)
+            ]
+            agent_labels = [name for name in issue_labels if name.startswith("agent:")]
+            if agent_labels == [agent_label]:
+                eligible.append(item)
+        return eligible
 
     def comments(self, issue_number: int) -> list[dict[str, Any]]:
         return self._request("GET", f"/issues/{issue_number}/comments?per_page=100")

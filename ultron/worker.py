@@ -1,4 +1,4 @@
-"""One-shot GitHub Actions worker for one of ULTRON's four core agents."""
+"""One-shot GitHub Actions worker for one independent ULTRON agent."""
 from __future__ import annotations
 
 import argparse
@@ -13,9 +13,11 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from ultron.agents import AGENT_OPERATIONS, execute_task
+from ultron.agent_registry import get_agent, resolve_operation
+from ultron.agents import execute_task
 from ultron.commands import parse_command
 from ultron.github_queue import GitHubAPIError, GitHubQueue
+from ultron.handoffs import verify_evidence
 
 FENCE = chr(96) * 3
 TASK_BLOCK = re.compile(re.escape(FENCE + "ultron-task") + r"\s*(\{.*?\})\s*" + re.escape(FENCE), re.DOTALL)
@@ -57,10 +59,10 @@ def _marker(comment: dict[str, Any], prefix: str) -> dict[str, Any] | None:
 
 class AgentWorker:
     def __init__(self, agent: str, queue: GitHubQueue):
-        self.agent = agent.upper()
+        definition = get_agent(agent)
+        self.agent = definition.agent_id
+        self.group = definition.group
         self.queue = queue
-        if self.agent not in AGENT_OPERATIONS:
-            raise ValueError("unknown ULTRON core agent")
 
     def _recover_stale_leases(self) -> None:
         for issue in self.queue.list_issues(self.agent, "running"):
@@ -107,7 +109,8 @@ class AgentWorker:
         try:
             command = parse_command(issue.get("body", ""))
             operation, task_input = parse_task(command.task)
-            result = execute_task(self.agent, operation, task_input)
+            resolve_operation(self.agent, operation)
+            result = execute_task(self.group, operation, task_input)
             command_evidence = {
                 "commands": list(command.commands),
                 "command_groups": list(command.command_groups),
@@ -121,6 +124,14 @@ class AgentWorker:
                 "operation": result.operation, "status": result.status, "output": result.output,
                 "completed_at": utc_now().isoformat(),
             }
+            verification = verify_evidence(
+                evidence,
+                ["agent", "issue", "run_id", "operation", "status", "output", "completed_at"],
+            )
+            evidence["verification"] = {
+                "verified": verification.verified,
+                "missing_evidence": list(verification.missing_evidence),
+            }
             encoded = json.dumps(evidence, ensure_ascii=False, separators=(",", ":"))
             if len(encoded) > 6000:
                 raise ValueError("task output exceeds the 6000-character evidence limit")
@@ -128,7 +139,8 @@ class AgentWorker:
                 f"<!-- ULTRON_COMMAND {json.dumps(command_evidence, separators=(',', ':'))} -->\n"
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': result.status})} -->\n"
                 f"**ULTRON {self.agent} evidence**\n\n{FENCE}json\n{json.dumps(evidence, ensure_ascii=False, indent=2)}\n{FENCE}")
-            self.queue.set_status(issue, "verified" if result.status == "COMPLETED" else "blocked")
+            verified = result.status == "COMPLETED" and verification.verified
+            self.queue.set_status(issue, "verified" if verified else "blocked")
             return {"agent": self.agent, "status": result.status, "issue": number, "run_id": run_id}
         except (ValueError, TypeError, PermissionError, GitHubAPIError) as exc:
             failure = {
@@ -144,14 +156,10 @@ class AgentWorker:
 
 
 def send_heartbeat(result: dict[str, Any], agent: str) -> None:
-    """Report one core-agent run to the central Make webhook."""
+    """Report one agent run to GitHub Actions and an optional Make webhook."""
     endpoint = os.environ.get("ULTRON_HEARTBEAT_URL", "").strip()
-    if not endpoint:
-        raise RuntimeError("ULTRON_HEARTBEAT_URL secret is not configured")
-    if not endpoint.startswith("https://hook.eu1.make.com/"):
-        raise ValueError("ULTRON_HEARTBEAT_URL must be an HTTPS Make webhook URL")
     payload = {
-        "agent": agent.upper(),
+        "agent": get_agent(agent).agent_id,
         "status": str(result.get("status", "FAILED")),
         "run_id": str(result.get("run_id", os.environ.get("GITHUB_RUN_ID", "unknown"))),
         "workflow_run_id": os.environ.get("GITHUB_RUN_ID", ""),
@@ -159,6 +167,20 @@ def send_heartbeat(result: dict[str, Any], agent: str) -> None:
         "observed_at": utc_now().isoformat(),
         "processed": int(result.get("processed", 1 if result.get("issue") else 0)),
     }
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
+    if summary_path:
+        with open(summary_path, "a", encoding="utf-8") as summary:
+            summary.write(
+                f"### ULTRON heartbeat: {payload['agent']}\n\n"
+                f"- Status: {payload['status']}\n"
+                f"- Run: {payload['run_id']}\n"
+                f"- Observed: {payload['observed_at']}\n"
+                f"- Tasks processed: {payload['processed']}\n\n"
+            )
+    if not endpoint:
+        return
+    if not endpoint.startswith("https://hook.eu1.make.com/"):
+        raise ValueError("ULTRON_HEARTBEAT_URL must be an HTTPS Make webhook URL")
     request = urllib.request.Request(
         endpoint,
         data=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
@@ -192,11 +214,11 @@ def main() -> int:
     args = parser.parse_args()
     try:
         result = AgentWorker(args.agent, GitHubQueue.from_environment()).run_once()
-    except (GitHubAPIError, ValueError, TypeError, PermissionError) as exc:
+    except (GitHubAPIError, ValueError, TypeError, PermissionError, KeyError) as exc:
         result = {"agent": args.agent.upper(), "status": "FAILED", "error": str(exc)[:1000]}
     try:
         send_heartbeat(result, args.agent)
-    except (OSError, RuntimeError, ValueError) as exc:
+    except (OSError, RuntimeError, ValueError, KeyError) as exc:
         print(json.dumps({"agent": args.agent.upper(), "status": "HEARTBEAT_FAILED", "error": str(exc)[:500]}))
         return 2
     print(json.dumps(result, ensure_ascii=False))

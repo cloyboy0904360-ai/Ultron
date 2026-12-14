@@ -1,0 +1,23 @@
+[
+  {
+    "name": "create-plan",
+    "provider": "claude",
+    "source": ".claude/skills/create-plan",
+    "install_hint": "Original ULTRON project skill; loaded from the repository skill directory.",
+    "enabled": true
+  },
+  {
+    "name": "create-plan",
+    "provider": "codex",
+    "source": ".agents/skills/create-plan",
+    "install_hint": "Original ULTRON project skill; loaded from the repository skill directory.",
+    "enabled": true
+  },
+  {
+    "name": "gh-address-comments",
+    "provider": "codex",
+    "source": ".agents/skills/gh-address-comments",
+    "install_hint": "Upstream OpenAI curated skill, Apache-2.0 licensed; uses GitHub CLI and requires separate authentication.",
+    "enabled": true
+  }
+]
