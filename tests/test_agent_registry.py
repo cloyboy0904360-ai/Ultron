@@ -34,6 +34,8 @@ def test_each_agent_has_its_own_group_and_capability_allowlist(agent_id, expecte
     assert agent.agent_id == agent_id
     assert agent.group == group
     assert set(agent.capabilities) == capabilities
+    assert agent.skills == (f"ultron-{agent_id}",)
+    assert agent.allowed_tools == ("Read", "Grep", "Glob")
 
 
 def test_agent_operation_resolution_is_individual_not_group_wide():
