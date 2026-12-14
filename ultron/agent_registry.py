@@ -41,7 +41,7 @@ AGENTS: dict[str, AgentDefinition] = {
         agent_id=agent_id,
         group=group,
         capabilities=frozenset(capabilities),
-        skills=(f"ultron-{agent_id}",),
+        skills=(f"ultron-{agent_id}", "create-plan") if agent_id in {"nova", "pm", "forge", "automation"} else (f"ultron-{agent_id}",),
         allowed_tools=("Read", "Grep", "Glob"),
     )
     for agent_id, group, capabilities in _AGENT_ROWS
