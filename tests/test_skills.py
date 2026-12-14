@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from ultron.agent_registry import AGENTS
-from ultron.skills import discover_project_skills, validate_skill_selection
+from ultron.skills import codex_install_command, discover_project_skills, load_skill_registry, validate_skill_selection
 
 
 def test_exact_skill_names_are_accepted():
@@ -51,3 +51,20 @@ def test_repository_contains_a_skill_for_every_agent():
     expected = {f"ultron-{agent_id}" for agent_id in AGENTS}
     assert set(discover_project_skills(root, "claude")) == expected | {"create-plan"}
     assert set(discover_project_skills(root, "codex")) == expected | {"create-plan", "gh-address-comments"}
+
+
+def test_codex_installer_commands_are_reviewable_and_not_executed():
+    command = codex_install_command(
+        "gh-address-comments", "gh-address-comments"
+    )
+    assert command.command == "$skill-installer gh-address-comments"
+
+
+def test_shared_skill_registry_is_provider_separated_and_enabled():
+    root = Path(__file__).resolve().parents[1]
+    skills = load_skill_registry(root / "config" / "skills" / "registry.json")
+    assert {(item.name, item.provider) for item in skills if item.enabled} == {
+        ("create-plan", "claude"),
+        ("create-plan", "codex"),
+        ("gh-address-comments", "codex"),
+    }
