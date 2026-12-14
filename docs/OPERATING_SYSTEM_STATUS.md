@@ -9,7 +9,7 @@
 - CI evidence: GitHub Actions run `49274876010` completed successfully on the tested branch commit; `ruff check .`, `pytest -q`, and `python scripts/validate_repository.py` all passed.
 
 - Sixteen independent agent identities with individual operation allowlists, one named skill each and a read-only tool scope.
-- Thirty-two original project skill files: one Claude skill and one Codex project skill per agent.
+- Thirty-two original agent-specific skill files: one Claude skill and one Codex project skill per agent; a shared original `create-plan` skill for both runtimes; and the upstream Apache-2.0 `gh-address-comments` Codex skill with its helper script and licence.
 - Claude Agent SDK adapter using the supplied project/user settings and exact-name skill loading.
 - Codex project skill discovery and safe installer-command generation; no installer is run automatically.
 - SQLite task queue with idempotency keys, atomic task claims, leases, bounded retries, legal lifecycle transitions and event history.
