@@ -5,10 +5,10 @@ execute third-party skills. Skill content must be reviewed before enabling it.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
-import json
 
 
 @dataclass(frozen=True, slots=True)
