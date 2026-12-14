@@ -85,6 +85,7 @@ def create_handoff_issue(
             "labels": [f"agent:{target.agent_id}", "status:ready"],
         },
     )
+    queue.set_status(parent_issue, "handoff")
     queue.add_comment(
         parent_issue["number"],
         f"ULTRON handed task to {target.agent_id} in issue #{child['number']}.",
