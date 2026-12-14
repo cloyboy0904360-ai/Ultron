@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Fetch all PR conversation comments + reviews + review threads (inline threads)
 for the PR associated with the current git branch, by shelling out to:
@@ -93,7 +92,7 @@ query(
 
 
 def _run(cmd: list[str], stdin: str | None = None) -> str:
-    p = subprocess.run(cmd, input=stdin, capture_output=True, text=True)
+    p = subprocess.run(cmd, check=False, input=stdin, capture_output=True, text=True)
     if p.returncode != 0:
         raise RuntimeError(f"Command failed: {' '.join(cmd)}\n{p.stderr}")
     return p.stdout
@@ -188,7 +187,7 @@ def fetch_all(owner: str, repo: str, number: int) -> dict[str, Any]:
             threads_cursor=threads_cursor,
         )
 
-        if "errors" in payload and payload["errors"]:
+        if payload.get("errors"):
             raise RuntimeError(f"GitHub GraphQL errors:\n{json.dumps(payload['errors'], indent=2)}")
 
         pr = payload["data"]["repository"]["pullRequest"]
