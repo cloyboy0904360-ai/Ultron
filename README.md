@@ -37,3 +37,4 @@ python scripts/validate_repository.py
 - `docs/CORE_RELEASE_GATE.md`
 - `docs/GITHUB_ACTIONS_RUNTIME.md`
 - `docs/COMMAND_SYSTEM.md`
+- `docs/OPERATING_SYSTEM_STATUS.md`
