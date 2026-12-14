@@ -3,7 +3,12 @@ from pathlib import Path
 import pytest
 
 from ultron.agent_registry import AGENTS
-from ultron.skills import codex_install_command, discover_project_skills, load_skill_registry, validate_skill_selection
+from ultron.skills import (
+    codex_install_command,
+    discover_project_skills,
+    load_skill_registry,
+    validate_skill_selection,
+)
 
 
 def test_exact_skill_names_are_accepted():
