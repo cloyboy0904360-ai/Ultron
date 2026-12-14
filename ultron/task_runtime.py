@@ -66,7 +66,7 @@ def _utc(value: datetime | None = None) -> datetime:
     current = value or datetime.now(UTC)
     if current.tzinfo is None:
         raise ValueError("timestamps must be timezone-aware")
-    return current.astimezone(timezone.utc)
+    return current.astimezone(UTC)
 
 
 def _iso(value: datetime | None = None) -> str:
