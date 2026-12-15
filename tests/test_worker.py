@@ -254,6 +254,6 @@ def test_ai_analysis_rejects_unknown_input_fields():
         }})
         + "\n" + FENCE
     )
-    result = AgentWorker("REVENUE", queue).run_once()
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once()
     assert result["status"] == "FAILED"
     assert queue.issue_status == "failed"
