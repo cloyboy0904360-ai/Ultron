@@ -26,7 +26,8 @@ from ultron.delegation import build_delegation_plan
 from ultron.evidence import encode_evidence
 from ultron.github_queue import GitHubAPIError, GitHubQueue
 from ultron.permissions import decide_tool_permission
-from ultron.task_events import build_task_event, send_task_event\nfrom ultron.tool_executor import ToolExecutor
+from ultron.task_events import build_task_event, send_task_event
+from ultron.tool_executor import ToolExecutor
 
 FENCE = chr(96) * 3
 TASK_BLOCK = re.compile(re.escape(FENCE + "ultron-task") + r"\s*(\{.*?\})\s*" + re.escape(FENCE), re.DOTALL)
