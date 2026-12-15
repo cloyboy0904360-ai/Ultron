@@ -26,6 +26,10 @@ SECRET_PATTERN = re.compile(
     r"(?:sk-[A-Za-z0-9_-]{12,}|Bearer\s+\S+|password\s*[:=]|api[_ -]?key\s*[:=])",
     re.IGNORECASE,
 )
+PERSONAL_DATA_PATTERN = re.compile(
+    r"(?:\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\b(?:\+44|0)7\d{9}\b)",
+    re.IGNORECASE,
+)
 RESULT_KEYS = {"summary", "findings", "next_steps", "limitations"}
 
 
