@@ -215,3 +215,45 @@ def test_send_heartbeat_retries_server_http_error(monkeypatch):
         send_heartbeat({"status": "IDLE"}, "COMMERCE")
 
     assert send.call_count == 2
+
+
+def test_ai_analysis_is_recorded_as_unverified_and_blocks_queue(monkeypatch):
+    from unittest.mock import patch
+
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + json.dumps({"operation": "ai_analysis", "input": {
+            "profile_id": "nova", "prompt": "Research a UK user-testing opportunity"
+        }})
+        + "\\n" + FENCE
+    )
+    ai_result = {
+        "summary": "A research summary",
+        "findings": [],
+        "next_steps": [],
+        "limitations": ["Not independently verified"],
+        "status": "NOT_VERIFIED",
+        "external_actions_performed": False,
+    }
+    with patch("ultron.worker.run_analysis", return_value=ai_result):
+        result = AgentWorker("REVENUE", queue).run_once()
+
+    assert result["status"] == "NOT_VERIFIED"
+    assert queue.issue_status == "blocked"
+    evidence = next(item["body"] for item in queue._comments if "ULTRON_RESULT" in item["body"])
+    assert '"status":"NOT_VERIFIED"' in evidence
+
+
+def test_ai_analysis_rejects_unknown_input_fields():
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + json.dumps({"operation": "ai_analysis", "input": {
+            "profile_id": "nova", "prompt": "Research", "send_email": True
+        }})
+        + "\\n" + FENCE
+    )
+    result = AgentWorker("REVENUE", queue).run_once()
+    assert result["status"] == "FAILED"
+    assert queue.issue_status == "failed"
