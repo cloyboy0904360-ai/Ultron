@@ -37,7 +37,9 @@ class GitHubQueue:
     def _request(self, method: str, path: str, payload: Any = None) -> Any:
         url = f"{self.api_url}/repos/{self.repository}{path}"
         body = None if payload is None else json.dumps(payload).encode("utf-8")
-        for attempt in range(3):
+        retry_safe = method.upper() in {"GET", "PATCH"}
+        max_attempts = 3 if retry_safe else 1
+        for attempt in range(max_attempts):
             request = urllib.request.Request(
                 url, data=body, method=method,
                 headers={
@@ -54,16 +56,19 @@ class GitHubQueue:
                     return json.loads(raw.decode("utf-8")) if raw else None
             except urllib.error.HTTPError as exc:
                 detail = exc.read().decode("utf-8", errors="replace")[:500]
-                if exc.code in (429, 500, 502, 503, 504) and attempt < 2:
+                if retry_safe and exc.code in (408, 429, 500, 502, 503, 504) and attempt < max_attempts - 1:
                     time.sleep(2 ** attempt)
                     continue
                 raise GitHubAPIError(f"GitHub API returned {exc.code}: {detail}") from exc
             except (urllib.error.URLError, TimeoutError) as exc:
-                if attempt < 2:
+                if retry_safe and attempt < max_attempts - 1:
                     time.sleep(2 ** attempt)
                     continue
-                raise GitHubAPIError(f"GitHub API request failed: {exc}") from exc
-        raise GitHubAPIError("GitHub API request exhausted retries")
+                raise GitHubAPIError(
+                    "GitHub API request failed; retry suppressed for non-idempotent operation"
+                    if not retry_safe else f"GitHub API request failed: {exc}"
+                ) from None
+        raise GitHubAPIError("GitHub API request exhausted safe retries")
 
     def _trusted_author(self, issue: dict[str, Any]) -> bool:
         trusted = {"OWNER", "COLLABORATOR", "MEMBER"}
