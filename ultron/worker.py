@@ -112,7 +112,12 @@ class AgentWorker:
         specialist_id = self.specialist_id or self.agent.lower()
         event = build_task_event(
             event_type, specialist_id, str(issue_number), run_id, attempt,
-            status, result_summary=result_summary, error_type=error_type,
+            status, result_summary=result_summary,
+            evidence_ref=(
+                f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/issues/{issue_number}"
+                if os.environ.get("GITHUB_REPOSITORY") else f"issue:{issue_number}"
+            ),
+            error_type=error_type,
         )
         self.queue.add_comment(
             issue_number,
