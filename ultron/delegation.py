@@ -1,6 +1,7 @@
 """Deterministic routing of bounded tasks between ULTRON core agents."""
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import dataclass
 from typing import Any
@@ -43,13 +44,27 @@ def build_delegation_plan(parent_agent: str, tasks: list[dict[str, Any]]) -> tup
     return tuple(plan)
 
 
+def delegation_idempotency_key(parent_issue: int, task: DelegatedTask) -> str:
+    """Stable key prevents a retried parent run from creating duplicate child issues."""
+    if type(parent_issue) is not int or parent_issue < 1:
+        raise ValueError("parent issue number must be a positive integer")
+    payload = json.dumps(
+        {"operation": task.operation, "input": task.input},
+        ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    )
+    material = f"{parent_issue}:{task.target_agent}:{payload}".encode("utf-8")
+    return hashlib.sha256(material).hexdigest()
+
+
 def make_delegated_issue_body(parent_issue: int, task: DelegatedTask) -> str:
-    """Create an auditable child-issue contract linked to its trusted parent."""
+    """Create an auditable, idempotently identifiable child-issue contract."""
     if type(parent_issue) is not int or parent_issue < 1:
         raise ValueError("parent issue number must be a positive integer")
     payload = {"operation": task.operation, "input": task.input}
+    key = delegation_idempotency_key(parent_issue, task)
     return (
         f"<!-- ULTRON_DELEGATED_FROM:{parent_issue} -->\n"
+        f"<!-- ULTRON_DELEGATION_KEY:{key} -->\n"
         f"Delegated by ULTRON {task.parent_agent} to {task.target_agent}. "
         "This child task was generated from a trusted parent issue.\n\n"
         f"```ultron-task\n{json.dumps(payload, ensure_ascii=False, indent=2)}\n```"
