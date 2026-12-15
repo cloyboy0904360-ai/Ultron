@@ -86,9 +86,9 @@ def test_commerce_worker_executes_read_only_marketplace_snapshot(monkeypatch):
     queue = FakeQueue()
     queue.issue["labels"] = [{"name": "agent:ops"}, {"name": "status:ready"}]
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + '{"operation":"marketplace_snapshot","input":{}}'
-        + "\\n" + FENCE
+        + "\n" + FENCE
     )
     expected = {
         "status": "LIVE_READ_ONLY_DATA",
