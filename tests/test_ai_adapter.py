@@ -68,3 +68,27 @@ def test_all_six_profiles_load(profile_id):
 def test_unknown_profile_is_rejected():
     with pytest.raises(ValueError, match="unknown specialist profile"):
         load_profile("unknown")
+
+
+def test_run_analysis_is_disabled_by_default(monkeypatch):
+    from ultron.ai_adapter import run_analysis
+
+    monkeypatch.delenv("ULTRON_AI_ENABLED", raising=False)
+    with pytest.raises(RuntimeError, match="disabled"):
+        run_analysis("REVENUE", "nova", "Research a legitimate UK opportunity")
+
+
+def test_run_analysis_rejects_profile_outside_core_agent_scope(monkeypatch):
+    from ultron.ai_adapter import run_analysis
+
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    with pytest.raises(PermissionError, match="not authorised"):
+        run_analysis("FINANCE_CONTROL", "nova", "Research a legitimate UK opportunity")
+
+
+def test_run_analysis_rejects_obvious_credentials_before_network(monkeypatch):
+    from ultron.ai_adapter import run_analysis
+
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    with pytest.raises(ValueError, match="credential"):
+        run_analysis("REVENUE", "nova", "My password=do-not-send-this")
