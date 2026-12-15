@@ -224,7 +224,7 @@ def test_ai_analysis_is_recorded_as_unverified_and_blocks_queue(monkeypatch):
     queue.issue["body"] = (
         FENCE + "ultron-task\n"
         + json.dumps({"operation": "ai_analysis", "input": {
-            "profile_id": "nova", "prompt": "Research a UK user-testing opportunity"
+            "profile_id": "finance", "prompt": "Research a UK user-testing opportunity"
         }})
         + "\n" + FENCE
     )
@@ -237,7 +237,7 @@ def test_ai_analysis_is_recorded_as_unverified_and_blocks_queue(monkeypatch):
         "external_actions_performed": False,
     }
     with patch("ultron.worker.run_analysis", return_value=ai_result):
-        result = AgentWorker("REVENUE", queue).run_once()
+        result = AgentWorker("FINANCE_CONTROL", queue).run_once()
 
     assert result["status"] == "NOT_VERIFIED"
     assert queue.issue_status == "blocked"
@@ -250,7 +250,7 @@ def test_ai_analysis_rejects_unknown_input_fields():
     queue.issue["body"] = (
         FENCE + "ultron-task\n"
         + json.dumps({"operation": "ai_analysis", "input": {
-            "profile_id": "nova", "prompt": "Research", "send_email": True
+            "profile_id": "finance", "prompt": "Research", "send_email": True
         }})
         + "\n" + FENCE
     )
