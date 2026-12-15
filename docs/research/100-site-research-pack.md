@@ -21,7 +21,7 @@ Source: user-provided TikTok infographic, "100 Websites That Save You Hours" (im
 14. Ollama — https://ollama.com/
 
 ### Writing and research (15–21)
-15. Wordtune — https://www wordtune.com/
+15. Wordtune — https://www.wordtune.com/
 16. OneLook — https://www.onelook.com/
 17. Power Thesaurus — https://www.powerthesaurus.org/
 18. RhymeZone — https://www.rhymezone.com/
