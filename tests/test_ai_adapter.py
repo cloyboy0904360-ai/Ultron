@@ -1,7 +1,7 @@
 import pytest
 
+from ultron.ai_adapter import load_profile, validate_analysis_result
 from ultron.model_policy import select_free_model
-from ultron.ai_adapter import validate_analysis_result, load_profile
 
 
 def test_select_free_model_requires_allowlisted_zero_price_model():
