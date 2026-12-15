@@ -17,6 +17,8 @@ from ultron.agents import AGENT_OPERATIONS, TaskResult, execute_task
 from ultron.ai_adapter import run_analysis
 from ultron.commands import parse_command
 from ultron.github_queue import GitHubAPIError, GitHubQueue
+from ultron.delegation import build_delegation_plan
+from ultron.permissions import decide_tool_permission
 
 FENCE = chr(96) * 3
 TASK_BLOCK = re.compile(re.escape(FENCE + "ultron-task") + r"\s*(\{.*?\})\s*" + re.escape(FENCE), re.DOTALL)
@@ -108,7 +110,35 @@ class AgentWorker:
         try:
             command = parse_command(issue.get("body", ""))
             operation, task_input = parse_task(command.task)
-            if operation == "ai_analysis":
+            if operation == "delegate_tasks":
+                permission = decide_tool_permission(self.agent, "delegate_task")
+                if not permission.allowed:
+                    raise PermissionError(permission.reason)
+                if set(task_input) != {"tasks"}:
+                    raise ValueError("delegate_tasks input must contain exactly tasks")
+                plan = build_delegation_plan(self.agent, task_input["tasks"])
+                delegated = []
+                for delegated_task in plan:
+                    child = self.queue.create_delegated_task(number, delegated_task)
+                    delegated.append({
+                        "issue": child.get("number"),
+                        "url": child.get("html_url"),
+                        "agent": delegated_task.target_agent,
+                        "operation": delegated_task.operation,
+                    })
+                result = TaskResult(
+                    operation=operation,
+                    status="COMPLETED",
+                    output={
+                        "delegated_tasks": delegated,
+                        "child_tasks_created": len(delegated),
+                        "delegation_only": True,
+                    },
+                )
+            elif operation == "ai_analysis":
+                permission = decide_tool_permission(self.agent, "research")
+                if not permission.allowed:
+                    raise PermissionError(permission.reason)
                 if set(task_input) != {"profile_id", "prompt"}:
                     raise ValueError("ai_analysis input must contain exactly profile_id and prompt")
                 result = TaskResult(
