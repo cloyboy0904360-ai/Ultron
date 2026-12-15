@@ -270,13 +270,13 @@ def test_worker_delegates_subtasks_to_the_correct_core_agent():
 
     queue = DelegationQueue()
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "delegate_tasks", "input": {"tasks": [
             {"operation": "calculate_margin", "input": {
                 "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50
             }}
         ]}})
-        + "\\n" + FENCE
+        + "\n" + FENCE
     )
 
     result = AgentWorker("REVENUE", queue).run_once()
