@@ -5,7 +5,7 @@ on:
     - cron: "*/15 * * * *"
   workflow_dispatch:
   issues:
-    types: [labeled]
+    types: [opened, labeled]
 
 permissions:
   contents: read
@@ -15,8 +15,29 @@ jobs:
   issue_worker:
     if: >-
       github.event_name == 'issues' &&
-      github.event.action == 'labeled' &&
-      contains(fromJSON('["agent:nova","agent:sales","agent:seo","agent:growth","agent:customer","agent:product","agent:sourcing","agent:pricing","agent:pixel","agent:ops","agent:forge","agent:pm","agent:automation","agent:finance","agent:guardian","agent:analytics"]'), github.event.label.name) &&
+      (
+        github.event.action == 'opened' ||
+        (github.event.action == 'labeled' && github.event.label.name == 'status:ready')
+      ) &&
+      contains(toJSON(github.event.issue.labels), 'status:ready') &&
+      (
+        contains(toJSON(github.event.issue.labels), 'agent:nova') ||
+        contains(toJSON(github.event.issue.labels), 'agent:sales') ||
+        contains(toJSON(github.event.issue.labels), 'agent:seo') ||
+        contains(toJSON(github.event.issue.labels), 'agent:growth') ||
+        contains(toJSON(github.event.issue.labels), 'agent:customer') ||
+        contains(toJSON(github.event.issue.labels), 'agent:product') ||
+        contains(toJSON(github.event.issue.labels), 'agent:sourcing') ||
+        contains(toJSON(github.event.issue.labels), 'agent:pricing') ||
+        contains(toJSON(github.event.issue.labels), 'agent:pixel') ||
+        contains(toJSON(github.event.issue.labels), 'agent:ops') ||
+        contains(toJSON(github.event.issue.labels), 'agent:forge') ||
+        contains(toJSON(github.event.issue.labels), 'agent:pm') ||
+        contains(toJSON(github.event.issue.labels), 'agent:automation') ||
+        contains(toJSON(github.event.issue.labels), 'agent:finance') ||
+        contains(toJSON(github.event.issue.labels), 'agent:guardian') ||
+        contains(toJSON(github.event.issue.labels), 'agent:analytics')
+      ) &&
       (
         github.event.issue.author_association == 'OWNER' ||
         github.event.issue.author_association == 'COLLABORATOR' ||
@@ -26,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency:
-      group: ultron-agent-${{ (github.event.label.name == 'agent:nova' || github.event.label.name == 'agent:sales' || github.event.label.name == 'agent:seo' || github.event.label.name == 'agent:growth' || github.event.label.name == 'agent:customer') && 'REVENUE' || (github.event.label.name == 'agent:product' || github.event.label.name == 'agent:sourcing' || github.event.label.name == 'agent:pricing' || github.event.label.name == 'agent:pixel' || github.event.label.name == 'agent:ops') && 'COMMERCE' || (github.event.label.name == 'agent:forge' || github.event.label.name == 'agent:pm' || github.event.label.name == 'agent:automation') && 'OPERATIONS' || 'FINANCE_CONTROL' }}
+      group: ultron-agent-${{ contains(toJSON(github.event.issue.labels), 'agent:nova') || contains(toJSON(github.event.issue.labels), 'agent:sales') || contains(toJSON(github.event.issue.labels), 'agent:seo') || contains(toJSON(github.event.issue.labels), 'agent:growth') || contains(toJSON(github.event.issue.labels), 'agent:customer') && 'REVENUE' || (contains(toJSON(github.event.issue.labels), 'agent:product') || contains(toJSON(github.event.issue.labels), 'agent:sourcing') || contains(toJSON(github.event.issue.labels), 'agent:pricing') || contains(toJSON(github.event.issue.labels), 'agent:pixel') || contains(toJSON(github.event.issue.labels), 'agent:ops')) && 'COMMERCE' || (contains(toJSON(github.event.issue.labels), 'agent:forge') || contains(toJSON(github.event.issue.labels), 'agent:pm') || contains(toJSON(github.event.issue.labels), 'agent:automation')) && 'OPERATIONS' || 'FINANCE_CONTROL' }}
       cancel-in-progress: false
     steps:
       - name: Checkout
@@ -43,14 +64,14 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS }}
           ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
-          ULTRON_AGENT_LABEL: ${{ github.event.label.name }}
+          ULTRON_ISSUE_LABELS: ${{ join(github.event.issue.labels.*.name, ',') }}
         run: |
-          case "$ULTRON_AGENT_LABEL" in
-            agent:nova|agent:sales|agent:seo|agent:growth|agent:customer) agent="REVENUE" ;;
-            agent:product|agent:sourcing|agent:pricing|agent:pixel|agent:ops) agent="COMMERCE" ;;
-            agent:forge|agent:pm|agent:automation) agent="OPERATIONS" ;;
-            agent:finance|agent:guardian|agent:analytics) agent="FINANCE_CONTROL" ;;
-            *) echo "Unsupported agent label"; exit 1 ;;
+          case ",$ULTRON_ISSUE_LABELS," in
+            *,agent:nova,*|*,agent:sales,*|*,agent:seo,*|*,agent:growth,*|*,agent:customer,*) agent="REVENUE" ;;
+            *,agent:product,*|*,agent:sourcing,*|*,agent:pricing,*|*,agent:pixel,*|*,agent:ops,*) agent="COMMERCE" ;;
+            *,agent:forge,*|*,agent:pm,*|*,agent:automation,*) agent="OPERATIONS" ;;
+            *,agent:finance,*|*,agent:guardian,*|*,agent:analytics,*) agent="FINANCE_CONTROL" ;;
+            *) echo "No supported ULTRON capability label found"; exit 1 ;;
           esac
           python -m ultron.worker --agent "$agent"
 
