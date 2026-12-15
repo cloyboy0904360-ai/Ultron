@@ -10,13 +10,17 @@ MAX_EVIDENCE_CHARS = 6000
 SENSITIVE_KEYS = frozenset({
     "password", "api_key", "access_token", "refresh_token", "client_secret",
     "payment_details", "recovery_answers", "authorization", "secret",
+    "email", "phone", "address", "postcode", "full_name", "customer_name",
+    "date_of_birth", "dob", "national_insurance", "bank_account", "sort_code",
+    "card_number", "billing_address", "delivery_address",
 })
 
 
 def _contains_sensitive_key(value: Any) -> bool:
     if isinstance(value, dict):
         for key, nested in value.items():
-            if str(key).strip().lower() in SENSITIVE_KEYS or _contains_sensitive_key(nested):
+            normalised_key = str(key).strip().lower().replace("-", "_").replace(" ", "_")
+            if normalised_key in SENSITIVE_KEYS or _contains_sensitive_key(nested):
                 return True
     elif isinstance(value, (list, tuple)):
         return any(_contains_sensitive_key(item) for item in value)
@@ -34,7 +38,7 @@ def encode_evidence(evidence: dict[str, Any], max_chars: int = MAX_EVIDENCE_CHAR
     if evidence.get("external_actions_performed") is True:
         raise ValueError("evidence cannot claim unapproved external actions")
     try:
-        encoded = json.dumps(evidence, ensure_ascii=False, separators=(",", ":"))
+        encoded = json.dumps(evidence, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     except (TypeError, ValueError):
         raise TypeError("evidence must contain JSON-serializable values") from None
     if len(encoded) > max_chars:
