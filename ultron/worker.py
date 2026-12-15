@@ -60,6 +60,29 @@ def _marker(comment: dict[str, Any], prefix: str) -> dict[str, Any] | None:
     return None
 
 
+def _safe_failure_record(agent: str, issue: int, run_id: str, attempt: int, exc: Exception) -> dict[str, Any]:
+    """Keep useful failure evidence while withholding secrets and direct contact data."""
+    failure = {
+        "evidence_schema_version": 1,
+        "evidence_capture_status": "FAILURE_CAPTURED",
+        "external_actions_performed": False,
+        "agent": agent,
+        "issue": issue,
+        "run_id": run_id,
+        "attempt": attempt,
+        "status": "FAILED",
+        "error_type": type(exc).__name__,
+        "error": str(exc)[:1000],
+        "failed_at": utc_now().isoformat(),
+    }
+    try:
+        encode_evidence(failure)
+    except (ValueError, TypeError):
+        failure["error"] = "Failure detail withheld by the evidence privacy check."
+        encode_evidence(failure)
+    return failure
+
+
 class AgentWorker:
     def __init__(self, agent: str, queue: GitHubQueue):
         self.agent = agent.upper()
@@ -207,11 +230,7 @@ class AgentWorker:
             self.queue.set_status(issue, "failed")
             return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
         except (ValueError, TypeError, PermissionError, RuntimeError, GitHubAPIError) as exc:
-            failure = {
-                "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
-                "status": "FAILED", "error_type": type(exc).__name__, "error": str(exc)[:1000],
-                "failed_at": utc_now().isoformat(),
-            }
+            failure = _safe_failure_record(self.agent, number, run_id, attempt, exc)
             self.queue.add_comment(number,
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\n"
                 f"**ULTRON {self.agent} failure report**\n\n{FENCE}json\n{json.dumps(failure, indent=2)}\n{FENCE}")
