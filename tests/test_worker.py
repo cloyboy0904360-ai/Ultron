@@ -286,3 +286,22 @@ def test_worker_delegates_subtasks_to_the_correct_core_agent():
     assert queue.created[1].target_agent == "FINANCE_CONTROL"
     evidence = next(item["body"] for item in queue._comments if "ULTRON_RESULT" in item["body"])
     assert "issues/99" in evidence
+
+
+def test_worker_requeues_transient_ai_failure_with_bounded_attempt_count(monkeypatch):
+    from ultron.ai_adapter import TransientAIError
+
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + json.dumps({"operation": "ai_analysis", "input": {
+            "profile_id": "finance", "prompt": "Research a UK opportunity"
+        }})
+        + "\\n" + FENCE
+    )
+    with patch("ultron.worker.run_analysis", side_effect=TransientAIError("provider temporarily unavailable")):
+        result = AgentWorker("FINANCE_CONTROL", queue).run_once()
+
+    assert result["status"] == "RETRY_SCHEDULED"
+    assert queue.issue_status == "ready"
+    assert any("ULTRON_RETRY" in item["body"] for item in queue._comments)
