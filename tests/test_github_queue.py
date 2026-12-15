@@ -77,3 +77,29 @@ def test_core_agent_rejects_unknown_worker_identity():
     queue = GitHubQueue("token", "owner/repo")
     with pytest.raises(ValueError, match="unknown ULTRON core agent"):
         queue.list_issues("NOVA", "ready")
+
+
+def test_issue_queue_accepts_only_github_actions_child_with_trusted_parent():
+    queue = GitHubQueue("token", "owner/repo")
+    requested = []
+
+    def fake_request(method, path, payload=None):
+        requested.append((method, path))
+        if path.startswith("/issues?"):
+            return [{
+                "number": 99,
+                "author_association": "BOT",
+                "user": {"login": "github-actions[bot]"},
+                "body": "<!-- ULTRON_DELEGATED_FROM:42 -->",
+                "labels": [{"name": "agent:finance"}, {"name": "status:ready"}],
+            }]
+        if path == "/issues/42":
+            return {"number": 42, "author_association": "OWNER"}
+        return []
+
+    queue._request = fake_request
+
+    issues = queue.list_issues("FINANCE_CONTROL", "ready")
+
+    assert [issue["number"] for issue in issues] == [99]
+    assert ("GET", "/issues/42") in requested
