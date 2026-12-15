@@ -1,4 +1,4 @@
-from scripts.secret_scan import PATTERNS
+from ultron.secret_scan import PATTERNS
 
 
 def test_secret_scanner_detects_high_confidence_credentials():
