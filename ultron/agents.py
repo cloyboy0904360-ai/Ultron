@@ -13,7 +13,7 @@ SPECIALIST_TO_CORE: dict[str, str] = {
     "nova": "REVENUE",
     "forge": "OPERATIONS",
     "sales": "REVENUE",
-    "ops": "OPERATIONS",
+    "ops": "COMMERCE",
     "finance": "FINANCE_CONTROL",
     "pixel": "COMMERCE",
 }
@@ -22,7 +22,7 @@ SPECIALIST_OPERATIONS: dict[str, frozenset[str]] = {
     "nova": frozenset({"break_down_objective", "keyword_brief"}),
     "forge": frozenset({"code_review_checklist"}),
     "sales": frozenset({"draft_reply", "draft_customer_response", "draft_growth_experiment"}),
-    "ops": frozenset({"prioritise_tasks", "workflow_readiness_check"}),
+    "ops": frozenset({"fulfilment_readiness", "prioritise_tasks"}),
     "finance": frozenset({"calculate_margin", "security_gate", "summarise_kpis"}),
     "pixel": frozenset({"draft_product_listing", "product_quality_check"}),
 }
