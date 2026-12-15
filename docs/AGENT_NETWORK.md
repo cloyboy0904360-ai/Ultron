@@ -24,7 +24,7 @@ ULTRON CORE is the orchestrator, approval gate and shared status authority. It i
 - ULTRON can split a trusted parent task into child issues and route each child to the core agent that owns its operation.
 - A bot-created child task is accepted only when it was created by `github-actions[bot]`, contains a parent marker, and its parent was authored by a trusted repository member.
 - Issue-triggered and scheduled workers share one concurrency group per core agent.
-- The four core agent allowlists in `ultron/agents.py` plus `ultron/permissions.py` are the execution authority.
+- The four core agent allowlists in `ultron/agents.py` plus `ultron/permissions.py` are the execution authority. `ultron/tool_executor.py` enforces both checks before every registered deterministic operation runs.
 
 ## Tool permissions and safety boundaries
 
