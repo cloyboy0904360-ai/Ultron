@@ -43,6 +43,34 @@ def parse_task(body: str) -> tuple[str, dict[str, Any]]:
     return task["operation"], task["input"]
 
 
+def validate_marketplace_scope(operation: str, data: dict[str, Any]) -> dict[str, Any]:
+    """Require every queued operation to declare Etsy/eBay scope explicitly."""
+    scoped = dict(data)
+    if operation == "marketplace_snapshot":
+        if scoped:
+            raise ValueError("marketplace_snapshot takes no user-supplied fields")
+        return scoped
+
+    marketplace = scoped.pop("marketplace", None)
+    marketplaces = scoped.pop("marketplaces", None)
+    if marketplace is not None and marketplaces is not None:
+        raise ValueError("declare marketplace or marketplaces, not both")
+    allowed = {"etsy", "ebay"}
+    if marketplace is not None:
+        if not isinstance(marketplace, str) or marketplace not in allowed:
+            raise ValueError("only Etsy and eBay are in scope")
+    elif marketplaces is not None:
+        if (
+            not isinstance(marketplaces, list)
+            or not marketplaces
+            or any(not isinstance(item, str) or item not in allowed for item in marketplaces)
+        ):
+            raise ValueError("only Etsy and eBay are in scope")
+    else:
+        raise ValueError("task must explicitly declare marketplace or marketplaces")
+    return scoped
+
+
 def _marker(comment: dict[str, Any], prefix: str) -> dict[str, Any] | None:
     for line in comment.get("body", "").splitlines():
         if line.startswith(prefix):
@@ -108,6 +136,7 @@ class AgentWorker:
         try:
             command = parse_command(issue.get("body", ""))
             operation, task_input = parse_task(command.task)
+            task_input = validate_marketplace_scope(operation, task_input)
             if operation == "ai_analysis":
                 if set(task_input) != {"profile_id", "prompt"}:
                     raise ValueError("ai_analysis input must contain exactly profile_id and prompt")
