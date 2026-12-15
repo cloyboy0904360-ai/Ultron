@@ -133,3 +133,11 @@ def test_run_analysis_never_calls_inference_when_pricing_is_not_zero(monkeypatch
             run_analysis("FINANCE_CONTROL", "finance", "Calculate a hypothetical margin")
 
     assert request.call_count == 1
+
+
+def test_run_analysis_rejects_direct_personal_contact_data(monkeypatch):
+    from ultron.ai_adapter import run_analysis
+
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    with pytest.raises(ValueError, match="personal contact data"):
+        run_analysis("REVENUE", "nova", "Contact brian@example.com for details")
