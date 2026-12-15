@@ -147,13 +147,14 @@ def test_run_analysis_rejects_direct_personal_contact_data(monkeypatch):
 
 
 def test_request_json_classifies_network_errors_as_transient():
-    from urllib.error import URLError
     from unittest.mock import patch
+    from urllib.error import URLError
 
     from ultron.ai_adapter import _request_json
 
-    with patch("ultron.ai_adapter.urllib.request.urlopen", side_effect=URLError("temporary")):
-        with pytest.raises(RuntimeError, match="temporarily unavailable") as raised:
-            _request_json("https://example.invalid/models", "test-key")
+    with patch("ultron.ai_adapter.urllib.request.urlopen", side_effect=URLError("temporary")), pytest.raises(
+        RuntimeError, match="temporarily unavailable"
+    ) as raised:
+        _request_json("https://example.invalid/models", "test-key")
 
     assert type(raised.value).__name__ == "TransientAIError"
