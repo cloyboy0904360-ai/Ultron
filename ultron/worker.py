@@ -16,8 +16,8 @@ from typing import Any
 from ultron.agents import AGENT_OPERATIONS, TaskResult, execute_task
 from ultron.ai_adapter import run_analysis
 from ultron.commands import parse_command
-from ultron.github_queue import GitHubAPIError, GitHubQueue
 from ultron.delegation import build_delegation_plan
+from ultron.github_queue import GitHubAPIError, GitHubQueue
 from ultron.permissions import decide_tool_permission
 
 FENCE = chr(96) * 3
