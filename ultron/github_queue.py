@@ -11,7 +11,9 @@ import urllib.request
 from typing import Any
 
 from ultron.agents import AGENT_LABELS
-from ultron.delegation import (\n    DelegatedTask, delegated_agent_label, delegation_idempotency_key, make_delegated_issue_body,\n)
+from ultron.delegation import (
+    DelegatedTask, delegated_agent_label, delegation_idempotency_key, make_delegated_issue_body,
+)
 
 
 class GitHubAPIError(RuntimeError):
