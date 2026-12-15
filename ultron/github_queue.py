@@ -78,7 +78,7 @@ class GitHubQueue:
         user = issue.get("user") or {}
         if association != "BOT" or user.get("login") != "github-actions[bot]":
             return False
-        match = re.search(r"<!-- ULTRON_DELEGATED_FROM:(\d+) -->", issue.get("body", ""))
+        match = re.search(r"<!-- ULTRON_DELEGATED_FROM:(\\d+) -->", issue.get("body", ""))
         if not match:
             return False
         parent = self._request("GET", f"/issues/{int(match.group(1))}")
@@ -95,19 +95,29 @@ class GitHubQueue:
         eligible_by_number: dict[int, dict[str, Any]] = {}
         for agent_label in AGENT_LABELS[core_agent]:
             labels = urllib.parse.quote(f"{agent_label},status:{status.lower()}", safe=",")
-            issues = self._request("GET", f"/issues?state=open&labels={labels}&per_page=100")
-            for item in issues:
-                if "pull_request" in item or not self._trusted_author(item):
-                    continue
-                issue_labels = [
-                    label.get("name", "")
-                    for label in item.get("labels", [])
-                    if isinstance(label, dict)
-                ]
-                agent_labels = [name for name in issue_labels if name.startswith("agent:")]
-                if len(agent_labels) != 1 or agent_labels[0] not in AGENT_LABELS[core_agent]:
-                    continue
-                eligible_by_number[item["number"]] = item
+            page = 1
+            while True:
+                issues = self._request(
+                    "GET",
+                    f"/issues?state=open&labels={labels}&per_page=100&page={page}",
+                )
+                if not isinstance(issues, list):
+                    raise GitHubAPIError("GitHub Issues queue returned an unexpected response")
+                for item in issues:
+                    if "pull_request" in item or not self._trusted_author(item):
+                        continue
+                    issue_labels = [
+                        label.get("name", "")
+                        for label in item.get("labels", [])
+                        if isinstance(label, dict)
+                    ]
+                    agent_labels = [name for name in issue_labels if name.startswith("agent:")]
+                    if len(agent_labels) != 1 or agent_labels[0] not in AGENT_LABELS[core_agent]:
+                        continue
+                    eligible_by_number[item["number"]] = item
+                if len(issues) < 100:
+                    break
+                page += 1
         return list(eligible_by_number.values())
 
     def create_delegated_task(self, parent_issue: int, task: DelegatedTask) -> dict[str, Any]:
