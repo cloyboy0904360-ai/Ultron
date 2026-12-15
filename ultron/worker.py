@@ -13,7 +13,13 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from ultron.agents import (\n    AGENT_OPERATIONS,\n    SPECIALIST_OPERATIONS,\n    SPECIALIST_REGISTRY,\n    SPECIALIST_TO_CORE,\n    TaskResult,\n)
+from ultron.agents import (
+    AGENT_OPERATIONS,
+    SPECIALIST_OPERATIONS,
+    SPECIALIST_REGISTRY,
+    SPECIALIST_TO_CORE,
+    TaskResult,
+)
 from ultron.ai_adapter import TransientAIError, run_analysis
 from ultron.commands import parse_command
 from ultron.delegation import build_delegation_plan
