@@ -76,7 +76,7 @@ def _request_json(url: str, key: str, payload: dict[str, Any] | None = None) -> 
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise RuntimeError("OpenRouter returned invalid JSON") from None
     if not isinstance(decoded, dict):
-        raise RuntimeError("OpenRouter returned an invalid response")
+        raise TypeError("OpenRouter returned an invalid response")
     return decoded
 
 
@@ -103,7 +103,7 @@ def run_analysis(agent: str, profile_id: str, prompt: str) -> dict[str, Any]:
     catalogue = _request_json(f"{API_BASE}/models", key)
     models = catalogue.get("data")
     if not isinstance(models, list):
-        raise RuntimeError("OpenRouter model catalogue is invalid")
+        raise TypeError("OpenRouter model catalogue is invalid")
     model_id = select_free_model(models, allowlist)
 
     system_prompt = (
