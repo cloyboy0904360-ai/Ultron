@@ -26,7 +26,7 @@ SECRET_PATTERN = re.compile(
     r"(?:sk-[A-Za-z0-9_-]{12,}|Bearer\s+\S+|password\s*[:=]|api[_ -]?key\s*[:=])",
     re.IGNORECASE,
 )
-RESULT_KEYS = {"summary", "findings", "next_steps", "limitations}
+RESULT_KEYS = {"summary", "findings", "next_steps", "limitations"}
 
 
 def load_profile(profile_id: str) -> dict[str, Any]:
