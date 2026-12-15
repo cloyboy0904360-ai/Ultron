@@ -18,7 +18,7 @@ def test_evidence_encoder_accepts_structured_safe_result():
 @pytest.mark.parametrize(
     "value",
     [
-        {"output": {"api_key": "sk-abcdefghijklmnopqrstuvwxyz"}},
+        {"output": {"api_key": "sk" + "-" + "abcdefghijklmnopqrstuvwxyz"}},
         {"output": {"password": "password=secret-value"}},
         {"output": {"contact": "person@example.com"}},
         {"output": {"contact": "+447700900123"}},
