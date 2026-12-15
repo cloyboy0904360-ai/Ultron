@@ -339,7 +339,7 @@ def test_worker_withholds_evidence_containing_direct_contact_data():
 
     queue = FakeQueue()
     with patch(
-        "ultron.worker.execute_task",
+        "ultron.tool_executor.execute_task",
         return_value=TaskResult(
             operation="calculate_margin",
             status="COMPLETED",
