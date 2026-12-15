@@ -46,26 +46,32 @@ jobs:
           ULTRON_AGENT_LABEL: ${{ github.event.label.name }}
         run: |
           case "$ULTRON_AGENT_LABEL" in
-            agent:nova|agent:sales|agent:seo|agent:growth|agent:customer) agent="REVENUE" ;;
-            agent:product|agent:sourcing|agent:pricing|agent:pixel|agent:ops) agent="COMMERCE" ;;
-            agent:forge|agent:pm|agent:automation) agent="OPERATIONS" ;;
-            agent:finance|agent:guardian|agent:analytics) agent="FINANCE_CONTROL" ;;
+            agent:nova) specialist="nova" ;;
+            agent:forge) specialist="forge" ;;
+            agent:sales) specialist="sales" ;;
+            agent:ops) specialist="ops" ;;
+            agent:finance) specialist="finance" ;;
+            agent:pixel) specialist="pixel" ;;
+            agent:seo|agent:growth|agent:customer) specialist="REVENUE" ;;
+            agent:product|agent:sourcing|agent:pricing) specialist="COMMERCE" ;;
+            agent:pm|agent:automation) specialist="OPERATIONS" ;;
+            agent:guardian|agent:analytics) specialist="FINANCE_CONTROL" ;;
             *) echo "Unsupported agent label"; exit 1 ;;
           esac
-          python -m ultron.worker --agent "$agent"
+          python -m ultron.worker --agent "$specialist"
 
   scheduled_workers:
     if: github.event_name != 'issues'
-    name: ${{ matrix.agent }} core agent
+    name: ${{ matrix.specialist }} specialist agent
     runs-on: ubuntu-latest
     timeout-minutes: 5
     strategy:
       fail-fast: false
       max-parallel: 4
       matrix:
-        agent: [REVENUE, COMMERCE, OPERATIONS, FINANCE_CONTROL]
+        specialist: [nova, forge, sales, ops, finance, pixel]
     concurrency:
-      group: ultron-agent-${{ matrix.agent }}
+      group: ultron-specialist-${{ matrix.specialist }}
       cancel-in-progress: false
     steps:
       - name: Checkout
@@ -82,5 +88,5 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS }}
           ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
-          ULTRON_AGENT: ${{ matrix.agent }}
-        run: python -m ultron.worker --agent "$ULTRON_AGENT"
+          ULTRON_SPECIALIST: ${{ matrix.specialist }}
+        run: python -m ultron.worker --agent "$ULTRON_SPECIALIST"
