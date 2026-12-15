@@ -222,11 +222,11 @@ def test_ai_analysis_is_recorded_as_unverified_and_blocks_queue(monkeypatch):
 
     queue = FakeQueue()
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "ai_analysis", "input": {
             "profile_id": "nova", "prompt": "Research a UK user-testing opportunity"
         }})
-        + "\\n" + FENCE
+        + "\n" + FENCE
     )
     ai_result = {
         "summary": "A research summary",
@@ -248,11 +248,11 @@ def test_ai_analysis_is_recorded_as_unverified_and_blocks_queue(monkeypatch):
 def test_ai_analysis_rejects_unknown_input_fields():
     queue = FakeQueue()
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "ai_analysis", "input": {
             "profile_id": "nova", "prompt": "Research", "send_email": True
         }})
-        + "\\n" + FENCE
+        + "\n" + FENCE
     )
     result = AgentWorker("REVENUE", queue).run_once()
     assert result["status"] == "FAILED"
