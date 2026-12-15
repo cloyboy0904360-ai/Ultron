@@ -94,3 +94,42 @@ def test_run_analysis_rejects_obvious_credentials_before_network(monkeypatch):
     monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
     with pytest.raises(ValueError, match="credential"):
         run_analysis("REVENUE", "nova", "My password=do-not-send-this")
+
+
+def test_run_analysis_checks_zero_pricing_before_inference(monkeypatch):
+    from unittest.mock import patch
+    from ultron.ai_adapter import run_analysis
+
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("ULTRON_OPENROUTER_FREE_MODELS", "provider/model:free")
+    catalogue = {"data": [
+        {"id": "provider/model:free", "pricing": {"prompt": "0", "completion": "0"}}
+    ]}
+    completion = {"choices": [{"message": {"content": (
+        '{"summary":"Summary","findings":[],"next_steps":[],"limitations":[]}'
+    )}}]}
+    with patch("ultron.ai_adapter._request_json", side_effect=[catalogue, completion]) as request:
+        result = run_analysis("FINANCE_CONTROL", "finance", "Calculate a hypothetical margin")
+
+    assert result["status"] == "NOT_VERIFIED"
+    assert result["model"] == "provider/model:free"
+    assert request.call_count == 2
+    assert request.call_args_list[1].args[0].endswith("/chat/completions")
+
+
+def test_run_analysis_never_calls_inference_when_pricing_is_not_zero(monkeypatch):
+    from unittest.mock import patch
+    from ultron.ai_adapter import run_analysis
+
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("ULTRON_OPENROUTER_FREE_MODELS", "provider/model:free")
+    catalogue = {"data": [
+        {"id": "provider/model:free", "pricing": {"prompt": "0.01", "completion": "0"}}
+    ]}
+    with patch("ultron.ai_adapter._request_json", return_value=catalogue) as request:
+        with pytest.raises(ValueError, match="price is not zero"):
+            run_analysis("FINANCE_CONTROL", "finance", "Calculate a hypothetical margin")
+
+    assert request.call_count == 1
