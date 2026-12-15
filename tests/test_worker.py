@@ -75,7 +75,11 @@ def test_worker_records_evidence_and_marks_verified():
     result = AgentWorker("FINANCE_CONTROL", queue).run_once()
     assert result["status"] == "COMPLETED"
     assert queue.issue_status == "verified"
-    assert any("ULTRON_RESULT" in item["body"] and "gross_profit_pence" in item["body"] for item in queue._comments)
+    evidence = next(item["body"] for item in queue._comments if "ULTRON_RESULT" in item["body"])
+    assert "gross_profit_pence" in evidence
+    assert '"evidence_schema_version": 1' in evidence
+    assert '"evidence_capture_status": "CAPTURED"' in evidence
+    assert '"external_actions_performed": false' in evidence
 
 
 def test_worker_rejects_cross_agent_operation_and_reports_failure():
@@ -328,3 +332,24 @@ def test_worker_stops_transient_retries_at_maximum_attempts():
     assert result["status"] == "FAILED"
     assert queue.issue_status == "failed"
     assert any("failure report" in item["body"] for item in queue._comments)
+
+
+def test_worker_withholds_evidence_containing_direct_contact_data():
+    from ultron.agents import TaskResult
+
+    queue = FakeQueue()
+    with patch(
+        "ultron.worker.execute_task",
+        return_value=TaskResult(
+            operation="calculate_margin",
+            status="COMPLETED",
+            output={"contact": "person@example.com"},
+        ),
+    ):
+        result = AgentWorker("FINANCE_CONTROL", queue).run_once()
+
+    assert result["status"] == "FAILED"
+    assert queue.issue_status == "failed"
+    failure = next(item["body"] for item in queue._comments if "failure report" in item["body"])
+    assert "person@example.com" not in failure
+    assert "sensitive" in failure
