@@ -13,13 +13,14 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from ultron.agents import AGENT_OPERATIONS, TaskResult, execute_task
+from ultron.agents import AGENT_OPERATIONS, TaskResult
 from ultron.ai_adapter import TransientAIError, run_analysis
 from ultron.commands import parse_command
 from ultron.delegation import build_delegation_plan
 from ultron.evidence import encode_evidence
 from ultron.github_queue import GitHubAPIError, GitHubQueue
 from ultron.permissions import decide_tool_permission
+from ultron.tool_executor import ToolExecutor
 
 FENCE = chr(96) * 3
 TASK_BLOCK = re.compile(re.escape(FENCE + "ultron-task") + r"\s*(\{.*?\})\s*" + re.escape(FENCE), re.DOTALL)
@@ -148,7 +149,7 @@ class AgentWorker:
                     output=run_analysis(self.agent, task_input["profile_id"], task_input["prompt"]),
                 )
             else:
-                result = execute_task(self.agent, operation, task_input)
+                result = ToolExecutor().execute(self.agent, operation, task_input)
             command_evidence = {
                 "commands": list(command.commands),
                 "command_groups": list(command.command_groups),
