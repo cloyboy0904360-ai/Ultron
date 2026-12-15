@@ -118,3 +118,35 @@ def test_queue_does_not_retry_non_idempotent_issue_creation():
         queue._request("POST", "/issues", {"title": "child task"})
 
     assert send.call_count == 1
+
+
+def test_issue_queue_reads_all_pages_for_each_capability_label():
+    queue = GitHubQueue("token", "owner/repo")
+    requested = []
+
+    def fake_request(method, path):
+        requested.append(path)
+        if "agent%3Anova" in path:
+            if "page=1" in path:
+                return [
+                    {
+                        "number": number,
+                        "author_association": "OWNER",
+                        "labels": [{"name": "agent:nova"}, {"name": "status:ready"}],
+                    }
+                    for number in range(1, 101)
+                ]
+            if "page=2" in path:
+                return [{
+                    "number": 101,
+                    "author_association": "OWNER",
+                    "labels": [{"name": "agent:nova"}, {"name": "status:ready"}],
+                }]
+        return []
+
+    queue._request = fake_request
+    issues = queue.list_issues("REVENUE", "ready")
+
+    assert len(issues) == 101
+    assert [issue["number"] for issue in issues][-1] == 101
+    assert any("page=2" in path for path in requested)
