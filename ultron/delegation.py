@@ -52,7 +52,7 @@ def delegation_idempotency_key(parent_issue: int, task: DelegatedTask) -> str:
         {"operation": task.operation, "input": task.input},
         ensure_ascii=False, sort_keys=True, separators=(",", ":"),
     )
-    material = f"{parent_issue}:{task.target_agent}:{payload}".encode("utf-8")
+    material = f"{parent_issue}:{task.target_agent}:{payload}".encode()
     return hashlib.sha256(material).hexdigest()
 
 
