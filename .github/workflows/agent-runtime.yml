@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency:
-      group: ultron-agent-${{ (github.event.label.name == 'agent:nova' || github.event.label.name == 'agent:sales' || github.event.label.name == 'agent:seo' || github.event.label.name == 'agent:growth' || github.event.label.name == 'agent:customer') && 'REVENUE' || (github.event.label.name == 'agent:product' || github.event.label.name == 'agent:sourcing' || github.event.label.name == 'agent:pricing' || github.event.label.name == 'agent:pixel' || github.event.label.name == 'agent:ops') && 'COMMERCE' || (github.event.label.name == 'agent:forge' || github.event.label.name == 'agent:pm' || github.event.label.name == 'agent:automation') && 'OPERATIONS' || 'FINANCE_CONTROL' }}
+      group: ultron-specialist-${{ github.event.label.name }}
       cancel-in-progress: false
     steps:
       - name: Checkout
