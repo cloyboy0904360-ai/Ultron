@@ -3,7 +3,7 @@ from scripts.secret_scan import PATTERNS
 
 def test_secret_scanner_detects_high_confidence_credentials():
     samples = {
-        "private key": "-----BEGIN RSA PRIVATE KEY-----",
+        "private key": "-" * 5 + "BEGIN RSA PRIVATE KEY" + "-" * 5,
         "GitHub token": "ghp_" + "A" * 36,
         "AWS access key": "AKIA" + "A" * 16,
         "OpenAI-style API key": "sk-" + "A" * 30,
