@@ -103,3 +103,19 @@ def test_issue_queue_accepts_only_github_actions_child_with_trusted_parent():
 
     assert [issue["number"] for issue in issues] == [99]
     assert ("GET", "/issues/42") in requested
+
+
+def test_queue_does_not_retry_non_idempotent_issue_creation():
+    from urllib.error import URLError
+    from unittest.mock import patch
+
+    import pytest
+
+    from ultron.github_queue import GitHubAPIError
+
+    queue = GitHubQueue("token", "owner/repo")
+    with patch("urllib.request.urlopen", side_effect=URLError("connection reset")) as send:
+        with pytest.raises(GitHubAPIError, match="request failed"):
+            queue._request("POST", "/issues", {"title": "child task"})
+
+    assert send.call_count == 1
