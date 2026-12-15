@@ -112,8 +112,9 @@ def test_issue_queue_accepts_only_github_actions_child_with_trusted_parent():
 
 def test_queue_does_not_retry_non_idempotent_issue_creation():
     queue = GitHubQueue("token", "owner/repo")
-    with patch("urllib.request.urlopen", side_effect=URLError("connection reset")) as send:
-        with pytest.raises(GitHubAPIError, match="request failed"):
-            queue._request("POST", "/issues", {"title": "child task"})
+    with patch("urllib.request.urlopen", side_effect=URLError("connection reset")) as send, pytest.raises(
+        GitHubAPIError, match="request failed"
+    ):
+        queue._request("POST", "/issues", {"title": "child task"})
 
     assert send.call_count == 1
