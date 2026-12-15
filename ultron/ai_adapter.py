@@ -27,7 +27,7 @@ SECRET_PATTERN = re.compile(
     re.IGNORECASE,
 )
 PERSONAL_DATA_PATTERN = re.compile(
-    r"(?:\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\b(?:\+44|0)7\d{9}\b)",
+    r"(?:\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\+44\s?7\d{9}\b|\b07\d{9}\b)",
     re.IGNORECASE,
 )
 RESULT_KEYS = {"summary", "findings", "next_steps", "limitations"}
