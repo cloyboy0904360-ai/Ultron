@@ -20,7 +20,7 @@ from ultron.delegation import build_delegation_plan
 from ultron.evidence import encode_evidence
 from ultron.github_queue import GitHubAPIError, GitHubQueue
 from ultron.permissions import decide_tool_permission
-from ultron.tool_executor import ToolExecutor
+from ultron.task_events import build_task_event, send_task_event\nfrom ultron.tool_executor import ToolExecutor
 
 FENCE = chr(96) * 3
 TASK_BLOCK = re.compile(re.escape(FENCE + "ultron-task") + r"\s*(\{.*?\})\s*" + re.escape(FENCE), re.DOTALL)
@@ -91,6 +91,37 @@ class AgentWorker:
         self.queue = queue
         if self.agent not in AGENT_OPERATIONS:
             raise ValueError("unknown ULTRON agent or specialist")
+
+    def _record_task_event(
+        self,
+        issue_number: int,
+        event_type: str,
+        run_id: str,
+        attempt: int,
+        status: str,
+        result_summary: str = "",
+        error_type: str = "",
+    ) -> None:
+        specialist_id = self.specialist_id or self.agent.lower()
+        event = build_task_event(
+            event_type, specialist_id, str(issue_number), run_id, attempt,
+            status, result_summary=result_summary, error_type=error_type,
+        )
+        self.queue.add_comment(
+            issue_number,
+            f"<!-- ULTRON_TASK_EVENT {json.dumps(event, separators=(',', ':'))} -->\\n"
+            f"**Task event: {event_type}** — {specialist_id} / {run_id}",
+        )
+        if os.environ.get("ULTRON_TASK_EVENTS_WEBHOOK_URL", "").strip():
+            try:
+                send_task_event(event)
+            except (RuntimeError, ValueError, OSError) as exc:
+                self.queue.add_comment(
+                    issue_number,
+                    "<!-- ULTRON_TASK_EVENT_DELIVERY_FAILED -->\\n"
+                    f"Make event delivery failed ({type(exc).__name__}). "
+                    "GitHub issue evidence remains the task record.",
+                )
 
     def _recover_stale_leases(self) -> None:
         for issue in self.queue.list_issues(self.specialist_id or self.agent, "running"):
@@ -203,6 +234,11 @@ class AgentWorker:
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': result.status})} -->\n"
                 f"**ULTRON {self.agent} evidence**\n\n{FENCE}json\n{json.dumps(evidence, ensure_ascii=False, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "verified" if result.status == "COMPLETED" else "blocked")
+            event_type = "TASK_COMPLETED" if result.status == "COMPLETED" else "TASK_BLOCKED"
+            self._record_task_event(
+                number, event_type, run_id, attempt, result.status,
+                result_summary=f"Operation {result.operation} returned {result.status}.",
+            )
             return {"agent": self.agent, "specialist_id": self.specialist_id, "status": result.status, "issue": number, "run_id": run_id}
         except TransientAIError as exc:
             if attempt < MAX_ATTEMPTS:
@@ -218,6 +254,11 @@ class AgentWorker:
                     f"Transient provider failure on attempt {attempt}/{MAX_ATTEMPTS}. "
                     "The task has been returned to READY for the next worker run.")
                 self.queue.set_status(issue, "ready")
+                self._record_task_event(
+                    number, "TASK_BLOCKED", run_id, attempt, "RETRY_SCHEDULED",
+                    result_summary="Transient AI provider failure; retry deferred to next scheduled run.",
+                    error_type=type(exc).__name__,
+                )
                 return {
                     "agent": self.agent, "specialist_id": self.specialist_id,
                     "status": "RETRY_SCHEDULED", "issue": number, "run_id": run_id, "attempt": attempt,
@@ -227,6 +268,11 @@ class AgentWorker:
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\n"
                 f"**ULTRON {self.agent} failure report**\n\n{FENCE}json\n{json.dumps(failure, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "failed")
+            self._record_task_event(
+                number, "TASK_FAILED", run_id, attempt, "FAILED",
+                result_summary="Task failed; inspect the privacy-screened failure evidence.",
+                error_type=type(exc).__name__,
+            )
             return {"agent": self.agent, "specialist_id": self.specialist_id, "status": "FAILED", "issue": number, "run_id": run_id}
         except (ValueError, TypeError, PermissionError, RuntimeError, GitHubAPIError) as exc:
             failure = _safe_failure_record(self.agent, number, run_id, attempt, exc)
