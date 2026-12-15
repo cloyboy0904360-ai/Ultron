@@ -21,14 +21,11 @@ SMOKE_TASKS = {
         "offer": "A sample service",
         "next_step": "Review the draft before sending",
     }),
-    "ops": ("workflow_readiness_check", {
-        "trigger_defined": True,
-        "inputs_validated": True,
-        "permissions_scoped": True,
-        "failure_path_tested": True,
-        "retry_bounded": True,
-        "monitoring_defined": True,
-        "rollback_defined": True,
+    "ops": ("fulfilment_readiness", {
+        "payment_verified": True,
+        "supplier_stock_verified": True,
+        "delivery_method_verified": True,
+        "customer_address_present": True,
     }),
     "finance": ("calculate_margin", {
         "revenue_pence": 1000,
