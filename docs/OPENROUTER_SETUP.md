@@ -19,7 +19,7 @@ AI is disabled by default. No live request is made unless a human deliberately e
 - The catalogue is checked before every inference request.
 - Only the first explicitly allowlisted model is considered; no alternate or paid fallback is attempted.
 - Each invocation performs one inference request, with a 700-token output cap and a bounded response size.
-- The adapter rejects obvious credential patterns in prompts.
+- The adapter rejects obvious credential patterns and common email/UK-mobile contact patterns in prompts. This is not a complete personal-data detector; task authors must still remove personal identifiers, payment details and private customer data before submitting a prompt.
 - The adapter has no tool-calling interface.
 - AI results are marked `NOT_VERIFIED`; they cannot establish verified task completion.
 - No daily allowance is claimed or enforced by this adapter. Provider limits can change; stop on any provider error or rate limit.
