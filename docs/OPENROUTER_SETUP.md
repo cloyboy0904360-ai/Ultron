@@ -10,8 +10,8 @@ AI is disabled by default. The GitHub Actions workflow reads the repository vari
 2. Create a replacement key privately in OpenRouter.
 3. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**.
 4. Set the name to `OPENROUTER_API_KEY` and paste the replacement value directly into GitHub. Never paste it into a chat, issue, source file or workflow log.
-5. Select one exact model ID ending in `:free` from the provider catalogue and verify its prompt and completion prices are both zero.
-6. Set `ULTRON_OPENROUTER_FREE_MODELS` to that exact model ID. The adapter rejects an empty allowlist, a non-`:free` ID, a missing catalogue entry, missing pricing or any non-zero price.
+5. Recommended initial candidate: `google/gemma-4-26b-a4b-it:free`. OpenRouter currently lists this exact free variant at zero input/output price and documents support for `response_format` JSON output. Recheck the live `/models` catalogue immediately before activation; catalogue availability and pricing can change.
+6. Set `ULTRON_OPENROUTER_FREE_MODELS` to that exact model ID only after the live catalogue confirms both `prompt` and `completion` prices are exactly zero. The adapter independently repeats this check before every inference request and rejects an empty allowlist, a non-`:free` ID, a missing catalogue entry, missing pricing or any non-zero price.
 7. Keep the repository variable `ULTRON_AI_ENABLED` unset or set to `false` until the owner separately approves activation and the test suite passes. Only after that approval should it be set to `true`.
 
 ## Safeguards
