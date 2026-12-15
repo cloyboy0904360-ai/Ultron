@@ -1,5 +1,4 @@
 import pytest
-
 from ultron.delegation import build_delegation_plan, make_delegated_issue_body
 from ultron.github_queue import GitHubQueue
 
