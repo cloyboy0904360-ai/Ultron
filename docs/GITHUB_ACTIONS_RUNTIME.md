@@ -37,11 +37,19 @@ Prepare a search brief for UK pet travel accessories.
 
 Label the issue `agent:seo` (an existing REVENUE capability label). The selected core agent must own the requested operation or the task fails closed.
 
-## Queue lifecycle and evidence
+## Queue lifecycle, delegation and evidence
 
-READY -> RUNNING -> VERIFIED. Missing evidence moves a task to BLOCKED; invalid input or an unallowlisted operation moves it to FAILED. Workers record a lease, attempt number, run ID, command metadata, result/failure JSON and timestamps in issue comments. Each core agent has its own concurrency group; retries are bounded. A stale lease may be reclaimed after 30 minutes.
+READY -> RUNNING -> VERIFIED. Missing or unverified evidence moves a task to BLOCKED; invalid input or an unallowlisted operation moves it to FAILED.
 
-GitHub Issues does not provide a transactional lease primitive. Workers therefore remain restricted to side-effect-free operations.
+GitHub Issues is the shared durable queue. ULTRON can route a list of structured subtasks to the core agent that owns each registered operation. Each delegated task is created as a child issue with one capability label, `status:ready`, and a parent-issue marker. A bot-authored child is eligible only when it was created by `github-actions[bot]`, contains that marker, and its parent issue belongs to an owner, collaborator or member.
+
+Workers record a unique run ID, lease, attempt, command metadata, result/failure JSON and timestamps. Evidence uses schema version 1, includes whether external actions were performed, and is checked for secrets, direct contact data and size limits before it is posted. Evidence capture does not itself establish independent source verification.
+
+Retries are bounded to three attempts for classified transient model-provider failures. A retry returns the task to READY for the next scheduled run. Permanent errors fail closed. GitHub API retries are limited to idempotent GET/PATCH requests; non-idempotent POST writes are never automatically repeated. Stale leases may be reclaimed after 30 minutes.
+
+Issue-triggered and scheduled workers share the same concurrency group for each core-agent identity. This prevents two capability labels for the same core agent from claiming work concurrently.
+
+GitHub Issues does not provide a transactional lease primitive. Concurrency controls reduce collisions, but the workers remain restricted to bounded, non-financial and non-production actions.
 
 ## Security and approvals
 
