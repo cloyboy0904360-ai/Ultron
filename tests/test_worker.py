@@ -242,7 +242,7 @@ def test_ai_analysis_is_recorded_as_unverified_and_blocks_queue(monkeypatch):
     assert result["status"] == "NOT_VERIFIED"
     assert queue.issue_status == "blocked"
     evidence = next(item["body"] for item in queue._comments if "ULTRON_RESULT" in item["body"])
-    assert '"status":"NOT_VERIFIED"' in evidence
+    assert '"status": "NOT_VERIFIED"' in evidence
 
 
 def test_ai_analysis_rejects_unknown_input_fields():
