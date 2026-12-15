@@ -13,7 +13,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from ultron.agents import AGENT_OPERATIONS, SPECIALIST_OPERATIONS, SPECIALIST_REGISTRY, SPECIALIST_TO_CORE, TaskResult
+from ultron.agents import (\n    AGENT_OPERATIONS,\n    SPECIALIST_OPERATIONS,\n    SPECIALIST_REGISTRY,\n    SPECIALIST_TO_CORE,\n    TaskResult,\n)
 from ultron.ai_adapter import TransientAIError, run_analysis
 from ultron.commands import parse_command
 from ultron.delegation import build_delegation_plan
@@ -93,7 +93,7 @@ class AgentWorker:
             raise ValueError("unknown ULTRON agent or specialist")
 
     def _recover_stale_leases(self) -> None:
-        for issue in self.queue.list_issues(self.agent, "running"):
+        for issue in self.queue.list_issues(self.specialist_id or self.agent, "running"):
             comments = self.queue.comments(issue["number"])
             leases = [(c, _marker(c, "<!-- ULTRON_LEASE ")) for c in comments]
             leases = [(c, data) for c, data in leases if data]
