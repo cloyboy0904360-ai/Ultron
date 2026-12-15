@@ -17,6 +17,7 @@ from ultron.agents import AGENT_OPERATIONS, TaskResult, execute_task
 from ultron.ai_adapter import TransientAIError, run_analysis
 from ultron.commands import parse_command
 from ultron.delegation import build_delegation_plan
+from ultron.evidence import encode_evidence
 from ultron.github_queue import GitHubAPIError, GitHubQueue
 from ultron.permissions import decide_tool_permission
 
@@ -156,14 +157,16 @@ class AgentWorker:
                 "conflict_directives": list(command.conflict_directives),
             }
             evidence = {
+                "evidence_schema_version": 1,
+                "evidence_capture_status": "CAPTURED",
+                "external_actions_performed": False,
+                "independent_source_verification": "NOT_PERFORMED",
                 "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
                 "command": command_evidence,
                 "operation": result.operation, "status": result.status, "output": result.output,
                 "completed_at": utc_now().isoformat(),
             }
-            encoded = json.dumps(evidence, ensure_ascii=False, separators=(",", ":"))
-            if len(encoded) > 6000:
-                raise ValueError("task output exceeds the 6000-character evidence limit")
+            encode_evidence(evidence)
             self.queue.add_comment(number,
                 f"<!-- ULTRON_COMMAND {json.dumps(command_evidence, separators=(',', ':'))} -->\n"
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': result.status})} -->\n"
@@ -189,10 +192,14 @@ class AgentWorker:
                     "issue": number, "run_id": run_id, "attempt": attempt,
                 }
             failure = {
+                "evidence_schema_version": 1,
+                "evidence_capture_status": "FAILURE_CAPTURED",
+                "external_actions_performed": False,
                 "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
                 "status": "FAILED", "error_type": type(exc).__name__, "error": str(exc)[:1000],
                 "failed_at": utc_now().isoformat(),
             }
+            encode_evidence(failure)
             self.queue.add_comment(number,
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\\n"
                 f"**ULTRON {self.agent} failure report**\\n\\n{FENCE}json\\n{json.dumps(failure, indent=2)}\\n{FENCE}")
