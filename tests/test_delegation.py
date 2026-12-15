@@ -74,6 +74,7 @@ def test_queue_reuses_existing_delegated_child_instead_of_creating_duplicate():
     key = delegation_idempotency_key(42, task)
     existing = {
         "number": 99,
+        "author_association": "OWNER",
         "body": f"<!-- ULTRON_DELEGATION_KEY:{key} -->",
         "labels": [{"name": "agent:finance"}],
     }
