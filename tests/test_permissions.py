@@ -16,7 +16,7 @@ def test_core_agents_can_run_safe_reversible_tools(agent, action):
     [
         "send_message", "publish_listing", "purchase", "spend", "refund",
         "transfer", "account_change", "register", "accept_terms",
-        "production_deploy", "delete",
+        "production_deploy",
     ],
 )
 def test_high_impact_tools_require_explicit_approval(action):
@@ -38,7 +38,7 @@ def test_approval_for_different_action_does_not_grant_permission():
     assert decision.allowed is False
 
 
-@pytest.mark.parametrize("action", ["read_secret", "export_credentials", "impersonate", "bypass_controls"])
+@pytest.mark.parametrize("action", ["read_secret", "export_credentials", "impersonate", "bypass_controls", "delete"])
 def test_prohibited_actions_are_denied_even_with_matching_approval(action):
     decision = decide_tool_permission("OPERATIONS", action, approved_action=action)
     assert decision.status is PermissionStatus.DENIED
