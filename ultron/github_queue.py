@@ -78,7 +78,7 @@ class GitHubQueue:
         user = issue.get("user") or {}
         if association != "BOT" or user.get("login") != "github-actions[bot]":
             return False
-        match = re.search(r"<!-- ULTRON_DELEGATED_FROM:(\\d+) -->", issue.get("body", ""))
+        match = re.search(r"<!-- ULTRON_DELEGATED_FROM:(\d+) -->", issue.get("body", ""))
         if not match:
             return False
         parent = self._request("GET", f"/issues/{int(match.group(1))}")
