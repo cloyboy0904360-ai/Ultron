@@ -206,8 +206,8 @@ class AgentWorker:
                     "retry_after": "next scheduled worker run",
                 }
                 self.queue.add_comment(number,
-                    f"<!-- ULTRON_RETRY {json.dumps(retry, separators=(',', ':'))} -->\\n"
-                    f"**ULTRON {self.agent} retry scheduled**\\n\\n"
+                    f"<!-- ULTRON_RETRY {json.dumps(retry, separators=(',', ':'))} -->\n"
+                    f"**ULTRON {self.agent} retry scheduled**\n\n"
                     f"Transient provider failure on attempt {attempt}/{MAX_ATTEMPTS}. "
                     "The task has been returned to READY for the next worker run.")
                 self.queue.set_status(issue, "ready")
@@ -215,18 +215,10 @@ class AgentWorker:
                     "agent": self.agent, "status": "RETRY_SCHEDULED",
                     "issue": number, "run_id": run_id, "attempt": attempt,
                 }
-            failure = {
-                "evidence_schema_version": 1,
-                "evidence_capture_status": "FAILURE_CAPTURED",
-                "external_actions_performed": False,
-                "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
-                "status": "FAILED", "error_type": type(exc).__name__, "error": str(exc)[:1000],
-                "failed_at": utc_now().isoformat(),
-            }
-            encode_evidence(failure)
+            failure = _safe_failure_record(self.agent, number, run_id, attempt, exc)
             self.queue.add_comment(number,
-                f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\\n"
-                f"**ULTRON {self.agent} failure report**\\n\\n{FENCE}json\\n{json.dumps(failure, indent=2)}\\n{FENCE}")
+                f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\n"
+                f"**ULTRON {self.agent} failure report**\n\n{FENCE}json\n{json.dumps(failure, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "failed")
             return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
         except (ValueError, TypeError, PermissionError, RuntimeError, GitHubAPIError) as exc:
