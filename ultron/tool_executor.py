@@ -33,11 +33,11 @@ class ToolExecutor:
         core_agent = agent.upper() if isinstance(agent, str) else ""
         if core_agent not in AGENT_OPERATIONS:
             raise PermissionError("unknown ULTRON core agent")
-        if operation not in AGENT_OPERATIONS[core_agent]:
-            raise PermissionError("operation not permitted for selected agent")
         permission_action = OPERATION_PERMISSION.get(operation)
         if permission_action is None:
             raise PermissionError("no permission mapping for registered operation")
+        if operation not in AGENT_OPERATIONS[core_agent]:
+            raise PermissionError("operation not permitted for selected agent")
         decision = decide_tool_permission(core_agent, permission_action)
         if not decision.allowed:
             raise PermissionError(f"tool operation not permitted: {decision.reason}")
