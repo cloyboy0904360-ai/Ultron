@@ -13,7 +13,8 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from ultron.agents import AGENT_OPERATIONS, execute_task
+from ultron.agents import AGENT_OPERATIONS, TaskResult, execute_task
+from ultron.ai_adapter import run_analysis
 from ultron.commands import parse_command
 from ultron.github_queue import GitHubAPIError, GitHubQueue
 
@@ -107,7 +108,16 @@ class AgentWorker:
         try:
             command = parse_command(issue.get("body", ""))
             operation, task_input = parse_task(command.task)
-            result = execute_task(self.agent, operation, task_input)
+            if operation == "ai_analysis":
+                if set(task_input) != {"profile_id", "prompt"}:
+                    raise ValueError("ai_analysis input must contain exactly profile_id and prompt")
+                result = TaskResult(
+                    operation=operation,
+                    status="NOT_VERIFIED",
+                    output=run_analysis(self.agent, task_input["profile_id"], task_input["prompt"]),
+                )
+            else:
+                result = execute_task(self.agent, operation, task_input)
             command_evidence = {
                 "commands": list(command.commands),
                 "command_groups": list(command.command_groups),
@@ -130,7 +140,7 @@ class AgentWorker:
                 f"**ULTRON {self.agent} evidence**\n\n{FENCE}json\n{json.dumps(evidence, ensure_ascii=False, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "verified" if result.status == "COMPLETED" else "blocked")
             return {"agent": self.agent, "status": result.status, "issue": number, "run_id": run_id}
-        except (ValueError, TypeError, PermissionError, GitHubAPIError) as exc:
+        except (ValueError, TypeError, PermissionError, RuntimeError, GitHubAPIError) as exc:
             failure = {
                 "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
                 "status": "FAILED", "error_type": type(exc).__name__, "error": str(exc)[:1000],
