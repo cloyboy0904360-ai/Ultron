@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from ultron.agents import SPECIALIST_REGISTRY, SPECIALIST_OPERATIONS, SPECIALIST_TO_CORE
+from ultron.agents import SPECIALIST_OPERATIONS, SPECIALIST_REGISTRY, SPECIALIST_TO_CORE
 from ultron.worker import AgentWorker
 
 FENCE = chr(96) * 3
