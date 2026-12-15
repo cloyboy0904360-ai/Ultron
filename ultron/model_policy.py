@@ -19,7 +19,7 @@ def select_free_model(catalogue: list[dict[str, Any]], allowlist: str) -> str:
         raise ValueError(f"allowlisted model {model_id!r} is not available in the catalogue")
     pricing = model.get("pricing")
     if not isinstance(pricing, dict):
-        raise ValueError("model pricing is missing")
+        raise TypeError("model pricing is missing")
     for field in ("prompt", "completion"):
         value = pricing.get(field)
         if value is None:
