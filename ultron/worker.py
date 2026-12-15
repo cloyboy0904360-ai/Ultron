@@ -109,7 +109,7 @@ class AgentWorker:
         )
         self.queue.add_comment(
             issue_number,
-            f"<!-- ULTRON_TASK_EVENT {json.dumps(event, separators=(',', ':'))} -->\\n"
+            f"<!-- ULTRON_TASK_EVENT {json.dumps(event, separators=(',', ':'))} -->\n"
             f"**Task event: {event_type}** — {specialist_id} / {run_id}",
         )
         if os.environ.get("ULTRON_TASK_EVENTS_WEBHOOK_URL", "").strip():
@@ -118,7 +118,7 @@ class AgentWorker:
             except (RuntimeError, ValueError, OSError) as exc:
                 self.queue.add_comment(
                     issue_number,
-                    "<!-- ULTRON_TASK_EVENT_DELIVERY_FAILED -->\\n"
+                    "<!-- ULTRON_TASK_EVENT_DELIVERY_FAILED -->\n"
                     f"Make event delivery failed ({type(exc).__name__}). "
                     "GitHub issue evidence remains the task record.",
                 )
@@ -164,6 +164,7 @@ class AgentWorker:
         self.queue.set_status(issue, "running")
         self.queue.add_comment(number,
             f"<!-- ULTRON_ATTEMPT {attempt} -->\n<!-- ULTRON_LEASE {json.dumps(lease, separators=(',', ':'))} -->\nULTRON {self.agent} acquired this task. Run: {run_id}.")
+        self._record_task_event(number, "TASK_STARTED", run_id, attempt, "RUNNING", "Task lease acquired.")
 
         try:
             command = parse_command(issue.get("body", ""))
@@ -280,7 +281,12 @@ class AgentWorker:
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\n"
                 f"**ULTRON {self.agent} failure report**\n\n{FENCE}json\n{json.dumps(failure, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "failed")
-            return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
+            self._record_task_event(
+                number, "TASK_FAILED", run_id, attempt, "FAILED",
+                result_summary="Task failed; inspect the privacy-screened failure evidence.",
+                error_type=type(exc).__name__,
+            )
+            return {"agent": self.agent, "specialist_id": self.specialist_id, "status": "FAILED", "issue": number, "run_id": run_id}
 
 
 def send_heartbeat(result: dict[str, Any], agent: str) -> None:
