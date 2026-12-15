@@ -19,7 +19,7 @@ from ultron.commands import parse_command
 from ultron.github_queue import GitHubAPIError, GitHubQueue
 
 FENCE = chr(96) * 3
-TASK_BLOCK = re.compile(re.escape(FENCE + "ultron-task") + r"\s*(\{.*?\})\s*" + re.escape(FENCE), re.DOTALL)
+TASK_BLOCK = re.compile(re.escape(FENCE + "ultron-task") + r"\s*(\{.*\})\s*" + re.escape(FENCE), re.DOTALL)
 MAX_ATTEMPTS = 3
 STALE_LEASE_MINUTES = 30
 
