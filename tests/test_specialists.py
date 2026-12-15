@@ -110,3 +110,11 @@ def test_specialist_cannot_run_another_roles_operation():
 
     assert result["status"] == "FAILED"
     assert queue.issue_status == "failed"
+
+@pytest.mark.parametrize("specialist_id", list(SPECIALIST_REGISTRY))
+def test_specialist_registry_matches_permission_boundary(specialist_id):
+    core_agent = SPECIALIST_TO_CORE[specialist_id]
+    assert SPECIALIST_REGISTRY[specialist_id]["core_agent"] == core_agent
+    assert SPECIALIST_OPERATIONS[specialist_id] <= __import__(
+        "ultron.agents", fromlist=["AGENT_OPERATIONS"]
+    ).AGENT_OPERATIONS[core_agent]
