@@ -257,3 +257,32 @@ def test_ai_analysis_rejects_unknown_input_fields():
     result = AgentWorker("FINANCE_CONTROL", queue).run_once()
     assert result["status"] == "FAILED"
     assert queue.issue_status == "failed"
+
+
+def test_worker_delegates_subtasks_to_the_correct_core_agent():
+    class DelegationQueue(FakeQueue):
+        def list_issues(self, agent, status):
+            return [self.issue] if agent == "REVENUE" and status == self.issue_status else []
+
+        def create_delegated_task(self, parent_issue, task):
+            self.created = (parent_issue, task)
+            return {"number": 99, "html_url": "https://github.com/owner/repo/issues/99"}
+
+    queue = DelegationQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + json.dumps({"operation": "delegate_tasks", "input": {"tasks": [
+            {"operation": "calculate_margin", "input": {
+                "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50
+            }}
+        ]}})
+        + "\\n" + FENCE
+    )
+
+    result = AgentWorker("REVENUE", queue).run_once()
+
+    assert result["status"] == "COMPLETED"
+    assert queue.created[0] == 42
+    assert queue.created[1].target_agent == "FINANCE_CONTROL"
+    evidence = next(item["body"] for item in queue._comments if "ULTRON_RESULT" in item["body"])
+    assert "issues/99" in evidence
