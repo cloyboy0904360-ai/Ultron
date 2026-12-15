@@ -98,6 +98,7 @@ def test_run_analysis_rejects_obvious_credentials_before_network(monkeypatch):
 
 def test_run_analysis_checks_zero_pricing_before_inference(monkeypatch):
     from unittest.mock import patch
+
     from ultron.ai_adapter import run_analysis
 
     monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
@@ -128,9 +129,10 @@ def test_run_analysis_never_calls_inference_when_pricing_is_not_zero(monkeypatch
     catalogue = {"data": [
         {"id": "provider/model:free", "pricing": {"prompt": "0.01", "completion": "0"}}
     ]}
-    with patch("ultron.ai_adapter._request_json", return_value=catalogue) as request:
-        with pytest.raises(ValueError, match="price is not zero"):
-            run_analysis("FINANCE_CONTROL", "finance", "Calculate a hypothetical margin")
+    with patch("ultron.ai_adapter._request_json", return_value=catalogue) as request, pytest.raises(
+        ValueError, match="price is not zero"
+    ):
+        run_analysis("FINANCE_CONTROL", "finance", "Calculate a hypothetical margin")
 
     assert request.call_count == 1
 
