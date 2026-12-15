@@ -353,3 +353,17 @@ def test_worker_withholds_evidence_containing_direct_contact_data():
     failure = next(item["body"] for item in queue._comments if "failure report" in item["body"])
     assert "person@example.com" not in failure
     assert "sensitive" in failure
+
+
+def test_worker_failure_evidence_withholds_direct_contact_data():
+    from ultron.worker import _safe_failure_record
+
+    failure = _safe_failure_record(
+        "FINANCE_CONTROL", 42, "run-1", 1,
+        RuntimeError("Provider response mentioned person@example.com and +447700900123"),
+    )
+
+    assert "person@example.com" not in json.dumps(failure)
+    assert "+447700900123" not in json.dumps(failure)
+    assert "withheld" in failure["error"]
+    assert failure["evidence_capture_status"] == "FAILURE_CAPTURED"
