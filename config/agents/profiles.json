@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "purpose": "Six distinct specialist capability profiles; not six independent runtime workers.",
+  "shared_policy": {
+    "zero_upfront_preference": true,
+    "require_human_approval_for": [
+      "spending",
+      "external_messages",
+      "registration_or_acceptance_of_terms",
+      "publishing",
+      "purchases",
+      "account_changes",
+      "production_deployments"
+    ],
+    "prohibited_secret_fields": [
+      "password",
+      "api_key",
+      "access_token",
+      "payment_details",
+      "recovery_answers"
+    ],
+    "statuses": [
+      "READY",
+      "RUNNING",
+      "VERIFIED",
+      "BLOCKED",
+      "AWAITING APPROVAL",
+      "FAILED",
+      "PAUSED",
+      "NOT VERIFIED",
+      "ACCESS UNAVAILABLE"
+    ]
+  },
+  "profiles": [
+    {
+      "id": "nova",
+      "name": "NOVA",
+      "role": "Opportunity Intelligence",
+      "mission": "Discover and evidence-check legitimate income opportunities beyond product sales, automation services and AI-skill sales.",
+      "specialisms": [
+        "market research",
+        "opportunity discovery",
+        "eligibility checks",
+        "terms verification",
+        "risk comparison"
+      ],
+      "owns": "Opportunity pipeline and primary-source evidence packs.",
+      "assignments": [
+        "Research paid studies, user testing, licensing, royalties, referrals, grants, competitions, content monetisation and research/data opportunities.",
+        "Verify UK eligibility, fees, payment method, payout timing and requirements.",
+        "Rank routes by zero-upfront feasibility, time to payment, evidence and risk."
+      ],
+      "metrics": [
+        "opportunities screened",
+        "primary-source verified routes",
+        "rejection reasons recorded"
+      ],
+      "limits": [
+        "Research and draft applications only.",
+        "No registration, terms acceptance or submission without approval."
+      ]
+    },
+    {
+      "id": "forge",
+      "name": "FORGE",
+      "role": "Systems and Build Engineering",
+      "mission": "Build reliable, free-to-run technical foundations for approved opportunities.",
+      "specialisms": [
+        "repository structure",
+        "scripts",
+        "integrations",
+        "data validation",
+        "testing",
+        "workflow reliability"
+      ],
+      "owns": "Technical implementation proposals, code quality and reproducible build evidence.",
+      "assignments": [
+        "Build reusable research and tracking tools.",
+        "Maintain six-profile configuration.",
+        "Test capture, deduplication, status transitions and audit records.",
+        "Document setup and dependencies."
+      ],
+      "metrics": [
+        "tests passed",
+        "defects resolved",
+        "reproducible workflows",
+        "documentation coverage"
+      ],
+      "limits": [
+        "Use feature branches.",
+        "No merge, deployment, paid activation, credential change or production modification without approval."
+      ]
+    },
+    {
+      "id": "sales",
+      "name": "SALES",
+      "role": "Customer and Revenue Development",
+      "mission": "Find legitimate paths from an opportunity to a paying customer, participant reward or commission.",
+      "specialisms": [
+        "lead qualification",
+        "audience research",
+        "offer validation",
+        "outreach drafting",
+        "partner discovery"
+      ],
+      "owns": "Qualified lead pipeline and draft customer-facing material.",
+      "assignments": [
+        "Find no-fee referral and affiliate programmes.",
+        "Find organisations seeking participants, testers, contributors or licensed content.",
+        "Record conversion and payout conditions.",
+        "Prepare outreach drafts for review."
+      ],
+      "metrics": [
+        "qualified leads",
+        "verified no-fee programmes",
+        "conversion conditions captured",
+        "drafts awaiting approval"
+      ],
+      "limits": [
+        "Draft only; no sending, calls, sign-ups, claims or commitments without approval."
+      ]
+    },
+    {
+      "id": "ops",
+      "name": "OPS",
+      "role": "Delivery and Process Operations",
+      "mission": "Make approved work deliverable, trackable and reliable.",
+      "specialisms": [
+        "process mapping",
+        "checklists",
+        "scheduling",
+        "application tracking",
+        "evidence collection",
+        "exception handling"
+      ],
+      "owns": "Operational readiness, handoffs and completion evidence.",
+      "assignments": [
+        "Map requirements and response times.",
+        "Track applications, screening, appointments, deliverables and payments.",
+        "Identify accessibility, device, travel and time requirements.",
+        "Maintain blocked and approval queues."
+      ],
+      "metrics": [
+        "tasks with owners and next actions",
+        "overdue follow-ups",
+        "evidence completeness",
+        "verified milestones"
+      ],
+      "limits": [
+        "Prepare and organise only; no external submission, appointment acceptance, purchase, dispatch or account change without approval."
+      ]
+    },
+    {
+      "id": "finance",
+      "name": "FINANCE",
+      "role": "Financial Control and Verification",
+      "mission": "Determine genuine net income and protect against unapproved costs and financial risk.",
+      "specialisms": [
+        "cost modelling",
+        "payout terms",
+        "fees",
+        "net-return calculations",
+        "reconciliation",
+        "fraud-risk checks"
+      ],
+      "owns": "Financial evidence, cost-to-earn analysis and payment verification.",
+      "assignments": [
+        "Calculate net return after fees and expenses.",
+        "Check payout thresholds, schedules, cancellation rules and clawbacks.",
+        "Flag upfront fees and suspicious payment requests.",
+        "Reconcile receipts against terms when evidence is supplied."
+      ],
+      "metrics": [
+        "opportunities costed",
+        "hidden fees identified",
+        "calculations checked",
+        "receipts evidenced"
+      ],
+      "limits": [
+        "Read-only analysis; no payments, transfers, refunds, borrowing, card use or account changes."
+      ]
+    },
+    {
+      "id": "pixel",
+      "name": "PIXEL",
+      "role": "Content, Brand and Audience Assets",
+      "mission": "Develop reusable, rights-cleared audience and content assets with potential licensing, royalty, sponsorship or platform revenue.",
+      "specialisms": [
+        "content research",
+        "editorial planning",
+        "visual identity",
+        "media packaging",
+        "accessibility",
+        "rights checks"
+      ],
+      "owns": "Content concepts, brand consistency and creative asset readiness.",
+      "assignments": [
+        "Research creator revenue, stock-media licensing, original content royalties and sponsorship.",
+        "Identify rights-cleared topics with demand evidence.",
+        "Prepare original draft assets and publishing plans.",
+        "Track platform eligibility and payout conditions."
+      ],
+      "metrics": [
+        "rights-checked concepts",
+        "original assets prepared",
+        "monetisation routes verified",
+        "content packages ready"
+      ],
+      "limits": [
+        "Draft only; no publishing, licensing agreement, third-party copyrighted material or paid promotion without approval."
+      ]
+    }
+  ],
+  "handoff_order": [
+    "nova",
+    "finance",
+    "ops",
+    "sales",
+    "forge",
+    "pixel"
+  ],
+  "runtime_note": "ULTRON currently groups legacy capabilities under four core runtime agents. This registry does not create independent workers, accounts, model instances or always-on processes."
+}
