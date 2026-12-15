@@ -1,6 +1,6 @@
 import json
-from urllib.error import HTTPError, URLError
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 import pytest
 
@@ -67,14 +67,18 @@ def test_send_task_event_rejects_non_make_endpoint():
 
 def test_send_task_event_does_not_retry_permanent_http_error():
     error = HTTPError("https://hook.eu1.make.com/test", 400, "bad request", {}, None)
-    with patch("urllib.request.urlopen", side_effect=error) as send:
-        with pytest.raises(RuntimeError, match="HTTP 400"):
-            send_task_event({"event_type": "TASK_FAILED"}, "https://hook.eu1.make.com/test")
+    with (
+        patch("urllib.request.urlopen", side_effect=error) as send,
+        pytest.raises(RuntimeError, match="HTTP 400"),
+    ):
+        send_task_event({"event_type": "TASK_FAILED"}, "https://hook.eu1.make.com/test")
     assert send.call_count == 1
 
 
 def test_send_task_event_classifies_network_failure_without_leaking_url():
-    with patch("urllib.request.urlopen", side_effect=URLError("offline")):
-        with pytest.raises(RuntimeError, match="delivery failed") as raised:
-            send_task_event({"event_type": "TASK_FAILED"}, "https://hook.eu1.make.com/private-token")
+    with (
+        patch("urllib.request.urlopen", side_effect=URLError("offline")),
+        pytest.raises(RuntimeError, match="delivery failed") as raised,
+    ):
+        send_task_event({"event_type": "TASK_FAILED"}, "https://hook.eu1.make.com/private-token")
     assert "private-token" not in str(raised.value)
