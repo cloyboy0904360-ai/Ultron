@@ -91,6 +91,8 @@ def run_analysis(agent: str, profile_id: str, prompt: str) -> dict[str, Any]:
         raise ValueError("prompt must be non-empty and within the size limit")
     if SECRET_PATTERN.search(prompt):
         raise ValueError("prompt appears to contain a credential; remove sensitive data")
+    if PERSONAL_DATA_PATTERN.search(prompt):
+        raise ValueError("prompt appears to contain direct personal contact data; remove it")
 
     key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     allowlist = os.environ.get("ULTRON_OPENROUTER_FREE_MODELS", "").strip()
