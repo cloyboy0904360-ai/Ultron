@@ -32,7 +32,8 @@ def test_delegated_issue_body_contains_parent_marker_and_strict_task_contract():
         {"operation": "calculate_margin", "input": {"revenue_pence": 900, "cost_pence": 300, "fees_pence": 50}}
     ])
     body = make_delegated_issue_body(42, plan[0])
-    assert "<!-- ULTRON_DELEGATED_FROM:42 -->" in body\n    assert "<!-- ULTRON_DELEGATION_KEY:" in body
+    assert "<!-- ULTRON_DELEGATED_FROM:42 -->" in body
+    assert "<!-- ULTRON_DELEGATION_KEY:" in body
     assert '"operation": "calculate_margin"' in body
     assert '"input": {' in body
 
