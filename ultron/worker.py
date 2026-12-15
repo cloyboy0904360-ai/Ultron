@@ -14,7 +14,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from ultron.agents import AGENT_OPERATIONS, TaskResult, execute_task
-from ultron.ai_adapter import run_analysis
+from ultron.ai_adapter import TransientAIError, run_analysis
 from ultron.commands import parse_command
 from ultron.delegation import build_delegation_plan
 from ultron.github_queue import GitHubAPIError, GitHubQueue
@@ -170,6 +170,34 @@ class AgentWorker:
                 f"**ULTRON {self.agent} evidence**\n\n{FENCE}json\n{json.dumps(evidence, ensure_ascii=False, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "verified" if result.status == "COMPLETED" else "blocked")
             return {"agent": self.agent, "status": result.status, "issue": number, "run_id": run_id}
+        except TransientAIError as exc:
+            if attempt < MAX_ATTEMPTS:
+                retry = {
+                    "agent": self.agent, "issue": number, "run_id": run_id,
+                    "attempt": attempt, "status": "RETRY_SCHEDULED",
+                    "error_type": type(exc).__name__, "error": str(exc)[:500],
+                    "retry_after": "next scheduled worker run",
+                }
+                self.queue.add_comment(number,
+                    f"<!-- ULTRON_RETRY {json.dumps(retry, separators=(',', ':'))} -->\\n"
+                    f"**ULTRON {self.agent} retry scheduled**\\n\\n"
+                    f"Transient provider failure on attempt {attempt}/{MAX_ATTEMPTS}. "
+                    "The task has been returned to READY for the next worker run.")
+                self.queue.set_status(issue, "ready")
+                return {
+                    "agent": self.agent, "status": "RETRY_SCHEDULED",
+                    "issue": number, "run_id": run_id, "attempt": attempt,
+                }
+            failure = {
+                "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
+                "status": "FAILED", "error_type": type(exc).__name__, "error": str(exc)[:1000],
+                "failed_at": utc_now().isoformat(),
+            }
+            self.queue.add_comment(number,
+                f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\\n"
+                f"**ULTRON {self.agent} failure report**\\n\\n{FENCE}json\\n{json.dumps(failure, indent=2)}\\n{FENCE}")
+            self.queue.set_status(issue, "failed")
+            return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
         except (ValueError, TypeError, PermissionError, RuntimeError, GitHubAPIError) as exc:
             failure = {
                 "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
