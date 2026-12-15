@@ -26,15 +26,21 @@ def test_high_impact_tools_require_explicit_approval(action):
     assert decision.approval_required is True
 
 
-def test_explicit_approval_allows_only_approval_gated_action():
-    decision = decide_tool_permission("COMMERCE", "publish_listing", approval_granted=True)
+def test_explicit_approval_is_scoped_to_exact_action():
+    decision = decide_tool_permission("COMMERCE", "publish_listing", approved_action="publish_listing")
     assert decision.status is PermissionStatus.ALLOWED
     assert decision.allowed is True
 
 
+def test_approval_for_different_action_does_not_grant_permission():
+    decision = decide_tool_permission("COMMERCE", "publish_listing", approved_action="send_message")
+    assert decision.status is PermissionStatus.AWAITING_APPROVAL
+    assert decision.allowed is False
+
+
 @pytest.mark.parametrize("action", ["read_secret", "export_credentials", "impersonate", "bypass_controls"])
-def test_prohibited_actions_are_denied_even_with_approval(action):
-    decision = decide_tool_permission("OPERATIONS", action, approval_granted=True)
+def test_prohibited_actions_are_denied_even_with_matching_approval(action):
+    decision = decide_tool_permission("OPERATIONS", action, approved_action=action)
     assert decision.status is PermissionStatus.DENIED
     assert decision.allowed is False
 
