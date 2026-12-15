@@ -136,7 +136,11 @@ class GitHubQueue:
             if not isinstance(existing, list):
                 raise GitHubAPIError("GitHub delegated-task lookup returned an unexpected response")
             for issue in existing:
-                if "pull_request" not in issue and f"<!-- ULTRON_DELEGATION_KEY:{key} -->" in issue.get("body", ""):
+                if (
+                    "pull_request" not in issue
+                    and self._trusted_author(issue)
+                    and f"<!-- ULTRON_DELEGATION_KEY:{key} -->" in issue.get("body", "")
+                ):
                     return issue
             if len(existing) < 100:
                 break
