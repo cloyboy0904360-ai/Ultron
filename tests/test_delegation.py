@@ -65,8 +65,8 @@ def test_queue_creates_delegated_issue_with_one_agent_and_ready_label():
 
 
 def test_queue_reuses_existing_delegated_child_instead_of_creating_duplicate():
-    from ultron.github_queue import GitHubQueue
     from ultron.delegation import delegation_idempotency_key
+    from ultron.github_queue import GitHubQueue
 
     queue = GitHubQueue("token", "owner/repo")
     task = build_delegation_plan("REVENUE", [
