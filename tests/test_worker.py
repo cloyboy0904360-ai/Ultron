@@ -293,11 +293,11 @@ def test_worker_requeues_transient_ai_failure_with_bounded_attempt_count(monkeyp
 
     queue = FakeQueue()
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "ai_analysis", "input": {
             "profile_id": "finance", "prompt": "Research a UK opportunity"
         }})
-        + "\\n" + FENCE
+        + "\n" + FENCE
     )
     with patch("ultron.worker.run_analysis", side_effect=TransientAIError("provider temporarily unavailable")):
         result = AgentWorker("FINANCE_CONTROL", queue).run_once()
