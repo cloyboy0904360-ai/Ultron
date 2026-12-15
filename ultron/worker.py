@@ -13,7 +13,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from ultron.agents import AGENT_OPERATIONS, TaskResult
+from ultron.agents import AGENT_OPERATIONS, SPECIALIST_OPERATIONS, SPECIALIST_REGISTRY, SPECIALIST_TO_CORE, TaskResult
 from ultron.ai_adapter import TransientAIError, run_analysis
 from ultron.commands import parse_command
 from ultron.delegation import build_delegation_plan
@@ -85,10 +85,12 @@ def _safe_failure_record(agent: str, issue: int, run_id: str, attempt: int, exc:
 
 class AgentWorker:
     def __init__(self, agent: str, queue: GitHubQueue):
-        self.agent = agent.upper()
+        requested_agent = agent.strip().lower()
+        self.specialist_id = requested_agent if requested_agent in SPECIALIST_REGISTRY else None
+        self.agent = SPECIALIST_TO_CORE[requested_agent] if self.specialist_id else agent.upper()
         self.queue = queue
         if self.agent not in AGENT_OPERATIONS:
-            raise ValueError("unknown ULTRON core agent")
+            raise ValueError("unknown ULTRON agent or specialist")
 
     def _recover_stale_leases(self) -> None:
         for issue in self.queue.list_issues(self.agent, "running"):
@@ -113,7 +115,7 @@ class AgentWorker:
 
     def run_once(self) -> dict[str, Any]:
         self._recover_stale_leases()
-        issues = self.queue.list_issues(self.agent, "ready")
+        issues = self.queue.list_issues(self.specialist_id or self.agent, "ready")
         if not issues:
             return {"agent": self.agent, "status": "IDLE", "processed": 0}
         issue = issues[0]
@@ -127,7 +129,7 @@ class AgentWorker:
             return {"agent": self.agent, "status": "FAILED", "issue": number, "processed": 0}
 
         run_id = str(uuid.uuid4())
-        lease = {"agent": self.agent, "run_id": run_id, "attempt": attempt, "issued_at": utc_now().isoformat()}
+        lease = {"agent": self.agent, "specialist_id": self.specialist_id, "run_id": run_id, "attempt": attempt, "issued_at": utc_now().isoformat()}
         self.queue.set_status(issue, "running")
         self.queue.add_comment(number,
             f"<!-- ULTRON_ATTEMPT {attempt} -->\n<!-- ULTRON_LEASE {json.dumps(lease, separators=(',', ':'))} -->\nULTRON {self.agent} acquired this task. Run: {run_id}.")
@@ -161,6 +163,8 @@ class AgentWorker:
                     },
                 )
             elif operation == "ai_analysis":
+                if self.specialist_id and task_input.get("profile_id") != self.specialist_id:
+                    raise PermissionError("specialist may only use its own AI profile")
                 permission = decide_tool_permission(self.agent, "research")
                 if not permission.allowed:
                     raise PermissionError(permission.reason)
@@ -172,6 +176,8 @@ class AgentWorker:
                     output=run_analysis(self.agent, task_input["profile_id"], task_input["prompt"]),
                 )
             else:
+                if self.specialist_id and operation not in SPECIALIST_OPERATIONS[self.specialist_id]:
+                    raise PermissionError(f"{self.specialist_id} is not permitted to execute {operation}")
                 result = ToolExecutor().execute(self.agent, operation, task_input)
             command_evidence = {
                 "commands": list(command.commands),
@@ -185,7 +191,8 @@ class AgentWorker:
                 "evidence_capture_status": "CAPTURED",
                 "external_actions_performed": False,
                 "independent_source_verification": "NOT_PERFORMED",
-                "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
+                "agent": self.agent, "specialist_id": self.specialist_id,
+                "issue": number, "run_id": run_id, "attempt": attempt,
                 "command": command_evidence,
                 "operation": result.operation, "status": result.status, "output": result.output,
                 "completed_at": utc_now().isoformat(),
@@ -196,7 +203,7 @@ class AgentWorker:
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': result.status})} -->\n"
                 f"**ULTRON {self.agent} evidence**\n\n{FENCE}json\n{json.dumps(evidence, ensure_ascii=False, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "verified" if result.status == "COMPLETED" else "blocked")
-            return {"agent": self.agent, "status": result.status, "issue": number, "run_id": run_id}
+            return {"agent": self.agent, "specialist_id": self.specialist_id, "status": result.status, "issue": number, "run_id": run_id}
         except TransientAIError as exc:
             if attempt < MAX_ATTEMPTS:
                 retry = {
@@ -212,15 +219,15 @@ class AgentWorker:
                     "The task has been returned to READY for the next worker run.")
                 self.queue.set_status(issue, "ready")
                 return {
-                    "agent": self.agent, "status": "RETRY_SCHEDULED",
-                    "issue": number, "run_id": run_id, "attempt": attempt,
+                    "agent": self.agent, "specialist_id": self.specialist_id,
+                    "status": "RETRY_SCHEDULED", "issue": number, "run_id": run_id, "attempt": attempt,
                 }
             failure = _safe_failure_record(self.agent, number, run_id, attempt, exc)
             self.queue.add_comment(number,
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\n"
                 f"**ULTRON {self.agent} failure report**\n\n{FENCE}json\n{json.dumps(failure, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "failed")
-            return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
+            return {"agent": self.agent, "specialist_id": self.specialist_id, "status": "FAILED", "issue": number, "run_id": run_id}
         except (ValueError, TypeError, PermissionError, RuntimeError, GitHubAPIError) as exc:
             failure = _safe_failure_record(self.agent, number, run_id, attempt, exc)
             self.queue.add_comment(number,
