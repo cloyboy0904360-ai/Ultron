@@ -7,7 +7,7 @@ def test_four_core_agents_cover_all_sixteen_capabilities():
     expected = {"REVENUE", "COMMERCE", "OPERATIONS", "FINANCE_CONTROL"}
     assert set(AGENT_OPERATIONS) == expected
     all_operations = [operation for operations in AGENT_OPERATIONS.values() for operation in operations]
-    assert len(all_operations) == 16
+    assert len(all_operations) == 17
     assert len(set(all_operations)) == 16
 
 
@@ -205,3 +205,31 @@ def test_automation_blocks_missing_monitoring_and_rollback():
     assert result.status == "BLOCKED"
     assert result.output["workflow_activated"] is False
     assert result.output["missing_controls"] == ["monitoring_defined", "rollback_defined"]
+
+
+
+def test_commerce_marketplace_snapshot_is_live_read_only_and_requires_no_user_fields(monkeypatch):
+    from ultron import marketplaces
+
+    expected = {
+        "status": "LIVE_READ_ONLY_DATA",
+        "etsy": {"source": "etsy-live", "read_only": True},
+        "ebay": {"source": "ebay-live", "read_only": True},
+        "external_actions_performed": False,
+    }
+    monkeypatch.setattr(marketplaces, "read_marketplace_snapshot", lambda: expected)
+
+    result = execute_task("COMMERCE", "marketplace_snapshot", {})
+
+    assert result.status == "COMPLETED"
+    assert result.output["status"] == "LIVE_READ_ONLY_DATA"
+    assert result.output["etsy"]["read_only"] is True
+    assert result.output["ebay"]["read_only"] is True
+    assert result.output["external_actions_performed"] is False
+
+
+def test_marketplace_snapshot_rejects_unapproved_agent_or_inputs():
+    with pytest.raises(PermissionError, match="not permitted"):
+        execute_task("REVENUE", "marketplace_snapshot", {})
+    with pytest.raises(ValueError, match="takes no user-supplied fields"):
+        execute_task("COMMERCE", "marketplace_snapshot", {"publish": True})
