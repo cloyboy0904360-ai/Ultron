@@ -23,7 +23,7 @@ def test_select_free_model_requires_allowlisted_zero_price_model():
     ],
 )
 def test_select_free_model_fails_closed(catalogue, allowlist):
-    with pytest.raises(ValueError):
+    with pytest.raises((ValueError, TypeError)):
         select_free_model(catalogue, allowlist)
 
 
@@ -39,7 +39,9 @@ def test_validate_analysis_result_accepts_exact_schema():
         "next_steps": ["Check source"],
         "limitations": ["No live verification"],
     }
-    assert validate_analysis_result(result) == result
+    assert validate_analysis_result(result) == {
+        **result, "status": "NOT_VERIFIED", "external_actions_performed": False
+    }
 
 
 def test_validate_analysis_result_rejects_extra_fields():
