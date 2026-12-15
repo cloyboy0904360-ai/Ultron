@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -10,6 +11,7 @@ import urllib.request
 from typing import Any
 
 from ultron.agents import AGENT_LABELS
+from ultron.delegation import DelegatedTask, delegated_agent_label, make_delegated_issue_body
 
 
 class GitHubAPIError(RuntimeError):
@@ -63,17 +65,34 @@ class GitHubQueue:
                 raise GitHubAPIError(f"GitHub API request failed: {exc}") from exc
         raise GitHubAPIError("GitHub API request exhausted retries")
 
+    def _trusted_author(self, issue: dict[str, Any]) -> bool:
+        trusted = {"OWNER", "COLLABORATOR", "MEMBER"}
+        association = issue.get("author_association")
+        if association in trusted:
+            return True
+        user = issue.get("user") or {}
+        if association != "BOT" or user.get("login") != "github-actions[bot]":
+            return False
+        match = re.search(r"<!-- ULTRON_DELEGATED_FROM:(\d+) -->", issue.get("body", ""))
+        if not match:
+            return False
+        parent = self._request("GET", f"/issues/{int(match.group(1))}")
+        return (
+            isinstance(parent, dict)
+            and "pull_request" not in parent
+            and parent.get("author_association") in trusted
+        )
+
     def list_issues(self, agent: str, status: str) -> list[dict[str, Any]]:
         core_agent = agent.upper()
         if core_agent not in AGENT_LABELS:
             raise ValueError("unknown ULTRON core agent")
-        trusted = {"OWNER", "COLLABORATOR", "MEMBER"}
         eligible_by_number: dict[int, dict[str, Any]] = {}
         for agent_label in AGENT_LABELS[core_agent]:
             labels = urllib.parse.quote(f"{agent_label},status:{status.lower()}", safe=",")
             issues = self._request("GET", f"/issues?state=open&labels={labels}&per_page=100")
             for item in issues:
-                if "pull_request" in item or item.get("author_association") not in trusted:
+                if "pull_request" in item or not self._trusted_author(item):
                     continue
                 issue_labels = [
                     label.get("name", "")
@@ -85,6 +104,16 @@ class GitHubQueue:
                     continue
                 eligible_by_number[item["number"]] = item
         return list(eligible_by_number.values())
+
+    def create_delegated_task(self, parent_issue: int, task: DelegatedTask) -> dict[str, Any]:
+        """Create one child issue on the shared queue, linked to its trusted parent."""
+        if type(parent_issue) is not int or parent_issue < 1:
+            raise ValueError("parent issue number must be a positive integer")
+        return self._request("POST", "/issues", {
+            "title": f"ULTRON delegated: {task.operation} (from #{parent_issue})",
+            "body": make_delegated_issue_body(parent_issue, task),
+            "labels": [delegated_agent_label(task), "status:ready"],
+        })
 
     def comments(self, issue_number: int) -> list[dict[str, Any]]:
         return self._request("GET", f"/issues/{issue_number}/comments?per_page=100")
