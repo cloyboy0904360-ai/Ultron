@@ -313,3 +313,15 @@ def test_worker_rejects_non_etsy_ebay_scope():
     assert result["status"] == "FAILED"
     failure = next(item["body"] for item in queue._comments if "failure report" in item["body"])
     assert "only Etsy and eBay are in scope" in failure
+
+
+
+def test_parse_task_accepts_nested_json_input():
+    body = (
+        FENCE + "ultron-task\n"
+        + json.dumps({"operation": "marketplace_snapshot", "input": {}})
+        + "\n" + FENCE
+    )
+    operation, data = parse_task(body)
+    assert operation == "marketplace_snapshot"
+    assert data == {}
