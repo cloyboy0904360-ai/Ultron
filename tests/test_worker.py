@@ -21,7 +21,9 @@ class FakeQueue:
         self._comments = comments or []
 
     def list_issues(self, agent, status):
-        return [self.issue] if agent == "FINANCE_CONTROL" and status == self.issue_status else []
+        expected_label = {"FINANCE_CONTROL": "agent:finance", "COMMERCE": "agent:ops"}.get(agent)
+        issue_labels = {label["name"] for label in self.issue.get("labels", [])}
+        return [self.issue] if expected_label in issue_labels and status == self.issue_status else []
 
     def comments(self, issue_number):
         return list(self._comments)
@@ -76,6 +78,33 @@ def test_worker_records_evidence_and_marks_verified():
     assert result["status"] == "COMPLETED"
     assert queue.issue_status == "verified"
     assert any("ULTRON_RESULT" in item["body"] and "gross_profit_pence" in item["body"] for item in queue._comments)
+
+
+def test_commerce_worker_executes_read_only_marketplace_snapshot(monkeypatch):
+    from ultron import marketplaces
+
+    queue = FakeQueue()
+    queue.issue["labels"] = [{"name": "agent:ops"}, {"name": "status:ready"}]
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + '{"operation":"marketplace_snapshot","input":{}}'
+        + "\\n" + FENCE
+    )
+    expected = {
+        "status": "LIVE_READ_ONLY_DATA",
+        "etsy": {"source": "etsy-live", "read_only": True},
+        "ebay": {"source": "ebay-live", "read_only": True},
+        "external_actions_performed": False,
+    }
+    monkeypatch.setattr(marketplaces, "read_marketplace_snapshot", lambda: expected)
+
+    result = AgentWorker("COMMERCE", queue).run_once()
+
+    assert result["status"] == "COMPLETED"
+    assert queue.issue_status == "verified"
+    evidence = next(item["body"] for item in queue._comments if "ULTRON_RESULT" in item["body"])
+    assert "LIVE_READ_ONLY_DATA" in evidence
+    assert "external_actions_performed" in evidence
 
 
 def test_worker_rejects_cross_agent_operation_and_reports_failure():
