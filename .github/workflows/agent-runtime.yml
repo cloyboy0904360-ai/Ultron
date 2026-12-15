@@ -43,6 +43,11 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS }}
           ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
+          ETSY_API_KEY: ${{ secrets.ETSY_API_KEY }}
+          ETSY_ACCESS_TOKEN: ${{ secrets.ETSY_ACCESS_TOKEN }}
+          ETSY_SHOP_ID: ${{ vars.ETSY_SHOP_ID }}
+          EBAY_ACCESS_TOKEN: ${{ secrets.EBAY_ACCESS_TOKEN }}
+          EBAY_MARKETPLACE_ID: EBAY_GB
           ULTRON_AGENT_LABEL: ${{ github.event.label.name }}
         run: |
           case "$ULTRON_AGENT_LABEL" in
@@ -82,5 +87,10 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS }}
           ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
+          ETSY_API_KEY: ${{ secrets.ETSY_API_KEY }}
+          ETSY_ACCESS_TOKEN: ${{ secrets.ETSY_ACCESS_TOKEN }}
+          ETSY_SHOP_ID: ${{ vars.ETSY_SHOP_ID }}
+          EBAY_ACCESS_TOKEN: ${{ secrets.EBAY_ACCESS_TOKEN }}
+          EBAY_MARKETPLACE_ID: EBAY_GB
           ULTRON_AGENT: ${{ matrix.agent }}
         run: python -m ultron.worker --agent "$ULTRON_AGENT"

@@ -23,7 +23,7 @@ AGENT_OPERATIONS: dict[str, frozenset[str]] = {
     "COMMERCE": frozenset({
         "draft_product_listing", "product_quality_check",
         "supplier_evidence_check", "calculate_unit_economics",
-        "fulfilment_readiness",
+        "fulfilment_readiness", "marketplace_snapshot",
     }),
     "OPERATIONS": frozenset({
         "code_review_checklist", "prioritise_tasks",
@@ -72,7 +72,13 @@ def execute_task(agent: str, operation: str, data: dict[str, Any]) -> TaskResult
     if not isinstance(data, dict):
         raise TypeError("task input must be a JSON object")
 
-    if operation == "break_down_objective":
+    if operation == "marketplace_snapshot":
+        if data:
+            raise ValueError("marketplace_snapshot takes no user-supplied fields")
+        from ultron.marketplaces import read_marketplace_snapshot
+        output = read_marketplace_snapshot()
+        return TaskResult(operation, "COMPLETED", output)
+    elif operation == "break_down_objective":
         objective = _required_text(data, "objective")
         constraints = _text_list(data, "constraints")
         output = {

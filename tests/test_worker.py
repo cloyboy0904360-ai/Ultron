@@ -14,14 +14,16 @@ class FakeQueue:
     def __init__(self, issue=None, comments=None):
         self.issue = issue or {
             "number": 42,
-            "body": FENCE + "ultron-task\n" + '{"operation":"calculate_margin","input":{"revenue_pence":900,"cost_pence":300,"fees_pence":50}}' + "\n" + FENCE,
+            "body": FENCE + "ultron-task\n" + '{"operation":"calculate_margin","input":{"marketplace":"ebay","revenue_pence":900,"cost_pence":300,"fees_pence":50}}' + "\n" + FENCE,
             "labels": [{"name": "agent:finance"}, {"name": "status:ready"}],
         }
         self.issue_status = "ready"
         self._comments = comments or []
 
     def list_issues(self, agent, status):
-        return [self.issue] if agent == "FINANCE_CONTROL" and status == self.issue_status else []
+        expected_label = {"FINANCE_CONTROL": "agent:finance", "COMMERCE": "agent:ops"}.get(agent)
+        issue_labels = {label["name"] for label in self.issue.get("labels", [])}
+        return [self.issue] if expected_label in issue_labels and status == self.issue_status else []
 
     def comments(self, issue_number):
         return list(self._comments)
@@ -78,9 +80,36 @@ def test_worker_records_evidence_and_marks_verified():
     assert any("ULTRON_RESULT" in item["body"] and "gross_profit_pence" in item["body"] for item in queue._comments)
 
 
+def test_commerce_worker_executes_read_only_marketplace_snapshot(monkeypatch):
+    from ultron import marketplaces
+
+    queue = FakeQueue()
+    queue.issue["labels"] = [{"name": "agent:ops"}, {"name": "status:ready"}]
+    queue.issue["body"] = (
+        FENCE + "ultron-task\n"
+        + '{"operation":"marketplace_snapshot","input":{}}'
+        + "\n" + FENCE
+    )
+    expected = {
+        "status": "LIVE_READ_ONLY_DATA",
+        "etsy": {"source": "etsy-live", "read_only": True},
+        "ebay": {"source": "ebay-live", "read_only": True},
+        "external_actions_performed": False,
+    }
+    monkeypatch.setattr(marketplaces, "read_marketplace_snapshot", lambda: expected)
+
+    result = AgentWorker("COMMERCE", queue).run_once()
+
+    assert result["status"] == "COMPLETED"
+    assert queue.issue_status == "verified"
+    evidence = next(item["body"] for item in queue._comments if "ULTRON_RESULT" in item["body"])
+    assert "LIVE_READ_ONLY_DATA" in evidence
+    assert "external_actions_performed" in evidence
+
+
 def test_worker_rejects_cross_agent_operation_and_reports_failure():
     queue = FakeQueue()
-    queue.issue["body"] = FENCE + "ultron-task\n" + '{"operation":"draft_reply","input":{"lead_context":"x","offer":"y","next_step":"z"}}' + "\n" + FENCE
+    queue.issue["body"] = FENCE + "ultron-task\n" + '{"operation":"draft_reply","input":{"marketplace":"etsy","lead_context":"x","offer":"y","next_step":"z"}}' + "\n" + FENCE
     result = AgentWorker("FINANCE_CONTROL", queue).run_once()
     assert result["status"] == "FAILED"
     assert queue.issue_status == "failed"
@@ -224,7 +253,7 @@ def test_ai_analysis_is_recorded_as_unverified_and_blocks_queue(monkeypatch):
     queue.issue["body"] = (
         FENCE + "ultron-task\n"
         + json.dumps({"operation": "ai_analysis", "input": {
-            "profile_id": "finance", "prompt": "Research a UK user-testing opportunity"
+            "profile_id": "finance", "prompt": "Research an Etsy seller workflow", "marketplace": "etsy"
         }})
         + "\n" + FENCE
     )
@@ -250,10 +279,49 @@ def test_ai_analysis_rejects_unknown_input_fields():
     queue.issue["body"] = (
         FENCE + "ultron-task\n"
         + json.dumps({"operation": "ai_analysis", "input": {
-            "profile_id": "finance", "prompt": "Research", "send_email": True
+            "profile_id": "finance", "prompt": "Research", "send_email": True, "marketplace": "etsy"
         }})
         + "\n" + FENCE
     )
     result = AgentWorker("FINANCE_CONTROL", queue).run_once()
     assert result["status"] == "FAILED"
     assert queue.issue_status == "failed"
+
+
+
+def test_worker_rejects_tasks_without_an_etsy_or_ebay_scope():
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\n"
+        + '{"operation":"calculate_margin","input":{"revenue_pence":900,"cost_pence":300,"fees_pence":50}}'
+        + "\n" + FENCE
+    )
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once()
+    assert result["status"] == "FAILED"
+    failure = next(item["body"] for item in queue._comments if "failure report" in item["body"])
+    assert "must explicitly declare marketplace" in failure
+
+
+def test_worker_rejects_non_etsy_ebay_scope():
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\n"
+        + '{"operation":"calculate_margin","input":{"marketplace":"shopify","revenue_pence":900,"cost_pence":300,"fees_pence":50}}'
+        + "\n" + FENCE
+    )
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once()
+    assert result["status"] == "FAILED"
+    failure = next(item["body"] for item in queue._comments if "failure report" in item["body"])
+    assert "only Etsy and eBay are in scope" in failure
+
+
+
+def test_parse_task_accepts_nested_json_input():
+    body = (
+        FENCE + "ultron-task\n"
+        + json.dumps({"operation": "marketplace_snapshot", "input": {}})
+        + "\n" + FENCE
+    )
+    operation, data = parse_task(body)
+    assert operation == "marketplace_snapshot"
+    assert data == {}

@@ -22,7 +22,7 @@ Create a GitHub issue authored by a repository owner, collaborator or member. Ad
 Example:
 
 ```text
-Prepare a search brief for UK pet travel accessories.
+Prepare an Etsy search brief for handmade home accessories.
 ```
 
 ```ultron-task
