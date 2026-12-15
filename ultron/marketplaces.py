@@ -36,7 +36,7 @@ def _get_json(url: str, headers: dict[str, str]) -> dict[str, Any]:
     except (UnicodeDecodeError, json.JSONDecodeError):
         raise RuntimeError("marketplace returned invalid JSON") from None
     if not isinstance(payload, dict):
-        raise RuntimeError("marketplace returned an unexpected response shape")
+        raise TypeError("marketplace returned an unexpected response shape")
     return payload
 
 
@@ -81,7 +81,7 @@ def read_etsy_snapshot() -> dict[str, Any]:
     active_results = active.get("results", [])
     receipt_results = receipts.get("results", [])
     if not isinstance(active_results, list) or not isinstance(receipt_results, list):
-        raise RuntimeError("Etsy returned invalid listing or receipt records")
+        raise TypeError("Etsy returned invalid listing or receipt records")
     active_count = _nonnegative_count(active.get("count"), "active listing count")
     receipt_count = _nonnegative_count(receipts.get("count"), "receipt count")
 
@@ -139,7 +139,7 @@ def read_ebay_snapshot() -> dict[str, Any]:
     offer_rows = offers.get("offers", [])
     order_rows = orders.get("orders", [])
     if not isinstance(offer_rows, list) or not isinstance(order_rows, list):
-        raise RuntimeError("eBay returned invalid offer or order records")
+        raise TypeError("eBay returned invalid offer or order records")
     offer_count = _nonnegative_count(offers.get("total", len(offer_rows)), "offer count")
     order_count = _nonnegative_count(orders.get("total", len(order_rows)), "order count")
 
