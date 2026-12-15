@@ -38,3 +38,22 @@ def test_evidence_encoder_rejects_oversized_and_non_object_records():
         encode_evidence({"output": "x" * 100}, max_chars=30)
     with pytest.raises(TypeError, match="object"):
         encode_evidence(["not", "an", "object"])
+
+
+@pytest.mark.parametrize("value", [
+    {"output": {"API Key": "example-secret"}},
+    {"output": {"delivery-address": "10 Example Street"}},
+    {"output": {"customer_name": "Example Person"}},
+])
+def test_evidence_encoder_rejects_sensitive_normalised_keys(value):
+    from ultron.evidence import encode_evidence
+
+    with pytest.raises(ValueError, match="sensitive"):
+        encode_evidence(value)
+
+
+def test_evidence_encoder_rejects_non_finite_numbers():
+    from ultron.evidence import encode_evidence
+
+    with pytest.raises(TypeError, match="JSON-serializable"):
+        encode_evidence({"metric": float("nan")})
