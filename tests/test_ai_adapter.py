@@ -121,6 +121,7 @@ def test_run_analysis_checks_zero_pricing_before_inference(monkeypatch):
 
 def test_run_analysis_never_calls_inference_when_pricing_is_not_zero(monkeypatch):
     from unittest.mock import patch
+
     from ultron.ai_adapter import run_analysis
 
     monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
