@@ -8,6 +8,58 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+# Canonical specialist identities are distinct from the four permission-boundary workers.
+SPECIALIST_TO_CORE: dict[str, str] = {
+    "nova": "REVENUE",
+    "forge": "OPERATIONS",
+    "sales": "REVENUE",
+    "ops": "OPERATIONS",
+    "finance": "FINANCE_CONTROL",
+    "pixel": "COMMERCE",
+}
+
+SPECIALIST_OPERATIONS: dict[str, frozenset[str]] = {
+    "nova": frozenset({"break_down_objective", "keyword_brief"}),
+    "forge": frozenset({"code_review_checklist"}),
+    "sales": frozenset({"draft_reply", "draft_customer_response", "draft_growth_experiment"}),
+    "ops": frozenset({"prioritise_tasks", "workflow_readiness_check"}),
+    "finance": frozenset({"calculate_margin", "security_gate", "summarise_kpis"}),
+    "pixel": frozenset({"draft_product_listing", "product_quality_check"}),
+}
+
+SPECIALIST_REGISTRY: dict[str, dict[str, str]] = {
+    "nova": {
+        "id": "nova", "name": "NOVA", "label": "agent:nova",
+        "mission": "Discover and evidence-check zero-upfront income opportunities.",
+        "core_agent": "REVENUE",
+    },
+    "forge": {
+        "id": "forge", "name": "FORGE", "label": "agent:forge",
+        "mission": "Build and test reliable technical systems.",
+        "core_agent": "OPERATIONS",
+    },
+    "sales": {
+        "id": "sales", "name": "SALES", "label": "agent:sales",
+        "mission": "Qualify customers, leads and legitimate revenue routes.",
+        "core_agent": "REVENUE",
+    },
+    "ops": {
+        "id": "ops", "name": "OPS", "label": "agent:ops",
+        "mission": "Coordinate delivery, process and evidence.",
+        "core_agent": "OPERATIONS",
+    },
+    "finance": {
+        "id": "finance", "name": "FINANCE", "label": "agent:finance",
+        "mission": "Verify costs, fees, payouts and net returns.",
+        "core_agent": "FINANCE_CONTROL",
+    },
+    "pixel": {
+        "id": "pixel", "name": "PIXEL", "label": "agent:pixel",
+        "mission": "Prepare original, rights-aware content and audience assets.",
+        "core_agent": "COMMERCE",
+    },
+}
+
 AGENT_LABELS: dict[str, tuple[str, ...]] = {
     "REVENUE": ("agent:nova", "agent:sales", "agent:seo", "agent:growth", "agent:customer"),
     "COMMERCE": ("agent:product", "agent:sourcing", "agent:pricing", "agent:pixel", "agent:ops"),
