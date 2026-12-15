@@ -312,11 +312,11 @@ def test_worker_stops_transient_retries_at_maximum_attempts():
 
     queue = FakeQueue()
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "ai_analysis", "input": {
             "profile_id": "finance", "prompt": "Research a UK opportunity"
         }})
-        + "\\n" + FENCE
+        + "\n" + FENCE
     )
     queue._comments.extend([
         {"body": "<!-- ULTRON_ATTEMPT 1 -->", "created_at": datetime.now(tz=UTC).isoformat()},
