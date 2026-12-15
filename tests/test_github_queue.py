@@ -1,4 +1,9 @@
-from ultron.github_queue import GitHubQueue
+from unittest.mock import patch
+from urllib.error import URLError
+
+import pytest
+
+from ultron.github_queue import GitHubAPIError, GitHubQueue
 
 
 def test_issue_queue_ignores_untrusted_authors_and_pull_requests():
@@ -106,13 +111,6 @@ def test_issue_queue_accepts_only_github_actions_child_with_trusted_parent():
 
 
 def test_queue_does_not_retry_non_idempotent_issue_creation():
-    from urllib.error import URLError
-    from unittest.mock import patch
-
-    import pytest
-
-    from ultron.github_queue import GitHubAPIError
-
     queue = GitHubQueue("token", "owner/repo")
     with patch("urllib.request.urlopen", side_effect=URLError("connection reset")) as send:
         with pytest.raises(GitHubAPIError, match="request failed"):
