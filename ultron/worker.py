@@ -155,7 +155,7 @@ class AgentWorker:
         self._recover_stale_leases()
         issues = self.queue.list_issues(self.specialist_id or self.agent, "ready")
         if not issues:
-            return {"agent": self.agent, "status": "IDLE", "processed": 0}
+            return {"agent": self.agent, "specialist_id": self.specialist_id, "status": "IDLE", "processed": 0}
         issue = issues[0]
         number = issue["number"]
         comments = self.queue.comments(number)
@@ -177,6 +177,8 @@ class AgentWorker:
             command = parse_command(issue.get("body", ""))
             operation, task_input = parse_task(command.task)
             if operation == "delegate_tasks":
+                if self.specialist_id:
+                    raise PermissionError("specialist roles cannot bypass their operation allowlist through delegation")
                 permission = decide_tool_permission(self.agent, "delegate_task")
                 if not permission.allowed:
                     raise PermissionError(permission.reason)
