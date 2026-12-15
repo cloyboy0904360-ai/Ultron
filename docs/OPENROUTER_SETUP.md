@@ -2,7 +2,7 @@
 
 ## Current state
 
-AI is disabled by default. No live request is made unless a human deliberately enables it in the GitHub Actions environment. The adapter supports one bounded analysis request at a time and never enables model tools or external actions.
+AI is disabled by default. The GitHub Actions workflow reads the repository variable `ULTRON_AI_ENABLED`; if it is absent or empty, the workflow passes `false`. The adapter supports one bounded analysis request at a time and never enables model tools or external actions.
 
 ## Required private configuration
 
@@ -12,7 +12,7 @@ AI is disabled by default. No live request is made unless a human deliberately e
 4. Set the name to `OPENROUTER_API_KEY` and paste the replacement value directly into GitHub. Never paste it into a chat, issue, source file or workflow log.
 5. Select one exact model ID ending in `:free` from the provider catalogue and verify its prompt and completion prices are both zero.
 6. Set `ULTRON_OPENROUTER_FREE_MODELS` to that exact model ID. The adapter rejects an empty allowlist, a non-`:free` ID, a missing catalogue entry, missing pricing or any non-zero price.
-7. Keep `ULTRON_AI_ENABLED` set to `false` until the owner separately approves activation and the test suite passes.
+7. Keep the repository variable `ULTRON_AI_ENABLED` unset or set to `false` until the owner separately approves activation and the test suite passes. Only after that approval should it be set to `true`.
 
 ## Safeguards
 
@@ -27,4 +27,4 @@ AI is disabled by default. No live request is made unless a human deliberately e
 
 ## Activation boundary
 
-Do not enable the feature or make a live provider request as part of code testing. Enabling AI, adding the secret, selecting production model configuration and running the first live request require separate owner action and approval.
+Do not enable the feature or make a live provider request as part of code testing. Enabling AI, adding the replacement secret, selecting production model configuration and running the first live request require separate owner action and approval.
