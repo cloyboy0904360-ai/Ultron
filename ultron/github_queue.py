@@ -11,7 +11,7 @@ import urllib.request
 from typing import Any
 
 from ultron.agents import AGENT_LABELS
-from ultron.delegation import DelegatedTask, delegated_agent_label, make_delegated_issue_body
+from ultron.delegation import (\n    DelegatedTask, delegated_agent_label, delegation_idempotency_key, make_delegated_issue_body,\n)
 
 
 class GitHubAPIError(RuntimeError):
@@ -121,13 +121,30 @@ class GitHubQueue:
         return list(eligible_by_number.values())
 
     def create_delegated_task(self, parent_issue: int, task: DelegatedTask) -> dict[str, Any]:
-        """Create one child issue on the shared queue, linked to its trusted parent."""
+        """Create or recover one child issue using a stable idempotency key."""
         if type(parent_issue) is not int or parent_issue < 1:
             raise ValueError("parent issue number must be a positive integer")
+        key = delegation_idempotency_key(parent_issue, task)
+        label = delegated_agent_label(task)
+        encoded_label = urllib.parse.quote(label, safe="")
+        page = 1
+        while True:
+            existing = self._request(
+                "GET",
+                f"/issues?state=all&labels={encoded_label}&per_page=100&page={page}",
+            )
+            if not isinstance(existing, list):
+                raise GitHubAPIError("GitHub delegated-task lookup returned an unexpected response")
+            for issue in existing:
+                if "pull_request" not in issue and f"<!-- ULTRON_DELEGATION_KEY:{key} -->" in issue.get("body", ""):
+                    return issue
+            if len(existing) < 100:
+                break
+            page += 1
         return self._request("POST", "/issues", {
             "title": f"ULTRON delegated: {task.operation} (from #{parent_issue})",
             "body": make_delegated_issue_body(parent_issue, task),
-            "labels": [delegated_agent_label(task), "status:ready"],
+            "labels": [label, "status:ready"],
         })
 
     def comments(self, issue_number: int) -> list[dict[str, Any]]:
