@@ -305,3 +305,26 @@ def test_worker_requeues_transient_ai_failure_with_bounded_attempt_count(monkeyp
     assert result["status"] == "RETRY_SCHEDULED"
     assert queue.issue_status == "ready"
     assert any("ULTRON_RETRY" in item["body"] for item in queue._comments)
+
+
+def test_worker_stops_transient_retries_at_maximum_attempts():
+    from ultron.ai_adapter import TransientAIError
+
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + json.dumps({"operation": "ai_analysis", "input": {
+            "profile_id": "finance", "prompt": "Research a UK opportunity"
+        }})
+        + "\\n" + FENCE
+    )
+    queue._comments.extend([
+        {"body": "<!-- ULTRON_ATTEMPT 1 -->", "created_at": datetime.now(tz=UTC).isoformat()},
+        {"body": "<!-- ULTRON_ATTEMPT 2 -->", "created_at": datetime.now(tz=UTC).isoformat()},
+    ])
+    with patch("ultron.worker.run_analysis", side_effect=TransientAIError("provider temporarily unavailable")):
+        result = AgentWorker("FINANCE_CONTROL", queue).run_once()
+
+    assert result["status"] == "FAILED"
+    assert queue.issue_status == "failed"
+    assert any("failure report" in item["body"] for item in queue._comments)
