@@ -50,9 +50,9 @@ class SpecialistQueue:
         self.issue_status = "ready"
         self.issue = {
             "number": 700 + list(SMOKE_TASKS).index(specialist_id),
-            "body": FENCE + "ultron-task\\n" + json.dumps({
+            "body": FENCE + "ultron-task\n" + json.dumps({
                 "operation": operation, "input": task_input
-            }) + "\\n" + FENCE,
+            }) + "\n" + FENCE,
             "labels": [
                 {"name": f"agent:{specialist_id}"},
                 {"name": "status:ready"},
