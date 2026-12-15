@@ -46,7 +46,7 @@ SPECIALIST_REGISTRY: dict[str, dict[str, str]] = {
     "ops": {
         "id": "ops", "name": "OPS", "label": "agent:ops",
         "mission": "Coordinate delivery, process and evidence.",
-        "core_agent": "OPERATIONS",
+        "core_agent": "COMMERCE",
     },
     "finance": {
         "id": "finance", "name": "FINANCE", "label": "agent:finance",
@@ -75,7 +75,7 @@ AGENT_OPERATIONS: dict[str, frozenset[str]] = {
     "COMMERCE": frozenset({
         "draft_product_listing", "product_quality_check",
         "supplier_evidence_check", "calculate_unit_economics",
-        "fulfilment_readiness",
+        "fulfilment_readiness", "prioritise_tasks",
     }),
     "OPERATIONS": frozenset({
         "code_review_checklist", "prioritise_tasks",
