@@ -11,15 +11,15 @@ ULTRON is being consolidated into four role-scoped workers coordinated by ULTRON
 | Gate | Required evidence | Current status |
 | --- | --- | --- |
 | Core controller | Secure task lifecycle, configuration validation, crash recovery and health checks | BLOCKED — orchestration is currently GitHub Issues + Actions, not an always-on controller |
-| Four core agents | Four identities, capability allowlists, leases, retries, tests and audit records | IN PROGRESS — branch implementation requires fresh CI and one smoke task per agent |
-| AI execution adapters | Approved provider, credentials in secret storage, rate limits and failure handling | BLOCKED — current handlers are deterministic; no LLM provider connected |
+| Four core agents | Four identities, capability allowlists, leases, retries, tests and audit records | PARTIAL — branch CI passes; four live smoke tasks, scheduled recurrence and queue contention remain unverified |
+| AI execution adapters | Approved provider, credentials in secret storage, rate limits and failure handling | PARTIAL — opt-in free-only OpenRouter analysis adapter and bounded transient retries exist; credentials/provider access and live inference are not verified; no tool execution |
 | Payment | Provider adapter, signed webhook verification, idempotency, amount/currency/order matching and settlement reconciliation | BLOCKED — no live payment adapter verified for Tiny Harbour |
 | Fulfilment | Supplier/carrier adapter, verified dispatch response and delivery confirmation | BLOCKED — no live provider adapter |
 | Inventory | Authoritative supplier stock, price and availability checks; reservation and rollback | BLOCKED — no live supplier feed |
 | Customer acquisition | Approved channel, compliant consent and message controls | BLOCKED — no live customer channel |
 | Security | Secret storage, least privilege, branch protection, dependency/secret scanning and incident response | PARTIAL — repository baseline exists; Security Actions workflow startup_failure requires repair |
 | Operations | Monitoring, alerting, backups, restore test, log retention and rollback | BLOCKED — not production-proven |
-| Financial controls | No-spend default, explicit approvals, reconciled ledger and evidence capture | PARTIAL — policy documented; live reconciled ledger absent |
+| Financial controls | No-spend default, explicit approvals, reconciled ledger and evidence capture | PARTIAL — fail-closed tool permissions, action-scoped approvals and privacy-checked evidence are tested; live reconciled ledger absent |
 | Make heartbeat | Actual four-agent webhook delivery and corresponding Data Store records | BLOCKED — existing scenario has zero executions and zero records |
 
 ## Safety constraints
