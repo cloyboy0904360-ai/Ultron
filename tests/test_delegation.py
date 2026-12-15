@@ -1,6 +1,5 @@
 import pytest
 from ultron.delegation import build_delegation_plan, make_delegated_issue_body
-from ultron.github_queue import GitHubQueue
 
 
 def test_delegation_routes_each_operation_to_its_owning_core_agent():
@@ -38,6 +37,8 @@ def test_delegated_issue_body_contains_parent_marker_and_strict_task_contract():
 
 
 def test_queue_creates_delegated_issue_with_one_agent_and_ready_label():
+    from ultron.github_queue import GitHubQueue
+
     queue = GitHubQueue("token", "owner/repo")
     captured = {}
 
