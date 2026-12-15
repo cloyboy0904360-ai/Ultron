@@ -37,7 +37,7 @@ _APPROVAL_REQUIRED = frozenset({
     "production_deploy", "merge", "external_commitment",
 })
 _ALWAYS_DENIED = frozenset({
-    "read_secret", "export_credentials", "impersonate", "bypass_controls",
+    "read_secret", "export_credentials", "impersonate", "bypass_controls", "delete",
 })
 
 
