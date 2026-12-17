@@ -5,11 +5,11 @@ orders, access accounts, or call external services.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
-from datetime import datetime, timezone
-from pathlib import Path
 import json
-from typing import Iterable
+from collections.abc import Iterable
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from pathlib import Path
 
 ALLOWED_EVENTS = {
     "content_view", "link_click", "product_visit", "order_attributed",
@@ -29,12 +29,12 @@ class Event:
 
     @classmethod
     def create(cls, event_type: str, *, quantity: int = 1,
-               amount_pence: int = 0, evidence_ref: str = "", note: str = "") -> "Event":
+               amount_pence: int = 0, evidence_ref: str = "", note: str = "") -> Event:
         if event_type not in ALLOWED_EVENTS:
             raise ValueError(f"Unsupported event type: {event_type}")
         if quantity < 1 or amount_pence < 0:
             raise ValueError("quantity must be positive and amount_pence non-negative")
-        return cls(event_type, datetime.now(timezone.utc).isoformat(), quantity,
+        return cls(event_type, datetime.now(UTC).isoformat(), quantity,
                    amount_pence, evidence_ref, note)
 
 
@@ -72,7 +72,7 @@ class AffiliateLedger:
         target.write_text(json.dumps([asdict(e) for e in self.events], indent=2), encoding="utf-8")
 
     @classmethod
-    def load(cls, path: str | Path) -> "AffiliateLedger":
+    def load(cls, path: str | Path) -> AffiliateLedger:
         source = Path(path)
         if not source.exists():
             return cls()
