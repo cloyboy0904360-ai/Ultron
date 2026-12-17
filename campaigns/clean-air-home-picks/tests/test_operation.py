@@ -1,5 +1,7 @@
 import json
+
 import pytest
+
 from operation import AffiliateLedger, Event, approval_status
 
 
