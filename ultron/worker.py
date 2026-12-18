@@ -250,8 +250,8 @@ class AgentWorker:
             handoff = _handoff_failure_diagnosis(self.queue, self.agent, number, operation, failure)
             failure["diagnostic_handoff"] = handoff
             self.queue.add_comment(number,
-                f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\\n"
-                f"**ULTRON {self.agent} failure report**\\n\\n{FENCE}json\\n{json.dumps(failure, indent=2)}\\n{FENCE}")
+                f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\n"
+                f"**ULTRON {self.agent} failure report**\n\n{FENCE}json\n{json.dumps(failure, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "failed")
             return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id,
                     "diagnostic_handoff": handoff.get("status")}
@@ -260,8 +260,8 @@ class AgentWorker:
             handoff = _handoff_failure_diagnosis(self.queue, self.agent, number, operation, failure)
             failure["diagnostic_handoff"] = handoff
             self.queue.add_comment(number,
-                f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\\n"
-                f"**ULTRON {self.agent} failure report**\\n\\n{FENCE}json\\n{json.dumps(failure, indent=2)}\\n{FENCE}")
+                f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\n"
+                f"**ULTRON {self.agent} failure report**\n\n{FENCE}json\n{json.dumps(failure, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "failed")
             return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id,
                     "diagnostic_handoff": handoff.get("status")}
