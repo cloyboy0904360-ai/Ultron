@@ -377,34 +377,9 @@ def test_worker_hands_permanent_failure_to_operations_for_diagnosis():
 
     queue = DiagnosticQueue()
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + '{"operation":"not_registered","input":{}}'
-        + "\\n" + FENCE
-    )
-
-    result = AgentWorker("FINANCE_CONTROL", queue).run_once()
-
-    assert result["status"] == "FAILED"
-    assert result["diagnostic_handoff"] == "DIAGNOSTIC_TASK_CREATED"
-    assert queue.diagnostic[0] == 42
-    assert queue.diagnostic[1].target_agent == "OPERATIONS"
-    assert queue.diagnostic[1].operation == "diagnose_failure"
-    assert queue.issue_status == "failed"
-    failure = next(item["body"] for item in queue._comments if "failure report" in item["body"])
-    assert "issues/77" in failure
-
-
-def test_worker_hands_permanent_failure_to_operations_for_diagnosis():
-    class DiagnosticQueue(FakeQueue):
-        def create_delegated_task(self, parent_issue, task):
-            self.diagnostic = (parent_issue, task)
-            return {"number": 77, "html_url": "https://github.com/owner/repo/issues/77"}
-
-    queue = DiagnosticQueue()
-    queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
-        + '{"operation":"not_registered","input":{}}'
-        + "\\n" + FENCE
+        + "\n" + FENCE
     )
 
     result = AgentWorker("FINANCE_CONTROL", queue).run_once()
