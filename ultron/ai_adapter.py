@@ -27,10 +27,14 @@ SECRET_PATTERN = re.compile(
     re.IGNORECASE,
 )
 PERSONAL_DATA_PATTERN = re.compile(
-    r"(?:\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\b(?:\+44|0)7\d{9}\b)",
+    r"(?:\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\+44\s?7\d{9}\b|\b07\d{9}\b)",
     re.IGNORECASE,
 )
 RESULT_KEYS = {"summary", "findings", "next_steps", "limitations"}
+
+
+class TransientAIError(RuntimeError):
+    """A provider/network failure that may succeed on a later bounded attempt."""
 
 
 def load_profile(profile_id: str) -> dict[str, Any]:
@@ -71,8 +75,12 @@ def _request_json(url: str, key: str, payload: dict[str, Any] | None = None) -> 
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
+    except urllib.error.HTTPError as exc:
+        if exc.code in (408, 429) or 500 <= exc.code <= 599:
+            raise TransientAIError(f"OpenRouter temporarily unavailable (HTTP {exc.code})") from None
+        raise RuntimeError(f"OpenRouter request rejected (HTTP {exc.code})") from None
     except (urllib.error.URLError, TimeoutError, OSError):
-        raise RuntimeError("OpenRouter request failed; no fallback was attempted") from None
+        raise TransientAIError("OpenRouter temporarily unavailable; no fallback was attempted") from None
     if len(raw) > MAX_RESPONSE_BYTES:
         raise RuntimeError("OpenRouter response exceeded the size limit")
     try:

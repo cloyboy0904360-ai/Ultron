@@ -20,7 +20,7 @@ The slash command does not select or override the agent. The issue must have exa
 
 ## Important capability boundary
 
-This is a live GitHub Issues + GitHub Actions command interface, not a connection to ChatGPT's internal conversation runtime. The current six handlers are deterministic Python operations. They do not call an LLM or interpret the natural-language description. Slash commands are parsed and recorded as metadata; the fenced JSON operation and input are the executable contract. A model provider and credentials have not been connected.
+This is a live GitHub Issues + GitHub Actions command interface, not a connection to ChatGPT's internal conversation runtime. The registered operation handlers remain deterministic Python operations. The optional OpenRouter adapter can provide structured analysis for an explicit ai_analysis task, but it is disabled by default, requires a configured API key and explicit free-model allowlist, and rejects any model whose prompt or completion price is not zero. It does not invoke tools or external actions; its output is marked NOT_VERIFIED. Slash commands are parsed and recorded as metadata; the fenced JSON operation and input are the executable contract. Each registered worker operation is invoked through `ultron/tool_executor.py`, which checks the agent's operation allowlist and the mapped permission before calling the deterministic handler.
 
 ## Python interface
 

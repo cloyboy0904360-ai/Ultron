@@ -75,7 +75,11 @@ def test_worker_records_evidence_and_marks_verified():
     result = AgentWorker("FINANCE_CONTROL", queue).run_once()
     assert result["status"] == "COMPLETED"
     assert queue.issue_status == "verified"
-    assert any("ULTRON_RESULT" in item["body"] and "gross_profit_pence" in item["body"] for item in queue._comments)
+    evidence = next(item["body"] for item in queue._comments if "ULTRON_RESULT" in item["body"])
+    assert "gross_profit_pence" in evidence
+    assert '"evidence_schema_version": 1' in evidence
+    assert '"evidence_capture_status": "CAPTURED"' in evidence
+    assert '"external_actions_performed": false' in evidence
 
 
 def test_worker_rejects_cross_agent_operation_and_reports_failure():
@@ -257,3 +261,109 @@ def test_ai_analysis_rejects_unknown_input_fields():
     result = AgentWorker("FINANCE_CONTROL", queue).run_once()
     assert result["status"] == "FAILED"
     assert queue.issue_status == "failed"
+
+
+def test_worker_delegates_subtasks_to_the_correct_core_agent():
+    class DelegationQueue(FakeQueue):
+        def list_issues(self, agent, status):
+            return [self.issue] if agent == "REVENUE" and status == self.issue_status else []
+
+        def create_delegated_task(self, parent_issue, task):
+            self.created = (parent_issue, task)
+            return {"number": 99, "html_url": "https://github.com/owner/repo/issues/99"}
+
+    queue = DelegationQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\n"
+        + json.dumps({"operation": "delegate_tasks", "input": {"tasks": [
+            {"operation": "calculate_margin", "input": {
+                "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50
+            }}
+        ]}})
+        + "\n" + FENCE
+    )
+
+    result = AgentWorker("REVENUE", queue).run_once()
+
+    assert result["status"] == "COMPLETED"
+    assert queue.created[0] == 42
+    assert queue.created[1].target_agent == "FINANCE_CONTROL"
+    evidence = next(item["body"] for item in queue._comments if "ULTRON_RESULT" in item["body"])
+    assert "issues/99" in evidence
+
+
+def test_worker_requeues_transient_ai_failure_with_bounded_attempt_count(monkeypatch):
+    from ultron.ai_adapter import TransientAIError
+
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\n"
+        + json.dumps({"operation": "ai_analysis", "input": {
+            "profile_id": "finance", "prompt": "Research a UK opportunity"
+        }})
+        + "\n" + FENCE
+    )
+    with patch("ultron.worker.run_analysis", side_effect=TransientAIError("provider temporarily unavailable")):
+        result = AgentWorker("FINANCE_CONTROL", queue).run_once()
+
+    assert result["status"] == "RETRY_SCHEDULED"
+    assert queue.issue_status == "ready"
+    assert any("ULTRON_RETRY" in item["body"] for item in queue._comments)
+
+
+def test_worker_stops_transient_retries_at_maximum_attempts():
+    from ultron.ai_adapter import TransientAIError
+
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\n"
+        + json.dumps({"operation": "ai_analysis", "input": {
+            "profile_id": "finance", "prompt": "Research a UK opportunity"
+        }})
+        + "\n" + FENCE
+    )
+    queue._comments.extend([
+        {"body": "<!-- ULTRON_ATTEMPT 1 -->", "created_at": datetime.now(tz=UTC).isoformat()},
+        {"body": "<!-- ULTRON_ATTEMPT 2 -->", "created_at": datetime.now(tz=UTC).isoformat()},
+    ])
+    with patch("ultron.worker.run_analysis", side_effect=TransientAIError("provider temporarily unavailable")):
+        result = AgentWorker("FINANCE_CONTROL", queue).run_once()
+
+    assert result["status"] == "FAILED"
+    assert queue.issue_status == "failed"
+    assert any("failure report" in item["body"] for item in queue._comments)
+
+
+def test_worker_withholds_evidence_containing_direct_contact_data():
+    from ultron.agents import TaskResult
+
+    queue = FakeQueue()
+    with patch(
+        "ultron.tool_executor.execute_task",
+        return_value=TaskResult(
+            operation="calculate_margin",
+            status="COMPLETED",
+            output={"contact": "person@example.com"},
+        ),
+    ):
+        result = AgentWorker("FINANCE_CONTROL", queue).run_once()
+
+    assert result["status"] == "FAILED"
+    assert queue.issue_status == "failed"
+    failure = next(item["body"] for item in queue._comments if "failure report" in item["body"])
+    assert "person@example.com" not in failure
+    assert "sensitive" in failure
+
+
+def test_worker_failure_evidence_withholds_direct_contact_data():
+    from ultron.worker import _safe_failure_record
+
+    failure = _safe_failure_record(
+        "FINANCE_CONTROL", 42, "run-1", 1,
+        RuntimeError("Provider response mentioned person@example.com and +447700900123"),
+    )
+
+    assert "person@example.com" not in json.dumps(failure)
+    assert "+447700900123" not in json.dumps(failure)
+    assert "withheld" in failure["error"]
+    assert failure["evidence_capture_status"] == "FAILURE_CAPTURED"
