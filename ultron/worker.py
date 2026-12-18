@@ -109,7 +109,7 @@ def _handoff_failure_diagnosis(
             "url": child.get("html_url"),
             "agent": plan[0].target_agent,
         }
-    except Exception as exc:
+    except (ValueError, TypeError, PermissionError, RuntimeError, OSError, KeyError, AttributeError) as exc:
         return {"status": "HANDOFF_FAILED", "reason": type(exc).__name__}
 
 
@@ -255,7 +255,7 @@ class AgentWorker:
             self.queue.set_status(issue, "failed")
             return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id,
                     "diagnostic_handoff": handoff.get("status")}
-        except Exception as exc:
+        except (ValueError, TypeError, PermissionError, RuntimeError, GitHubAPIError, OSError, KeyError, AttributeError) as exc:
             failure = _safe_failure_record(self.agent, number, run_id, attempt, exc)
             handoff = _handoff_failure_diagnosis(self.queue, self.agent, number, operation, failure)
             failure["diagnostic_handoff"] = handoff
