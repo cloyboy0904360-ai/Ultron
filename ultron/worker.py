@@ -83,6 +83,36 @@ def _safe_failure_record(agent: str, issue: int, run_id: str, attempt: int, exc:
     return failure
 
 
+def _handoff_failure_diagnosis(
+    queue: GitHubQueue, agent: str, issue: int, failed_operation: str,
+    failure: dict[str, Any],
+) -> dict[str, Any]:
+    """Create one idempotent, privacy-safe diagnostic task for the OPERATIONS worker."""
+    create_child = getattr(queue, "create_delegated_task", None)
+    if not callable(create_child):
+        return {"status": "HANDOFF_UNAVAILABLE", "reason": "queue does not support delegated tasks"}
+    payload = {
+        "failed_agent": agent,
+        "failed_operation": failed_operation or "unknown",
+        "error_type": str(failure.get("error_type", "UnknownError")),
+        "error_summary": str(failure.get("error", "Failure detail withheld"))[:500],
+        "attempt": str(failure.get("attempt", 1)),
+        "run_id": str(failure.get("run_id", "unknown")),
+        "affected_component": "worker task execution",
+    }
+    try:
+        plan = build_delegation_plan(agent, [{"operation": "diagnose_failure", "input": payload}])
+        child = create_child(issue, plan[0])
+        return {
+            "status": "DIAGNOSTIC_TASK_CREATED",
+            "issue": child.get("number"),
+            "url": child.get("html_url"),
+            "agent": plan[0].target_agent,
+        }
+    except (ValueError, TypeError, PermissionError, RuntimeError, OSError, KeyError, AttributeError) as exc:
+        return {"status": "HANDOFF_FAILED", "reason": type(exc).__name__}
+
+
 class AgentWorker:
     def __init__(self, agent: str, queue: GitHubQueue):
         self.agent = agent.upper()
@@ -132,6 +162,7 @@ class AgentWorker:
         self.queue.add_comment(number,
             f"<!-- ULTRON_ATTEMPT {attempt} -->\n<!-- ULTRON_LEASE {json.dumps(lease, separators=(',', ':'))} -->\nULTRON {self.agent} acquired this task. Run: {run_id}.")
 
+        operation = "unknown"
         try:
             command = parse_command(issue.get("body", ""))
             operation, task_input = parse_task(command.task)
@@ -216,18 +247,24 @@ class AgentWorker:
                     "issue": number, "run_id": run_id, "attempt": attempt,
                 }
             failure = _safe_failure_record(self.agent, number, run_id, attempt, exc)
+            handoff = _handoff_failure_diagnosis(self.queue, self.agent, number, operation, failure)
+            failure["diagnostic_handoff"] = handoff
             self.queue.add_comment(number,
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\n"
                 f"**ULTRON {self.agent} failure report**\n\n{FENCE}json\n{json.dumps(failure, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "failed")
-            return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
-        except (ValueError, TypeError, PermissionError, RuntimeError, GitHubAPIError) as exc:
+            return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id,
+                    "diagnostic_handoff": handoff.get("status")}
+        except (ValueError, TypeError, PermissionError, RuntimeError, GitHubAPIError, OSError, KeyError, AttributeError) as exc:
             failure = _safe_failure_record(self.agent, number, run_id, attempt, exc)
+            handoff = _handoff_failure_diagnosis(self.queue, self.agent, number, operation, failure)
+            failure["diagnostic_handoff"] = handoff
             self.queue.add_comment(number,
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\n"
                 f"**ULTRON {self.agent} failure report**\n\n{FENCE}json\n{json.dumps(failure, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "failed")
-            return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
+            return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id,
+                    "diagnostic_handoff": handoff.get("status")}
 
 
 def send_heartbeat(result: dict[str, Any], agent: str) -> None:

@@ -3,12 +3,12 @@ import pytest
 from ultron.agents import AGENT_OPERATIONS, execute_task
 
 
-def test_four_core_agents_cover_all_sixteen_capabilities():
+def test_four_core_agents_cover_all_seventeen_capabilities():
     expected = {"REVENUE", "COMMERCE", "OPERATIONS", "FINANCE_CONTROL"}
     assert set(AGENT_OPERATIONS) == expected
     all_operations = [operation for operations in AGENT_OPERATIONS.values() for operation in operations]
-    assert len(all_operations) == 16
-    assert len(set(all_operations)) == 16
+    assert len(all_operations) == 17
+    assert len(set(all_operations)) == 17
 
 
 def test_agent_cannot_execute_another_agents_operation():
@@ -205,3 +205,28 @@ def test_automation_blocks_missing_monitoring_and_rollback():
     assert result.status == "BLOCKED"
     assert result.output["workflow_activated"] is False
     assert result.output["missing_controls"] == ["monitoring_defined", "rollback_defined"]
+
+
+def test_operations_agent_diagnoses_failure_without_claiming_repair():
+    result = execute_task("OPERATIONS", "diagnose_failure", {
+        "failed_agent": "COMMERCE",
+        "failed_operation": "product_quality_check",
+        "error_type": "ValueError",
+        "error_summary": "verified_fields must be a list",
+        "attempt": "1",
+        "run_id": "run-test",
+        "affected_component": "worker task execution",
+    })
+    assert result.status == "COMPLETED"
+    assert result.output["diagnosis_status"] == "DIAGNOSIS_ONLY"
+    assert result.output["category"] == "INPUT_OR_SCHEMA"
+    assert result.output["repair_applied"] is False
+    assert result.output["parent_task_verified"] is False
+
+
+def test_failure_diagnosis_rejects_missing_context():
+    with pytest.raises(ValueError, match="all seven"):
+        execute_task("OPERATIONS", "diagnose_failure", {
+            "failed_agent": "COMMERCE",
+            "failed_operation": "product_quality_check",
+        })

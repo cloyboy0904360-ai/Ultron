@@ -20,6 +20,7 @@ OPERATION_PERMISSION = {
     "code_review_checklist": "code",
     "prioritise_tasks": "draft",
     "workflow_readiness_check": "workflow_check",
+    "diagnose_failure": "code",
     "calculate_margin": "calculate",
     "security_gate": "security_check",
     "summarise_kpis": "reconcile",
