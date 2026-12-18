@@ -80,8 +80,8 @@ def test_core_agent_rejects_unknown_worker_identity():
     import pytest
 
     queue = GitHubQueue("token", "owner/repo")
-    with pytest.raises(ValueError, match="unknown ULTRON core agent"):
-        queue.list_issues("NOVA", "ready")
+    with pytest.raises(ValueError, match="unknown ULTRON agent or specialist"):
+        queue.list_issues("UNKNOWN_WORKER", "ready")
 
 
 def test_issue_queue_accepts_only_github_actions_child_with_trusted_parent():
