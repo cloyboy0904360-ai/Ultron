@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  security-events: write
+  pull-requests: write
 
 jobs:
   python-audit:
@@ -16,6 +18,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -31,6 +35,11 @@ jobs:
 
       - name: Audit dependencies
         run: pip-audit
+
+      - name: Gitleaks scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Scan tracked repository files for high-confidence secrets
         run: python scripts/secret_scan.py
