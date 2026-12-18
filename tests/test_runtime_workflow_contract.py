@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 WORKFLOW = Path(".github/workflows/agent-runtime.yml").read_text(encoding="utf-8")
 
 
