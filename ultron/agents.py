@@ -27,7 +27,7 @@ AGENT_OPERATIONS: dict[str, frozenset[str]] = {
     }),
     "OPERATIONS": frozenset({
         "code_review_checklist", "prioritise_tasks",
-        "workflow_readiness_check",
+        "workflow_readiness_check", "diagnose_failure",
     }),
     "FINANCE_CONTROL": frozenset({
         "calculate_margin", "security_gate", "summarise_kpis",
@@ -241,6 +241,44 @@ def execute_task(agent: str, operation: str, data: dict[str, Any]) -> TaskResult
             "contribution_pence": contribution,
             "conversion_percent": round(orders / visits * 100, 2) if visits else None,
             "currency": "GBP", "source_values_reconciled": False,
+        }
+    elif operation == "diagnose_failure":
+        required = ("failed_agent", "failed_operation", "error_type", "error_summary", "attempt", "run_id", "affected_component")
+        if any(not isinstance(data.get(key), str) or not data[key].strip() for key in required):
+            raise ValueError("failure diagnosis requires all seven non-empty text fields")
+        if not data["attempt"].isdigit() or int(data["attempt"]) < 1:
+            raise ValueError("attempt must be a positive integer string")
+        error_type = data["error_type"]
+        if error_type in {"PermissionError"}:
+            category = "PERMISSION_OR_APPROVAL"
+            next_action = "Check the exact permission mapping and approval gate; do not bypass it."
+        elif error_type in {"ValueError", "TypeError"}:
+            category = "INPUT_OR_SCHEMA"
+            next_action = "Compare the task payload with the operation schema, correct the source task, and add a regression test."
+        elif error_type in {"GitHubAPIError"}:
+            category = "QUEUE_OR_GITHUB_API"
+            next_action = "Check GitHub API availability, repository access and rate limits; retry only if transient."
+        elif error_type in {"TransientAIError", "TimeoutError", "ConnectionError"}:
+            category = "TRANSIENT_DEPENDENCY"
+            next_action = "Use bounded retry with backoff; do not switch to a paid provider."
+        elif error_type in {"RuntimeError", "OSError"}:
+            category = "CONFIGURATION_OR_RUNTIME"
+            next_action = "Inspect required configuration and dependency health; do not request or expose secrets."
+        else:
+            category = "UNCLASSIFIED"
+            next_action = "Reproduce in an isolated test and inspect the named component before proposing a repair."
+        output = {
+            "diagnosis_status": "DIAGNOSIS_ONLY",
+            "category": category,
+            "failed_agent": data["failed_agent"],
+            "failed_operation": data["failed_operation"],
+            "affected_component": data["affected_component"],
+            "error_summary": data["error_summary"][:500],
+            "attempt": int(data["attempt"]),
+            "next_action": next_action,
+            "repair_applied": False,
+            "parent_task_verified": False,
+            "requires_feature_branch_and_regression_test": category not in {"PERMISSION_OR_APPROVAL", "TRANSIENT_DEPENDENCY"},
         }
     elif operation == "workflow_readiness_check":
         flags = (
