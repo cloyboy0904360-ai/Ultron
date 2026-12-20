@@ -1,4 +1,4 @@
-from ultron.coinbase_scanner import scan_product, scan_market
+from ultron.coinbase_scanner import scan_market, scan_product
 
 
 def test_scan_product_calculates_movement_and_labels_signal():
