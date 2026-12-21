@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import json
 import time
 from datetime import UTC, datetime
@@ -37,7 +38,7 @@ def ema(values: list[float], period: int) -> float:
 def rsi(values: list[float], period: int = 14) -> float:
     if len(values) <= period:
         raise ValueError(f"Need more than {period} closes for RSI")
-    changes = [b - a for a, b in zip(values, values[1:])]
+    changes = [b - a for a, b in itertools.pairwise(values)]
     gains = sum(max(x, 0) for x in changes[-period:]) / period
     losses = sum(max(-x, 0) for x in changes[-period:]) / period
     if losses == 0:
@@ -136,7 +137,7 @@ def render_report(results: list[dict], errors: dict[str, str], timestamp: str) -
             f"- Price: {item['price']} | 24h: {item['change_24h_pct']:+.2f}%",
             f"- Signal strength: {item['signal_strength_pct']}% (heuristic score, NOT a probability)",
             f"- Directional confirmations: {item['directional_confirmations']} | Conflicts: {item['conflicting_confirmations']}",
-            f"- Probability: NOT CALIBRATED — do not interpret signal strength as odds",
+            "- Probability: NOT CALIBRATED — do not interpret signal strength as odds",
             f"- Research horizon: {item['horizon']}",
             f"- Signals: {', '.join(item['signals']) or 'none'}",
             f"- Support: {item['support']} | Resistance: {item['resistance']}",
