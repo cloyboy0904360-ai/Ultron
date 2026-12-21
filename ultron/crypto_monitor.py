@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import time
 from datetime import UTC, datetime
 from urllib.error import HTTPError, URLError
@@ -48,21 +47,32 @@ def rsi(values: list[float], period: int = 14) -> float:
 
 
 def assess_signal(snapshot: dict) -> dict:
+    """Score directional evidence; never present this heuristic as a probability."""
     signals = list(snapshot.get("signals", []))
-    bullish = sum("bullish" in s or s in {"rsi_momentum", "volume_confirmation"} for s in signals)
-    bearish = sum("bearish" in s for s in signals)
-    agreeing = max(bullish, bearish)
+    bullish = sum(s in {"ema_bullish", "rsi_momentum", "price_momentum_bullish"} for s in signals)
+    bearish = sum(s in {"ema_bearish", "rsi_bearish", "price_momentum_bearish"} for s in signals)
+    volume_support = "volume_confirmation" in signals
     direction = "up" if bullish > bearish else "down" if bearish > bullish else ""
-    confidence = min(90, 45 + agreeing * 7) if direction else 0
-    if agreeing < 3 or confidence < 60:
+    directional_count = max(bullish, bearish)
+    conflict = min(bullish, bearish)
+    # Volume is supporting evidence only; it cannot create a direction by itself.
+    strength = min(90, 45 + directional_count * 10 + (5 if volume_support else 0) - conflict * 15)
+    if not direction or directional_count < 2 or strength < 60:
         lean = "No strong signal"
-        horizon = "30m–4h"
+        strength = min(strength, 59)
     else:
-        lean = "Spike up" if direction == "up" else "Dip"
-        horizon = "30m–4h"
+        lean = "Upward bias" if direction == "up" else "Downward bias"
     return {
-        **snapshot, "lean": lean, "confidence_pct": confidence,
-        "horizon": horizon, "signals": signals,
+        **snapshot,
+        "lean": lean,
+        "signal_strength_pct": max(0, strength),
+        "probability_pct": None,
+        "probability_status": "NOT CALIBRATED — historical out-of-sample testing required",
+        "horizon": "4 hours (research horizon; not a trade instruction)",
+        "signals": signals,
+        "directional_confirmations": directional_count,
+        "conflicting_confirmations": conflict,
+        "volume_support": volume_support,
     }
 
 
@@ -105,7 +115,7 @@ def analyse_symbol(symbol: str, fetcher=fetch_json) -> dict:
         "quote_volume_24h": volume, "rsi14": round(rsi14, 2),
         "ema20_1h": round(e20, 8), "ema50_1h": round(e50, 8),
         "support": support, "resistance": resistance,
-        "invalidation": support if "bullish" in " ".join(signals) else resistance,
+        "invalidation": support if "ema_bullish" in signals or "rsi_momentum" in signals else resistance,
         "signals": signals,
     })
     result["volume_spike"] = bool(volumes[-1] > (sum(volumes[-21:-1]) / 20) * 3)
@@ -124,17 +134,20 @@ def render_report(results: list[dict], errors: dict[str, str], timestamp: str) -
         lines += [
             f"## {item['symbol']} — {item['lean']}",
             f"- Price: {item['price']} | 24h: {item['change_24h_pct']:+.2f}%",
-            f"- Confidence: {item['confidence_pct']}% | Horizon: {item['horizon']}",
+            f"- Signal strength: {item['signal_strength_pct']}% (heuristic score, NOT a probability)",
+            f"- Directional confirmations: {item['directional_confirmations']} | Conflicts: {item['conflicting_confirmations']}",
+            f"- Probability: NOT CALIBRATED — do not interpret signal strength as odds",
+            f"- Research horizon: {item['horizon']}",
             f"- Signals: {', '.join(item['signals']) or 'none'}",
             f"- Support: {item['support']} | Resistance: {item['resistance']}",
-            f"- Invalidation: {item['invalidation']}",
+            f"- Invalidation level: {item['invalidation']}",
             f"- Volume spike above 3x recent hourly average: {item['volume_spike']}", "",
         ]
     if not any(r["lean"] != "No strong signal" or r["volume_spike"] for r in results):
         lines += ["No strong signal across monitored symbols.", ""]
     if errors:
         lines += ["## Data-source errors"] + [f"- {k}: {v}" for k, v in errors.items()]
-    lines += ["", "Not financial advice. Probabilities are estimates, not guarantees.", ""]
+    lines += ["", "Read-only market research. No orders are placed. Signal strength is not a probability; calibrated odds will remain hidden until walk-forward backtesting demonstrates reliability.", ""]
     return "\n".join(lines)
 
 
