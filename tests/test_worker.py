@@ -118,6 +118,7 @@ def test_worker_accepts_only_four_core_agent_names():
 
 
 def test_send_heartbeat_posts_four_agent_run_and_status(monkeypatch):
+    monkeypatch.setenv("ULTRON_HEARTBEAT_ENABLED", "true")
     monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://hook.eu1.make.com/example-token")
     monkeypatch.setenv("GITHUB_RUN_ID", "12345")
     monkeypatch.setenv("GITHUB_REPOSITORY", "owner/repo")
@@ -143,12 +144,14 @@ def test_send_heartbeat_posts_four_agent_run_and_status(monkeypatch):
 
 
 def test_send_heartbeat_fails_closed_without_secret(monkeypatch):
+    monkeypatch.setenv("ULTRON_HEARTBEAT_ENABLED", "true")
     monkeypatch.delenv("ULTRON_HEARTBEAT_URL", raising=False)
     with pytest.raises(RuntimeError, match="secret is not configured"):
         send_heartbeat({"status": "IDLE"}, "COMMERCE")
 
 
 def test_send_heartbeat_rejects_non_make_endpoint(monkeypatch):
+    monkeypatch.setenv("ULTRON_HEARTBEAT_ENABLED", "true")
     monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://example.com/hook")
     with pytest.raises(ValueError, match="Make webhook URL"):
         send_heartbeat({"status": "IDLE"}, "OPERATIONS")
@@ -157,6 +160,7 @@ def test_send_heartbeat_rejects_non_make_endpoint(monkeypatch):
 def test_send_heartbeat_retries_transient_network_failure(monkeypatch):
     from urllib.error import URLError
 
+    monkeypatch.setenv("ULTRON_HEARTBEAT_ENABLED", "true")
     monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://hook.eu1.make.com/test-secret")
 
     class Response:
@@ -176,6 +180,7 @@ def test_send_heartbeat_retries_transient_network_failure(monkeypatch):
 def test_send_heartbeat_does_not_retry_permanent_http_error(monkeypatch):
     from urllib.error import HTTPError
 
+    monkeypatch.setenv("ULTRON_HEARTBEAT_ENABLED", "true")
     monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://hook.eu1.make.com/test-secret")
     error = HTTPError("https://hook.eu1.make.com/test-secret", 400, "bad request", {}, None)
     with patch("urllib.request.urlopen", side_effect=error) as send, pytest.raises(RuntimeError, match="HTTP 400"):
@@ -186,6 +191,7 @@ def test_send_heartbeat_does_not_retry_permanent_http_error(monkeypatch):
 def test_send_heartbeat_stops_after_bounded_transient_retries(monkeypatch):
     from urllib.error import URLError
 
+    monkeypatch.setenv("ULTRON_HEARTBEAT_ENABLED", "true")
     monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://hook.eu1.make.com/test-secret")
     with patch("time.sleep"), patch(
         "urllib.request.urlopen", side_effect=URLError("temporary")
@@ -288,3 +294,29 @@ def test_worker_passes_allowlisted_skill_id_to_ai_adapter():
     )
     assert result["status"] == "NOT_VERIFIED"
     assert queue.issue_status == "blocked"
+
+
+def test_worker_dry_run_does_not_change_queue():
+    queue = FakeQueue()
+    worker = AgentWorker("FINANCE_CONTROL", queue)
+
+    result = worker.run_once(dry_run=True)
+
+    assert result == {
+        "agent": "FINANCE_CONTROL",
+        "status": "DRY_RUN",
+        "issue": 42,
+        "operation": "calculate_margin",
+        "queue_mutations": 0,
+    }
+    assert queue.issue_status == "ready"
+    assert queue._comments == []
+
+
+def test_send_heartbeat_is_disabled_by_default_even_when_url_exists(monkeypatch):
+    monkeypatch.delenv("ULTRON_HEARTBEAT_ENABLED", raising=False)
+    monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://hook.eu1.make.com/example-token")
+    with patch("urllib.request.urlopen") as send:
+        result = send_heartbeat({"status": "IDLE"}, "REVENUE")
+    send.assert_not_called()
+    assert result == {"status": "SKIPPED_DISABLED"}
