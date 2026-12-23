@@ -15,6 +15,10 @@ from pathlib import Path
 from typing import Final
 from urllib.parse import urlparse
 
+import json
+import os
+import tempfile
+
 
 STAGES: Final[frozenset[str]] = frozenset(
     {
@@ -202,7 +206,7 @@ def load_records(source: str | Path) -> list[GTMRecord]:
     except json.JSONDecodeError as exc:
         raise ValueError("pipeline store must contain valid JSON") from exc
     if not isinstance(payload, list):
-        raise ValueError("pipeline store must contain a JSON list")
+        raise TypeError("pipeline store must contain a JSON list")
     try:
         records = [GTMRecord(**item) for item in payload]
     except (TypeError, ValueError) as exc:
