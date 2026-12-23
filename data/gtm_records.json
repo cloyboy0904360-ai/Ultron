@@ -1,1 +1,62 @@
-[]
+[
+  {
+    "record_id": "paid-research-prolific-uk",
+    "name": "Prolific — paid online research and AI studies",
+    "kind": "paid-research-platform",
+    "source_url": "https://www.prolific.com/participants",
+    "source_checked": "2026-12-23",
+    "evidence": "Official participant page states studies show pay and duration, minimum reward rate £6/$8 per hour, cash payment via PayPal after approval, £6/$6 cash-out threshold, and that new participants join a waitlist. Joining is free. Availability and invitation timing are not guaranteed.",
+    "next_action": "Check waitlist availability and UK eligibility; compare study reward, time and approval terms before accepting any study.",
+    "stage": "RESEARCH",
+    "external_action_approved": false,
+    "approval_reference": "",
+    "contacted": false,
+    "settled_revenue_pence": 0,
+    "outcome_evidence": ""
+  },
+  {
+    "record_id": "paid-research-pfr-uk",
+    "name": "People for Research — remote paid studies",
+    "kind": "paid-research-platform",
+    "source_url": "https://www.peopleforresearch.co.uk/participant",
+    "source_checked": "2026-12-23",
+    "evidence": "Official participant page describes remote and in-person studies, invitations after profile completion, real money or vouchers, and published incentive ranges of £40–£100+ per hour depending on complexity and length. It reports an average incentive per minute, but actual study availability and eligibility vary.",
+    "next_action": "Review current remote opportunities and participant requirements; confirm reward, format and payment method for each invitation.",
+    "stage": "RESEARCH",
+    "external_action_approved": false,
+    "approval_reference": "",
+    "contacted": false,
+    "settled_revenue_pence": 0,
+    "outcome_evidence": ""
+  },
+  {
+    "record_id": "paid-research-djs-opinion-exchange",
+    "name": "DJS Research — Opinion Exchange paid focus groups",
+    "kind": "paid-research-platform",
+    "source_url": "https://djsresearch.co.uk/opinionexchange/item/paid-focus-groups-uk",
+    "source_checked": "2026-12-23",
+    "evidence": "Official page says joining Opinion Exchange is free and open to people aged 16+, with online and in-person focus groups and other research tasks. Payment arrangements vary by project; page says most payments are via PayPal and describes a £5 withdrawal threshold.",
+    "next_action": "Check current online study invitations and confirm payment route, reward and withdrawal terms for each project.",
+    "stage": "RESEARCH",
+    "external_action_approved": false,
+    "approval_reference": "",
+    "contacted": false,
+    "settled_revenue_pence": 0,
+    "outcome_evidence": ""
+  },
+  {
+    "record_id": "remote-ai-data-specialist-centific",
+    "name": "Centific — UK remote AI Data Specialist listing",
+    "kind": "remote-paid-task-listing",
+    "source_url": "https://uk.indeed.com/q-data-annotation-specialist-jobs.html",
+    "source_checked": "2026-12-23",
+    "evidence": "Indeed search result showed a UK-only remote AI Data Specialist listing described as freelance, part-time and from £11/hour, involving evaluation of map-app search results. This is a job-board listing, not direct confirmation from the employer; current vacancy status, employer identity, eligibility, workload and payment terms require verification.",
+    "next_action": "Open the exact live vacancy, verify the employer and application terms, and confirm no fees or paid equipment are required before considering an application.",
+    "stage": "RESEARCH",
+    "external_action_approved": false,
+    "approval_reference": "",
+    "contacted": false,
+    "settled_revenue_pence": 0,
+    "outcome_evidence": ""
+  }
+]
