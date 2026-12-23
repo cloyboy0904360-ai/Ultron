@@ -6,7 +6,11 @@ settled-revenue evidence supplied by an authorised operator.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
+import json
+import os
+from pathlib import Path
+import tempfile
 from datetime import date
 from typing import Final
 from urllib.parse import urlparse
@@ -143,3 +147,98 @@ def advance_record(
         ),
         outcome_evidence=evidence if evidence else record.outcome_evidence,
     )
+
+
+def _validate_records(records: list[GTMRecord]) -> None:
+    seen: set[str] = set()
+    for record in records:
+        if not isinstance(record, GTMRecord):
+            raise TypeError("all pipeline entries must be GTMRecord values")
+        if record.record_id in seen:
+            raise ValueError(f"duplicate record_id: {record.record_id}")
+        seen.add(record.record_id)
+        if record.stage not in STAGES:
+            raise ValueError(f"unknown GTM stage in record {record.record_id}")
+        if type(record.settled_revenue_pence) is not int or record.settled_revenue_pence < 0:
+            raise ValueError("settled revenue must be non-negative integer pence")
+        if record.stage != "WON" and record.settled_revenue_pence != 0:
+            raise ValueError("settled revenue can only be stored for WON records")
+
+
+def save_records(records: list[GTMRecord], destination: str | Path) -> Path:
+    """Atomically save a validated list of non-sensitive GTM records as JSON."""
+    if not isinstance(records, list):
+        raise TypeError("records must be a list")
+    _validate_records(records)
+    path = Path(destination)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = [asdict(record) for record in records]
+    temporary_name = ""
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as temporary:
+            temporary_name = temporary.name
+            json.dump(payload, temporary, ensure_ascii=False, indent=2)
+            temporary.write("\n")
+        os.replace(temporary_name, path)
+    finally:
+        if temporary_name and os.path.exists(temporary_name):
+            os.unlink(temporary_name)
+    return path
+
+
+def load_records(source: str | Path) -> list[GTMRecord]:
+    """Load and validate the JSON pipeline store; reject malformed or duplicate data."""
+    path = Path(source)
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError("pipeline store must contain valid JSON") from exc
+    if not isinstance(payload, list):
+        raise ValueError("pipeline store must contain a JSON list")
+    try:
+        records = [GTMRecord(**item) for item in payload]
+    except (TypeError, ValueError) as exc:
+        raise ValueError("pipeline store contains an invalid record") from exc
+    _validate_records(records)
+    return records
+
+
+def render_pipeline_report(records: list[GTMRecord]) -> str:
+    """Render a privacy-minimised funnel summary with settled revenue kept distinct."""
+    if not isinstance(records, list):
+        raise TypeError("records must be a list")
+    _validate_records(records)
+    counts = {stage: sum(record.stage == stage for record in records) for stage in STAGES}
+    settled = sum(record.settled_revenue_pence for record in records if record.stage == "WON")
+    lines = [
+        "# AIRWISE UK GTM Pipeline",
+        "",
+        f"Records: {len(records)}",
+        f"Research: {counts['RESEARCH']}",
+        f"Qualified: {counts['QUALIFIED']}",
+        f"Offer drafted: {counts['OFFER_DRAFTED']}",
+        f"Awaiting approval: {counts['AWAITING_APPROVAL']}",
+        f"Approved to contact: {counts['APPROVED_TO_CONTACT']}",
+        f"Contacted: {counts['CONTACTED']}",
+        f"Won: {counts['WON']}",
+        f"Lost: {counts['LOST']}",
+        f"Settled revenue: £{settled / 100:.2f}",
+        "",
+        "Research and pipeline stages are not revenue. Only evidenced settled receipts in WON records are included.",
+        "",
+        "## Next actions",
+        "",
+    ]
+    pending = [record for record in records if record.stage not in {"WON", "LOST"}]
+    if not pending:
+        lines.append("No active records.")
+    for record in sorted(pending, key=lambda item: (item.stage, item.record_id)):
+        lines.append(f"- {record.name} ({record.stage}): {record.next_action}")
+    return "\n".join(lines) + "\n"
