@@ -129,6 +129,10 @@ def run_analysis(
         raise ValueError("prompt appears to contain a credential; remove sensitive data")
     if PERSONAL_DATA_PATTERN.search(prompt):
         raise ValueError("prompt appears to contain direct personal contact data; remove it")
+    if skill_id is not None and skill_id not in ALLOWED_SKILLS_BY_AGENT.get(
+        core_agent, frozenset()
+    ):
+        raise PermissionError("core agent is not authorised for this skill")
 
     key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     allowlist = os.environ.get("ULTRON_OPENROUTER_FREE_MODELS", "").strip()
@@ -140,8 +144,6 @@ def run_analysis(
     profile = load_profile(profile_id)
     skill_content = None
     if skill_id is not None:
-        if skill_id not in ALLOWED_SKILLS_BY_AGENT.get(core_agent, frozenset()):
-            raise PermissionError("core agent is not authorised for this skill")
         skill_content = load_skill(skill_id)
     catalogue = _request_json(f"{API_BASE}/models", key)
     models = catalogue.get("data")
