@@ -9,7 +9,7 @@ This document connects the existing market-intelligence collector, Revenue Oppor
 1. **Discover** — collect public market signals and candidate revenue routes. Keep source URLs and check dates.
 2. **Qualify** — identify the target buyer or participant, the problem, eligibility, buying or payout conditions, delivery requirements and risks.
 3. **Prepare** — draft the offer, content, customer acquisition route and measurable success criteria.
-4. **Approve** — obtain explicit human approval before any outbound contact, publication, account connection, purchase, spend or production change.
+4. **Approve** — use the standing AIRWISE UK authorisation for routine compliant publishing on approved channels. Spending is authorised only from cleared business receipts and only within the 50% reinvestment allocation. New subscriptions, recurring commitments, borrowing, personal funds and material commitments remain blocked pending separate approval.
 5. **Execute** — perform only the specifically approved action and retain its evidence.
 6. **Measure** — record clicks, enquiries, accepted work, conversions, fees, refunds and settled receipts separately.
 7. **Improve** — use verified results to reprioritise the next cycle.
@@ -30,7 +30,7 @@ ULTRON CORE coordinates the queue and approval boundaries; it is not a worker id
 - `ultron/market_intelligence.py` and `.github/workflows/market-intelligence.yml`: public technology-signal collection and report artifacts.
 - `ultron/revenue_opportunities.py` and `.github/workflows/revenue-opportunity-lab.yml`: ranked revenue hypotheses and validation warnings.
 - `ultron/agents.py`, `ultron/worker.py`, and `ultron/github_queue.py`: deterministic four-agent issue processing.
-- `ultron/gtm_pipeline.py`: source-traceable GTM record model and guarded lifecycle transitions.
+- `ultron/gtm_pipeline.py`: source-traceable GTM record model and guarded lifecycle transitions.\n- `ultron/finance_controls.py`: 50/50 cleared-receipt allocation, reinvestment balance enforcement, approved-channel publishing authorisation and JSON audit ledger.
 - GitHub Issues: bounded task queue and run evidence; task JSON remains the executable contract.
 
 ## GTM lifecycle and evidence
@@ -56,9 +56,9 @@ Do not invent targets, lead counts, conversion rates or revenue. Show unavailabl
 
 ## Scope and controls
 
-- Zero upfront spend; free tiers only. Reject any workflow requiring a paid plan, paid credits, advertising spend or pre-funding.
+- Zero upfront spend before cleared revenue. Allocate each evidenced cleared business receipt 50% to reinvestment and 50% to retained funds. The reinvestment share is the only routine spending pool; never spend pending/projected income, retained funds, personal funds or borrowed money. Odd pennies are assigned to retained funds.\n- Routine compliant publishing is pre-authorised only on TikTok, YouTube, Instagram, Facebook and Google Business Profile under the AIRWISE UK identity, with platform rules and required affiliate disclosures observed. Publishing authorisation is not proof a post was actually published.
 - Research and draft preparation may proceed autonomously where lawful and supported by public sources.
-- No cold outreach, customer messaging, publishing, sign-up, accepting terms, spending, purchases, payments, account changes, merge or production deployment without the relevant explicit approval.
+- No cold outreach, customer messaging, sign-up, accepting terms, paid subscription, recurring commitment, borrowing, use of personal funds, account changes, merge or production deployment without separate explicit approval. Routine compliant publishing within the approved channel list is the exception.
 - No scraping or use of personal contact data without a documented lawful basis and channel-specific permission.
 - Minimise personal data. Do not put credentials, payment details or sensitive personal information in issue bodies, agent prompts or logs.
 - AI-generated analysis is advisory. Keep source evidence, distinguish fact from inference, and verify material claims.
