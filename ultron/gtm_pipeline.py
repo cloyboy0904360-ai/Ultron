@@ -232,7 +232,10 @@ def render_pipeline_report(records: list[GTMRecord]) -> str:
         f"Lost: {counts['LOST']}",
         f"Settled revenue: £{settled / 100:.2f}",
         "",
-        (\n            "Research and pipeline stages are not revenue. Only evidenced settled receipts " \n            "in WON records are included."\n        ),
+        (
+            "Research and pipeline stages are not revenue. Only evidenced settled receipts "
+            "in WON records are included."
+        ),
         "",
         "## Next actions",
         "",
