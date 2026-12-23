@@ -84,7 +84,7 @@ class AgentWorker:
                 self.queue.add_comment(issue["number"],
                     f"<!-- ULTRON_RECOVERY -->\nExpired {self.agent} lease reclaimed after {STALE_LEASE_MINUTES} minutes. No completion evidence was found.")
 
-    def run_once(self, dry_run: bool = False) -> dict[str, Any]:
+    def run_once(self, dry_run: bool = True) -> dict[str, Any]:
         if not dry_run:
             self._recover_stale_leases()
         issues = self.queue.list_issues(self.agent, "ready")
