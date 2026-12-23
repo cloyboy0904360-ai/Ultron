@@ -90,3 +90,45 @@ def test_approved_contact_and_won_require_evidence():
     assert contacted.contacted is True
     assert won.stage == "WON"
     assert won.settled_revenue_pence == 12500
+
+
+def test_pipeline_records_round_trip_without_losing_evidence(tmp_path):
+    from ultron.gtm_pipeline import load_records, save_records
+
+    record = _contacted_record("lead-roundtrip")
+    saved = save_records([record], tmp_path / "nested" / "records.json")
+    loaded = load_records(saved)
+    assert loaded == [record]
+
+
+def test_pipeline_store_rejects_duplicate_record_ids(tmp_path):
+    from ultron.gtm_pipeline import save_records
+
+    record = _contacted_record("duplicate")
+    with pytest.raises(ValueError, match="duplicate record_id"):
+        save_records([record, record], tmp_path / "records.json")
+
+
+def test_pipeline_report_separates_settled_revenue_from_research(tmp_path):
+    from ultron.gtm_pipeline import render_pipeline_report
+
+    research = create_record(
+        record_id="report-research",
+        name="Uncontacted prospect",
+        kind="prospect",
+        source_url="https://example.com",
+        source_checked="2026-12-23",
+        evidence="Public page",
+        next_action="Qualify",
+    )
+    won = advance_record(
+        _contacted_record("report-won"),
+        "WON",
+        evidence="Settlement reference PAY-456",
+        settled_revenue_pence=9000,
+    )
+    report = render_pipeline_report([research, won])
+    assert "Research: 1" in report
+    assert "Won: 1" in report
+    assert "Settled revenue: £90.00" in report
+    assert "Uncontacted prospect" in report
