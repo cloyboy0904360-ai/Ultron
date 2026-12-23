@@ -205,3 +205,17 @@ def test_automation_blocks_missing_monitoring_and_rollback():
     assert result.status == "BLOCKED"
     assert result.output["workflow_activated"] is False
     assert result.output["missing_controls"] == ["monitoring_defined", "rollback_defined"]
+
+
+def test_finance_controls_dry_run_exercises_policy_without_external_actions():
+    result = execute_task("FINANCE_CONTROL", "operational_controls_dry_run", {})
+    assert result.status == "COMPLETED"
+    assert result.output["simulation_only"] is True
+    assert result.output["reinvestment_available_pence"] == 5000
+    assert result.output["retained_pence"] == 5000
+    assert result.output["overspend_blocked"] is True
+    assert result.output["approved_publication_authorized"] is True
+    assert result.output["undisclosed_affiliate_blocked"] is True
+    assert result.output["actual_spend"] is False
+    assert result.output["actual_publication"] is False
+    assert result.output["external_actions_performed"] is False
