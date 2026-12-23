@@ -1,11 +1,9 @@
-from pathlib import Path
-
-
-SKILL = Path("skills/lead-research-assistant/SKILL.md")
+SKILL = "skills/lead-research-assistant/SKILL.md"
 
 
 def test_lead_research_skill_has_required_sections_and_safety_gates():
-    text = SKILL.read_text(encoding="utf-8")
+    with open(SKILL, encoding="utf-8") as skill_file:
+        text = skill_file.read()
     required_sections = [
         "## When to use",
         "## Procedure",
