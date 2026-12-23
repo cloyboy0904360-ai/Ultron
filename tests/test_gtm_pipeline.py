@@ -46,9 +46,9 @@ def test_contact_stage_requires_explicit_approval():
         advance_record(record, "CONTACTED")
 
 
-def test_customer_win_requires_settled_revenue_evidence():
+def _contacted_record(record_id="lead-004"):
     record = create_record(
-        record_id="lead-004",
+        record_id=record_id,
         name="Example",
         kind="service",
         source_url="https://example.com",
@@ -56,8 +56,15 @@ def test_customer_win_requires_settled_revenue_evidence():
         evidence="Buyer discovery notes",
         next_action="Prepare offer",
     )
+    for stage in ("QUALIFIED", "OFFER_DRAFTED", "AWAITING_APPROVAL"):
+        record = advance_record(record, stage)
+    record = advance_record(record, "APPROVED_TO_CONTACT", approval_reference="approval-123")
+    return advance_record(record, "CONTACTED", evidence="Contact sent by owner")
+
+
+def test_customer_win_requires_settled_revenue_evidence():
     with pytest.raises(ValueError, match="settled payment"):
-        advance_record(record, "WON")
+        advance_record(_contacted_record(), "WON")
 
 
 def test_approved_contact_and_won_require_evidence():
@@ -70,6 +77,8 @@ def test_approved_contact_and_won_require_evidence():
         evidence="Public page",
         next_action="Review",
     )
+    for stage in ("QUALIFIED", "OFFER_DRAFTED", "AWAITING_APPROVAL"):
+        record = advance_record(record, stage)
     approved = advance_record(record, "APPROVED_TO_CONTACT", approval_reference="approval-123")
     contacted = advance_record(approved, "CONTACTED", evidence="Contact sent by owner")
     won = advance_record(
