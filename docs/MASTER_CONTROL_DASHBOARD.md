@@ -33,7 +33,7 @@ No Shopify work is in scope. No unrelated legacy product missions are active.
 | Market Intelligence | Public-source technology signal collection and Markdown artifact | IMPLEMENTED; schedule/run evidence must be checked independently |
 | Revenue Opportunity Lab | Ranks and documents zero-upfront revenue hypotheses | IMPLEMENTED; not a lead database or proof of demand |
 | Four-agent queue | GitHub Issues, bounded task execution, leases and evidence comments | IMPLEMENTED; runtime and recovery smoke tests remain |
-| GTM lifecycle model | Source-traceable research records, sequential stages, approval and settled-payment gates | IN DEVELOPMENT in PR #129 |
+| GTM lifecycle model | Source-traceable research records, sequential stages, approval and settled-payment gates | IN DEVELOPMENT in PR #129 |\n| Finance and publishing controls | 50/50 cleared-receipt allocation, spending cap, persistent JSON audit ledger and approved-channel publishing authorisation | IN DEVELOPMENT in PR #129; CI verification pending |
 | Composio client | Integration adapter foundation | CONFIGURATION / CONNECTION NOT VERIFIED |
 | Free model provider | OpenRouter free-model adapter and explicit opt-in controls | PR #128 OPEN; AI remains disabled by default |
 | External delivery | Customer contact, publishing, account changes and deployment | DISABLED pending separate approval and end-to-end verification |
@@ -63,9 +63,9 @@ No Shopify work is in scope. No unrelated legacy product missions are active.
 
 ## Global controls
 
-- £0 upfront: free tiers only; no paid credits, subscriptions, advertising, purchases or pre-funding.
-- Research, analysis, code preparation and drafts may proceed autonomously when source evidence supports them.
-- No sending customer messages, publishing, accepting terms, registering accounts, spending, purchases, payments, refunds, account changes, merge or production deployment without the specific required approval.
+- No upfront or personal funding. Each evidenced cleared business receipt is split 50% reinvestment / 50% retained; routine spend cannot exceed the cleared reinvestment balance. Pending/projected receipts, personal funds, borrowing, overdrafts and recurring commitments are blocked.
+- Research, analysis, code preparation and drafts may proceed autonomously when source evidence supports them. Routine compliant content publication is authorised on TikTok, YouTube, Instagram, Facebook and Google Business Profile under AIRWISE UK, subject to platform rules, affiliate disclosures and audit logging.
+- No customer messages, accepting terms, registering accounts, recurring commitments, borrowing, personal-fund spending, account changes, merge or production deployment without separate approval. Publishing is pre-authorised only within the approved channel/content safeguards; spending is pre-authorised only within the cleared 50% reinvestment pool.
 - Do not invent customers, leads, sales, payouts, conversion rates or successful runs.
 - Keep personal data minimal. Never place credentials, payment details or sensitive personal information in agent prompts, GitHub issues or logs.
 - A lead is not a customer; an invoice or payment link is not revenue; revenue is counted only after settlement is independently evidenced.
