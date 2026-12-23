@@ -169,7 +169,6 @@ def run_analysis(
         ],
         "temperature": 0.2,
         "max_tokens": MAX_TOKENS,
-        "response_format": {"type": "json_object"},
     }
     response = _request_json(f"{API_BASE}/chat/completions", key, payload)
     try:
