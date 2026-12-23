@@ -48,9 +48,9 @@ The former sixteen names are capability labels only; they are not independent wo
 - PR #129 introduces the source-traceable GTM lifecycle model and operating documentation. It is not merged or deployed.
 - PR #128 contains the free-model/runtime-gate changes and remains a separate review. AI and external delivery remain disabled by default.
 - Composio integration configuration and connected actions are NOT VERIFIED.
-- No customer contact, publication, paid service activation, account write, production deployment or settled new revenue is claimed by this register.
+- Routine compliant publishing is authorised on the approved AIRWISE UK channels, subject to channel-specific checks and affiliate disclosure. The finance control module enforces 50% reinvestment / 50% retained allocation on cleared receipts, blocks overspending and writes audit records. Actual publication, spend execution, ledger runtime integration and settled new revenue are NOT VERIFIED until operational tests and connected adapters prove them.
 - No Shopify, Scottish Pride, Tiny Harbour or unrelated legacy commerce mission is in the active AIRWISE UK scope.
 
 ## Safety
 
-No worker may send customer messages, publish content, register or accept terms, spend money, process live payments, place supplier orders, issue refunds, change connected accounts, merge or deploy without the specific required approval. Keep research and draft preparation separate from external execution.
+No worker may send customer messages, register or accept terms, borrow, use personal funds, create recurring commitments, process live payments, place supplier orders, issue refunds, change connected accounts, merge or deploy without the specific required approval. Routine compliant publishing on the approved AIRWISE UK channels is pre-authorised; one-off spend is permitted only from the evidenced cleared 50% reinvestment balance. Keep authorisation distinct from actual execution.
