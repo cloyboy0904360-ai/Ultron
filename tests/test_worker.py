@@ -321,3 +321,45 @@ def test_send_heartbeat_is_disabled_by_default_even_when_url_exists(monkeypatch)
         result = send_heartbeat({"status": "IDLE"}, "REVENUE")
     send.assert_not_called()
     assert result == {"status": "SKIPPED_DISABLED"}
+
+
+def test_worker_controls_dry_run_executes_policy_without_queue_writes():
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + json.dumps({"operation": "operational_controls_dry_run", "input": {}})
+        + "\\n" + FENCE
+    )
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once(dry_run=True)
+    assert result["status"] == "DRY_RUN"
+    assert result["controls"]["external_actions_performed"] is False
+    assert result["controls"]["actual_spend"] is False
+    assert result["controls"]["actual_publication"] is False
+    assert result["queue_mutations"] == 0
+    assert queue.issue_status == "ready"
+    assert queue._comments == []
+
+
+def test_dry_run_never_sends_heartbeat_even_if_enabled(monkeypatch):
+    monkeypatch.setenv("ULTRON_HEARTBEAT_ENABLED", "true")
+    monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://hook.eu1.make.com/test-secret")
+    with patch("urllib.request.urlopen") as send:
+        result = send_heartbeat({"status": "DRY_RUN"}, "FINANCE_CONTROL")
+    send.assert_not_called()
+    assert result == {"status": "SKIPPED_DRY_RUN"}
+
+
+def test_controls_dry_run_cli_needs_no_github_or_external_connections(monkeypatch, capsys):
+    from ultron.worker import main
+
+    monkeypatch.setattr("sys.argv", ["ultron-worker", "--controls-dry-run"])
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    monkeypatch.delenv("GITHUB_REPOSITORY", raising=False)
+    monkeypatch.setenv("ULTRON_HEARTBEAT_ENABLED", "true")
+    with patch("urllib.request.urlopen") as send:
+        exit_code = main()
+    send.assert_not_called()
+    output = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert output["status"] == "DRY_RUN"
+    assert output["external_actions_performed"] is False
