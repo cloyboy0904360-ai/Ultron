@@ -9,7 +9,12 @@ from __future__ import annotations
 from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import date
+from pathlib import Path
 from typing import Any, Final
+
+import json
+import os
+import tempfile
 
 
 REINVESTMENT_BASIS_POINTS: Final[int] = 5_000
@@ -40,7 +45,7 @@ def _positive_pence(value: int, field_name: str) -> int:
 
 def _iso_date(value: str, field_name: str) -> str:
     if not isinstance(value, str):
-        raise ValueError(f"{field_name} must be an ISO date")
+        raise TypeError(f"{field_name} must be an ISO date string")
     try:
         date.fromisoformat(value)
     except ValueError as exc:
@@ -260,11 +265,6 @@ def authorize_publication(
 
 def save_finance_ledger(ledger: FinanceLedger, destination: str) -> str:
     """Atomically persist the ledger and its audit trail as UTF-8 JSON."""
-    import json
-    import os
-    import tempfile
-    from pathlib import Path
-
     if not isinstance(ledger, FinanceLedger):
         raise TypeError("ledger must be a FinanceLedger")
     if type(ledger.reinvest_available_pence) is not int or ledger.reinvest_available_pence < 0:
@@ -298,18 +298,15 @@ def save_finance_ledger(ledger: FinanceLedger, destination: str) -> str:
 
 def load_finance_ledger(source: str) -> FinanceLedger:
     """Load and reconcile the ledger; malformed or inconsistent state fails closed."""
-    import json
-    from pathlib import Path
-
     try:
         payload = json.loads(Path(source).read_text(encoding="utf-8"))
         ledger = FinanceLedger(**payload)
     except (OSError, json.JSONDecodeError, TypeError) as exc:
         raise ValueError("finance ledger is missing or invalid") from exc
     if not isinstance(ledger.receipts, list) or not isinstance(ledger.spends, list):
-        raise ValueError("finance ledger receipt/spend collections are invalid")
+        raise TypeError("finance ledger receipt/spend collections must be lists")
     if not isinstance(ledger.audit, list):
-        raise ValueError("finance ledger audit collection is invalid")
+        raise TypeError("finance ledger audit collection must be a list")
     receipt_ids = [item.get("receipt_id") for item in ledger.receipts if isinstance(item, dict)]
     spend_ids = [item.get("spend_id") for item in ledger.spends if isinstance(item, dict)]
     if len(receipt_ids) != len(ledger.receipts) or len(set(receipt_ids)) != len(receipt_ids):
