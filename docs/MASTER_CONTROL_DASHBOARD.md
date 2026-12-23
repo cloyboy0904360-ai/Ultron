@@ -44,7 +44,7 @@ No Shopify work is in scope. No unrelated legacy product missions are active.
 | --- | --- | --- |
 | Repository foundation and CI | VERIFIED historically on main | Existing CI/security checks have passed on prior commits; every new change must pass again |
 | Unified GTM pipeline | RUNNING | PR #129; source-traceable lifecycle model and evidence gates under review |
-| PR #129 checks | IN PROGRESS | Confirm latest CI and security results before acceptance |
+| PR #129 checks | VERIFIED ON CURRENT HEAD | CI, lint, full tests, repository policy validation and security workflow succeeded for commit `daa98559d42d4327e031672ff1ca8d61a4b42316` |
 | PR #128 free model and runtime gate | OPEN | Review and verify separately; do not enable AI or external delivery implicitly |
 | Four-agent runtime | NOT VERIFIED | Run one bounded smoke task through each core agent, inspect evidence and test stale-lease recovery |
 | Market/revenue schedules | IMPLEMENTED, LIVE EXECUTION NOT VERIFIED | Inspect latest scheduled runs and artifacts |
