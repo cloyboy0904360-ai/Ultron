@@ -1,0 +1,16 @@
+name: Security Workflow Smoke Test
+
+on:
+  push:
+    branches:
+      - 'feature/**'
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm workflow job graph
+        run: echo "Security workflow smoke test started."
