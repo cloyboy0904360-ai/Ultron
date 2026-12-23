@@ -202,3 +202,78 @@ def authorize_publication(
         }
     )
     return updated_audit
+
+
+def save_finance_ledger(ledger: FinanceLedger, destination: str) -> str:
+    """Atomically persist the ledger and its audit trail as UTF-8 JSON."""
+    import json
+    import os
+    import tempfile
+    from pathlib import Path
+
+    if not isinstance(ledger, FinanceLedger):
+        raise TypeError("ledger must be a FinanceLedger")
+    if type(ledger.reinvest_available_pence) is not int or ledger.reinvest_available_pence < 0:
+        raise ValueError("reinvestment balance must be non-negative integer pence")
+    if type(ledger.retained_pence) is not int or ledger.retained_pence < 0:
+        raise ValueError("retained balance must be non-negative integer pence")
+    payload = {
+        "receipts": ledger.receipts,
+        "spends": ledger.spends,
+        "audit": ledger.audit,
+        "reinvest_available_pence": ledger.reinvest_available_pence,
+        "retained_pence": ledger.retained_pence,
+    }
+    path = Path(destination)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_name = ""
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent, prefix=f".{path.name}.",
+            suffix=".tmp", delete=False,
+        ) as temporary:
+            temporary_name = temporary.name
+            json.dump(payload, temporary, ensure_ascii=False, indent=2, sort_keys=True)
+            temporary.write("\\n")
+        os.replace(temporary_name, path)
+    finally:
+        if temporary_name and os.path.exists(temporary_name):
+            os.unlink(temporary_name)
+    return str(path)
+
+
+def load_finance_ledger(source: str) -> FinanceLedger:
+    """Load and reconcile the ledger; malformed or inconsistent state fails closed."""
+    import json
+    from pathlib import Path
+
+    try:
+        payload = json.loads(Path(source).read_text(encoding="utf-8"))
+        ledger = FinanceLedger(**payload)
+    except (OSError, json.JSONDecodeError, TypeError) as exc:
+        raise ValueError("finance ledger is missing or invalid") from exc
+    if not isinstance(ledger.receipts, list) or not isinstance(ledger.spends, list):
+        raise ValueError("finance ledger receipt/spend collections are invalid")
+    if not isinstance(ledger.audit, list):
+        raise ValueError("finance ledger audit collection is invalid")
+    receipt_ids = [item.get("receipt_id") for item in ledger.receipts if isinstance(item, dict)]
+    spend_ids = [item.get("spend_id") for item in ledger.spends if isinstance(item, dict)]
+    if len(receipt_ids) != len(ledger.receipts) or len(set(receipt_ids)) != len(receipt_ids):
+        raise ValueError("finance ledger contains invalid or duplicate receipts")
+    if len(spend_ids) != len(ledger.spends) or len(set(spend_ids)) != len(spend_ids):
+        raise ValueError("finance ledger contains invalid or duplicate spends")
+    for balance in (ledger.reinvest_available_pence, ledger.retained_pence):
+        if type(balance) is not int or balance < 0:
+            raise ValueError("finance ledger balances must be non-negative integer pence")
+    receipt_reinvested = sum(item.get("reinvestment_pence", -1) for item in ledger.receipts)
+    receipt_retained = sum(item.get("retained_pence", -1) for item in ledger.receipts)
+    spend_total = sum(item.get("amount_pence", -1) for item in ledger.spends)
+    if any(type(value) is not int or value < 0 for value in (receipt_reinvested, receipt_retained, spend_total)):
+        raise ValueError("finance ledger contains invalid monetary values")
+    if receipt_reinvested - spend_total != ledger.reinvest_available_pence:
+        raise ValueError("finance ledger reinvestment balance does not reconcile")
+    if receipt_retained != ledger.retained_pence:
+        raise ValueError("finance ledger retained balance does not reconcile")
+    if len(ledger.audit) < len(ledger.receipts) + len(ledger.spends):
+        raise ValueError("finance ledger audit trail is incomplete")
+    return ledger
