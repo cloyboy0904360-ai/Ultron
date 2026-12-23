@@ -205,6 +205,7 @@ def test_send_heartbeat_stops_after_bounded_transient_retries(monkeypatch):
 def test_send_heartbeat_retries_server_http_error(monkeypatch):
     from urllib.error import HTTPError
 
+    monkeypatch.setenv("ULTRON_HEARTBEAT_ENABLED", "true")
     monkeypatch.setenv("ULTRON_HEARTBEAT_URL", "https://hook.eu1.make.com/test-secret")
 
     class Response:
