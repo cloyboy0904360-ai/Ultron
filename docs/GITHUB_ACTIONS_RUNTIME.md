@@ -37,6 +37,14 @@ Prepare a search brief for UK pet travel accessories.
 
 Label the issue `agent:seo` (an existing REVENUE capability label). The selected core agent must own the requested operation or the task fails closed.
 
+## Safe invocation defaults
+
+A worker invocation is a non-mutating dry run by default. It reads the eligible queue item and parses its task, then reports the agent, issue and operation without acquiring a lease, changing labels, adding comments, executing a handler, or calling an AI provider. Queue mutation and task execution require the explicit `--execute` flag. A dry run skips stale-lease recovery because recovery changes issue state.
+
+Make heartbeat delivery is disabled unless `ULTRON_HEARTBEAT_ENABLED=true` is explicitly configured. When disabled, the worker records `SKIPPED_DISABLED` and does not make an HTTP request, even if the webhook URL secret is present. The URL remains required and validated only when heartbeat delivery is explicitly enabled.
+
+AI remains independently gated by `ULTRON_AI_ENABLED`; keep it false until a separately approved provider configuration and cost verification.
+
 ## Queue lifecycle and evidence
 
 READY -> RUNNING -> VERIFIED. Missing evidence moves a task to BLOCKED; invalid input or an unallowlisted operation moves it to FAILED. Workers record a lease, attempt number, run ID, command metadata, result/failure JSON and timestamps in issue comments. Each core agent has its own concurrency group; retries are bounded. A stale lease may be reclaimed after 30 minutes.
@@ -54,6 +62,6 @@ GitHub Issues does not provide a transactional lease primitive. Workers therefor
 
 ## Verification gate
 
-The four-agent branch must pass `ruff check .`, `pytest -q` and `python scripts/validate_repository.py`. Then each core agent must complete one controlled smoke task and leave structured evidence. Scheduled recurrence, lease recovery under contention, Make heartbeat delivery and live commerce integrations remain separate acceptance gates.
+The four-agent branch must pass `ruff check .`, `pytest -q` and `python scripts/validate_repository.py`. Verify dry-run mode first for each core agent and confirm that issue labels and comments remain unchanged. Only after explicit approval may a separate controlled execution test be considered. Scheduled recurrence, lease recovery under contention, Make heartbeat delivery and live commerce integrations remain separate acceptance gates.
 
 The handlers are deterministic operations, not general-purpose LLM agents. A fifteen-minute schedule is not proof of uninterrupted 24/7 availability. Production remains BLOCKED until every release gate is independently verified.

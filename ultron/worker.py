@@ -84,8 +84,9 @@ class AgentWorker:
                 self.queue.add_comment(issue["number"],
                     f"<!-- ULTRON_RECOVERY -->\nExpired {self.agent} lease reclaimed after {STALE_LEASE_MINUTES} minutes. No completion evidence was found.")
 
-    def run_once(self) -> dict[str, Any]:
-        self._recover_stale_leases()
+    def run_once(self, dry_run: bool = True) -> dict[str, Any]:
+        if not dry_run:
+            self._recover_stale_leases()
         issues = self.queue.list_issues(self.agent, "ready")
         if not issues:
             return {"agent": self.agent, "status": "IDLE", "processed": 0}
@@ -94,20 +95,48 @@ class AgentWorker:
         comments = self.queue.comments(number)
         attempts = sum(1 for c in comments if "<!-- ULTRON_ATTEMPT " in c.get("body", ""))
         attempt = attempts + 1
-        if attempt > MAX_ATTEMPTS:
+        if not dry_run and attempt > MAX_ATTEMPTS:
             self.queue.set_status(issue, "failed")
             self.queue.add_comment(number, "ULTRON failed: maximum manual attempts exceeded.")
             return {"agent": self.agent, "status": "FAILED", "issue": number, "processed": 0}
 
         run_id = str(uuid.uuid4())
-        lease = {"agent": self.agent, "run_id": run_id, "attempt": attempt, "issued_at": utc_now().isoformat()}
-        self.queue.set_status(issue, "running")
-        self.queue.add_comment(number,
-            f"<!-- ULTRON_ATTEMPT {attempt} -->\n<!-- ULTRON_LEASE {json.dumps(lease, separators=(',', ':'))} -->\nULTRON {self.agent} acquired this task. Run: {run_id}.")
-
         try:
             command = parse_command(issue.get("body", ""))
             operation, task_input = parse_task(command.task)
+            if dry_run:
+                if operation == "ai_analysis":
+                    required_fields = {"profile_id", "prompt"}
+                    allowed_fields = required_fields | {"skill_id"}
+                    if not required_fields.issubset(task_input) or not set(task_input).issubset(
+                        allowed_fields
+                    ):
+                        raise ValueError(
+                            "ai_analysis input must contain profile_id and prompt, with optional skill_id"
+                        )
+                elif operation not in AGENT_OPERATIONS[self.agent]:
+                    raise PermissionError(
+                        f"{self.agent} is not permitted to execute {operation}"
+                    )
+                return {
+                    "agent": self.agent,
+                    "status": "DRY_RUN",
+                    "issue": number,
+                    "operation": operation,
+                    "queue_mutations": 0,
+                }
+
+            lease = {
+                "agent": self.agent, "run_id": run_id, "attempt": attempt,
+                "issued_at": utc_now().isoformat(),
+            }
+            self.queue.set_status(issue, "running")
+            self.queue.add_comment(
+                number,
+                f"<!-- ULTRON_ATTEMPT {attempt} -->\n"
+                f"<!-- ULTRON_LEASE {json.dumps(lease, separators=(',', ':'))} -->\n"
+                f"ULTRON {self.agent} acquired this task. Run: {run_id}.",
+            )
             if operation == "ai_analysis":
                 required_fields = {"profile_id", "prompt"}
                 allowed_fields = required_fields | {"skill_id"}
@@ -158,6 +187,14 @@ class AgentWorker:
             self.queue.set_status(issue, "verified" if result.status == "COMPLETED" else "blocked")
             return {"agent": self.agent, "status": result.status, "issue": number, "run_id": run_id}
         except (ValueError, TypeError, PermissionError, RuntimeError, GitHubAPIError) as exc:
+            if dry_run:
+                return {
+                    "agent": self.agent,
+                    "status": "FAILED",
+                    "issue": number,
+                    "error": str(exc)[:1000],
+                    "queue_mutations": 0,
+                }
             failure = {
                 "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
                 "status": "FAILED", "error_type": type(exc).__name__, "error": str(exc)[:1000],
@@ -170,8 +207,10 @@ class AgentWorker:
             return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
 
 
-def send_heartbeat(result: dict[str, Any], agent: str) -> None:
-    """Report one core-agent run to the central Make webhook."""
+def send_heartbeat(result: dict[str, Any], agent: str) -> dict[str, str]:
+    """Report a run only when the Make webhook has been explicitly enabled."""
+    if os.environ.get("ULTRON_HEARTBEAT_ENABLED", "").lower() != "true":
+        return {"status": "SKIPPED_DISABLED"}
     endpoint = os.environ.get("ULTRON_HEARTBEAT_URL", "").strip()
     if not endpoint:
         raise RuntimeError("ULTRON_HEARTBEAT_URL secret is not configured")
@@ -198,7 +237,7 @@ def send_heartbeat(result: dict[str, Any], agent: str) -> None:
             with urllib.request.urlopen(request, timeout=10) as response:
                 if response.status < 200 or response.status >= 300:
                     raise RuntimeError(f"heartbeat endpoint returned HTTP {response.status}")
-                return
+                return {"status": "SENT"}
         except urllib.error.HTTPError as exc:
             if exc.code not in (408, 429) and not 500 <= exc.code <= 599:
                 raise RuntimeError(f"heartbeat endpoint returned HTTP {exc.code}") from None
@@ -216,13 +255,20 @@ def send_heartbeat(result: dict[str, Any], agent: str) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--agent", required=True)
+    parser.add_argument(
+        "--execute", action="store_true",
+        help="perform queue updates and task execution; default is non-mutating dry-run",
+    )
     args = parser.parse_args()
     try:
-        result = AgentWorker(args.agent, GitHubQueue.from_environment()).run_once()
+        result = AgentWorker(args.agent, GitHubQueue.from_environment()).run_once(
+            dry_run=not args.execute
+        )
     except (GitHubAPIError, ValueError, TypeError, PermissionError) as exc:
         result = {"agent": args.agent.upper(), "status": "FAILED", "error": str(exc)[:1000]}
     try:
-        send_heartbeat(result, args.agent)
+        heartbeat = send_heartbeat(result, args.agent)
+        result["heartbeat"] = heartbeat["status"]
     except (OSError, RuntimeError, ValueError) as exc:
         print(json.dumps({"agent": args.agent.upper(), "status": "HEARTBEAT_FAILED", "error": str(exc)[:500]}))
         return 2
