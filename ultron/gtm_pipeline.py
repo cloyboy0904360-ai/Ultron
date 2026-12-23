@@ -14,6 +14,8 @@ from datetime import date
 from pathlib import Path
 from typing import Final
 from urllib.parse import urlparse
+
+
 STAGES: Final[frozenset[str]] = frozenset(
     {
         "RESEARCH",
