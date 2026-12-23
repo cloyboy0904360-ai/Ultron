@@ -144,3 +144,79 @@ def test_run_analysis_rejects_direct_personal_contact_data(monkeypatch):
     monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
     with pytest.raises(ValueError, match="personal contact data"):
         run_analysis("REVENUE", "nova", "Contact brian@example.com for details")
+
+
+def test_load_skill_reads_only_allowlisted_skill_from_skills_root(tmp_path, monkeypatch):
+    from ultron import ai_adapter
+
+    skill = tmp_path / "lead-research-assistant" / "SKILL.md"
+    skill.parent.mkdir()
+    skill.write_text("Approved skill instructions", encoding="utf-8")
+    monkeypatch.setattr(ai_adapter, "SKILLS_ROOT", tmp_path)
+
+    assert ai_adapter.load_skill("lead-research-assistant") == "Approved skill instructions"
+
+
+def test_load_skill_rejects_unknown_and_path_traversal_ids():
+    from ultron.ai_adapter import load_skill
+
+    for skill_id in ("unknown", "../secrets", "../../config/agents/profiles.json"):
+        with pytest.raises(ValueError, match="not allowlisted"):
+            load_skill(skill_id)
+
+
+def test_load_skill_rejects_oversized_skill(tmp_path, monkeypatch):
+    from ultron import ai_adapter
+
+    skill = tmp_path / "lead-research-assistant" / "SKILL.md"
+    skill.parent.mkdir()
+    skill.write_text("x" * (ai_adapter.MAX_SKILL_CHARS + 1), encoding="utf-8")
+    monkeypatch.setattr(ai_adapter, "SKILLS_ROOT", tmp_path)
+
+    with pytest.raises(ValueError, match="size limit"):
+        ai_adapter.load_skill("lead-research-assistant")
+
+
+def test_run_analysis_injects_authorised_skill_into_system_prompt(monkeypatch):
+    from unittest.mock import patch
+
+    from ultron.ai_adapter import run_analysis
+
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("ULTRON_OPENROUTER_FREE_MODELS", "provider/model:free")
+    catalogue = {"data": [
+        {"id": "provider/model:free", "pricing": {"prompt": "0", "completion": "0"}}
+    ]}
+    completion = {"choices": [{"message": {"content": (
+        '{"summary":"Summary","findings":[],"next_steps":[],"limitations":[]}'
+    )}}]}
+    with patch("ultron.ai_adapter.load_skill", return_value="Use evidence, draft only.") as loader, patch(
+        "ultron.ai_adapter._request_json", side_effect=[catalogue, completion]
+    ) as request:
+        result = run_analysis(
+            "REVENUE", "nova", "Research a legitimate UK opportunity",
+            skill_id="lead-research-assistant",
+        )
+
+    loader.assert_called_once_with("lead-research-assistant")
+    system_prompt = request.call_args_list[1].args[2]["messages"][0]["content"]
+    assert "Use evidence, draft only." in system_prompt
+    assert result["external_actions_performed"] is False
+
+
+def test_run_analysis_rejects_skill_outside_agent_scope_before_network(monkeypatch):
+    from unittest.mock import patch
+
+    from ultron.ai_adapter import run_analysis
+
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    with patch("ultron.ai_adapter._request_json") as request, pytest.raises(
+        PermissionError, match="not authorised"
+    ):
+        run_analysis(
+            "FINANCE_CONTROL", "finance", "Review a hypothetical budget",
+            skill_id="lead-research-assistant",
+        )
+
+    request.assert_not_called()

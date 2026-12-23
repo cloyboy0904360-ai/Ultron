@@ -109,12 +109,29 @@ class AgentWorker:
             command = parse_command(issue.get("body", ""))
             operation, task_input = parse_task(command.task)
             if operation == "ai_analysis":
-                if set(task_input) != {"profile_id", "prompt"}:
-                    raise ValueError("ai_analysis input must contain exactly profile_id and prompt")
+                required_fields = {"profile_id", "prompt"}
+                allowed_fields = required_fields | {"skill_id"}
+                if not required_fields.issubset(task_input) or not set(task_input).issubset(
+                    allowed_fields
+                ):
+                    raise ValueError(
+                        "ai_analysis input must contain profile_id and prompt, with optional skill_id"
+                    )
+                skill_id = task_input.get("skill_id")
+                if "skill_id" in task_input and (
+                    not isinstance(skill_id, str) or not skill_id.strip()
+                ):
+                    raise ValueError("skill_id must be a non-empty string")
+                analysis = run_analysis(
+                    self.agent,
+                    task_input["profile_id"],
+                    task_input["prompt"],
+                    **({"skill_id": skill_id} if skill_id is not None else {}),
+                )
                 result = TaskResult(
                     operation=operation,
                     status="NOT_VERIFIED",
-                    output=run_analysis(self.agent, task_input["profile_id"], task_input["prompt"]),
+                    output=analysis,
                 )
             else:
                 result = execute_task(self.agent, operation, task_input)

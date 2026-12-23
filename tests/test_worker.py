@@ -257,3 +257,34 @@ def test_ai_analysis_rejects_unknown_input_fields():
     result = AgentWorker("FINANCE_CONTROL", queue).run_once()
     assert result["status"] == "FAILED"
     assert queue.issue_status == "failed"
+
+
+def test_worker_passes_allowlisted_skill_id_to_ai_adapter():
+    queue = FakeQueue()
+    queue.issue["labels"] = [{"name": "agent:nova"}, {"name": "status:ready"}]
+    queue.list_issues = lambda agent, status: (
+        [queue.issue] if agent == "REVENUE" and status == queue.issue_status else []
+    )
+    prompt = "Research UK service-business prospects"
+    queue.issue["body"] = (
+        FENCE + "ultron-task\n"
+        + json.dumps({"operation": "ai_analysis", "input": {
+            "profile_id": "nova", "prompt": prompt,
+            "skill_id": "lead-research-assistant",
+        }})
+        + "\n" + FENCE
+    )
+    ai_result = {
+        "summary": "Prospect research summary", "findings": [],
+        "next_steps": [], "limitations": ["Not independently verified"],
+        "status": "NOT_VERIFIED", "external_actions_performed": False,
+    }
+
+    with patch("ultron.worker.run_analysis", return_value=ai_result) as analyse:
+        result = AgentWorker("REVENUE", queue).run_once()
+
+    analyse.assert_called_once_with(
+        "REVENUE", "nova", prompt, skill_id="lead-research-assistant"
+    )
+    assert result["status"] == "NOT_VERIFIED"
+    assert queue.issue_status == "blocked"
