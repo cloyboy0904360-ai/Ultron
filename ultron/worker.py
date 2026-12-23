@@ -266,7 +266,7 @@ def send_heartbeat(result: dict[str, Any], agent: str) -> dict[str, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--agent", required=True)
+    parser.add_argument("--agent")
     parser.add_argument(
         "--execute", action="store_true",
         help="perform queue updates and task execution; default is non-mutating dry-run",
@@ -284,6 +284,8 @@ def main() -> int:
             **dry_result.output,
         }, ensure_ascii=False))
         return 0 if dry_result.status == "COMPLETED" else 1
+    if not args.agent:
+        parser.error("--agent is required unless --controls-dry-run is used")
     try:
         result = AgentWorker(args.agent, GitHubQueue.from_environment()).run_once(
             dry_run=not args.execute
