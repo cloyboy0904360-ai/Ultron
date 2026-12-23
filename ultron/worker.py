@@ -118,6 +118,16 @@ class AgentWorker:
                     raise PermissionError(
                         f"{self.agent} is not permitted to execute {operation}"
                     )
+                if operation == "operational_controls_dry_run":
+                    dry_result = execute_task(self.agent, operation, task_input)
+                    return {
+                        "agent": self.agent,
+                        "status": "DRY_RUN",
+                        "issue": number,
+                        "operation": operation,
+                        "controls": dry_result.output,
+                        "queue_mutations": 0,
+                    }
                 return {
                     "agent": self.agent,
                     "status": "DRY_RUN",
@@ -209,6 +219,8 @@ class AgentWorker:
 
 def send_heartbeat(result: dict[str, Any], agent: str) -> dict[str, str]:
     """Report a run only when the Make webhook has been explicitly enabled."""
+    if str(result.get("status", "")).upper() == "DRY_RUN":
+        return {"status": "SKIPPED_DRY_RUN"}
     if os.environ.get("ULTRON_HEARTBEAT_ENABLED", "").lower() != "true":
         return {"status": "SKIPPED_DISABLED"}
     endpoint = os.environ.get("ULTRON_HEARTBEAT_URL", "").strip()
@@ -254,12 +266,26 @@ def send_heartbeat(result: dict[str, Any], agent: str) -> dict[str, str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--agent", required=True)
+    parser.add_argument("--agent")
     parser.add_argument(
         "--execute", action="store_true",
         help="perform queue updates and task execution; default is non-mutating dry-run",
     )
+    parser.add_argument(
+        "--controls-dry-run", action="store_true",
+        help="exercise finance and publishing controls with synthetic data only; no network or writes",
+    )
     args = parser.parse_args()
+    if args.controls_dry_run:
+        dry_result = execute_task("FINANCE_CONTROL", "operational_controls_dry_run", {})
+        print(json.dumps({
+            "agent": "FINANCE_CONTROL",
+            "status": "DRY_RUN",
+            **dry_result.output,
+        }, ensure_ascii=False))
+        return 0 if dry_result.status == "COMPLETED" else 1
+    if not args.agent:
+        parser.error("--agent is required unless --controls-dry-run is used")
     try:
         result = AgentWorker(args.agent, GitHubQueue.from_environment()).run_once(
             dry_run=not args.execute

@@ -34,5 +34,8 @@ jobs:
       - name: Run tests
         run: pytest -q
 
+      - name: Run isolated finance and publishing controls dry-run
+        run: python -m ultron.worker --controls-dry-run
+
       - name: Validate repository policies
         run: python scripts/validate_repository.py

@@ -1,0 +1,31 @@
+name: AIRWISE UK GTM Pipeline Report
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 8 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package
+        run: pip install -e .
+      - name: Generate pipeline report
+        run: python scripts/run_gtm_pipeline_report.py
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: airwise-gtm-pipeline-${{ github.run_id }}
+          path: reports/gtm-pipeline.md
+          retention-days: 14
