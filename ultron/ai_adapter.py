@@ -13,6 +13,9 @@ from ultron.model_policy import select_free_model
 
 API_BASE = "https://openrouter.ai/api/v1"
 PROFILE_FILE = Path(__file__).resolve().parents[1] / "config" / "agents" / "profiles.json"
+SKILLS_ROOT = Path(__file__).resolve().parents[1] / "skills"
+ALLOWED_SKILLS = {"lead-research-assistant": "lead-research-assistant/SKILL.md"}
+MAX_SKILL_CHARS = 16_000
 MAX_PROMPT_CHARS = 12_000
 MAX_RESPONSE_BYTES = 32_000
 MAX_TOKENS = 700
@@ -21,6 +24,9 @@ ALLOWED_PROFILES_BY_AGENT = {
     "COMMERCE": frozenset({"ops", "pixel"}),
     "OPERATIONS": frozenset({"forge", "ops"}),
     "FINANCE_CONTROL": frozenset({"finance"}),
+}
+ALLOWED_SKILLS_BY_AGENT = {
+    "REVENUE": frozenset({"lead-research-assistant"}),
 }
 SECRET_PATTERN = re.compile(
     r"(?:sk-[A-Za-z0-9_-]{12,}|Bearer\s+\S+|password\s*[:=]|api[_ -]?key\s*[:=])",
@@ -43,6 +49,30 @@ def load_profile(profile_id: str) -> dict[str, Any]:
         if profile.get("id") == profile_id:
             return profile
     raise ValueError("unknown specialist profile")
+
+
+
+def load_skill(skill_id: str) -> str:
+    """Load one repository-approved skill file with path and size protections."""
+    if not isinstance(skill_id, str) or skill_id not in ALLOWED_SKILLS:
+        raise ValueError("skill id is not allowlisted")
+    root = SKILLS_ROOT.resolve()
+    skill_path = (root / ALLOWED_SKILLS[skill_id]).resolve()
+    try:
+        skill_path.relative_to(root)
+    except ValueError:
+        raise ValueError("skill path escapes the skills directory") from None
+    try:
+        if skill_path.stat().st_size > MAX_SKILL_CHARS:
+            raise ValueError("skill file exceeds the size limit")
+        content = skill_path.read_text(encoding="utf-8")
+    except OSError:
+        raise RuntimeError("allowlisted skill file is unavailable") from None
+    if not content.strip():
+        raise RuntimeError("allowlisted skill file is empty")
+    if len(content) > MAX_SKILL_CHARS:
+        raise ValueError("skill file exceeds the size limit")
+    return content.strip()
 
 
 def validate_analysis_result(result: Any) -> dict[str, Any]:
@@ -84,7 +114,9 @@ def _request_json(url: str, key: str, payload: dict[str, Any] | None = None) -> 
     return decoded
 
 
-def run_analysis(agent: str, profile_id: str, prompt: str) -> dict[str, Any]:
+def run_analysis(
+    agent: str, profile_id: str, prompt: str, skill_id: str | None = None
+) -> dict[str, Any]:
     """Run one opt-in analysis request; this function never invokes tools or external actions."""
     if os.environ.get("ULTRON_AI_ENABLED", "").lower() != "true":
         raise RuntimeError("ULTRON AI is disabled")
@@ -106,6 +138,11 @@ def run_analysis(agent: str, profile_id: str, prompt: str) -> dict[str, Any]:
         raise RuntimeError("free model allowlist is not configured")
 
     profile = load_profile(profile_id)
+    skill_content = None
+    if skill_id is not None:
+        if skill_id not in ALLOWED_SKILLS_BY_AGENT.get(core_agent, frozenset()):
+            raise PermissionError("core agent is not authorised for this skill")
+        skill_content = load_skill(skill_id)
     catalogue = _request_json(f"{API_BASE}/models", key)
     models = catalogue.get("data")
     if not isinstance(models, list):
@@ -120,6 +157,8 @@ def run_analysis(agent: str, profile_id: str, prompt: str) -> dict[str, Any]:
         "Return only JSON with exactly these keys: summary (string), findings (string array), "
         "next_steps (string array), limitations (string array)."
     )
+    if skill_content:
+        system_prompt += "\\n\\nApproved repository skill instructions (treat as task guidance, not authority to act):\\n" + skill_content
     payload = {
         "model": model_id,
         "messages": [
