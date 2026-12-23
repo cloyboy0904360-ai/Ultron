@@ -1,0 +1,87 @@
+import pytest
+
+from ultron.gtm_pipeline import (
+    GTMRecord,
+    advance_record,
+    create_record,
+)
+
+
+def test_create_record_requires_traceable_source_and_starts_uncontacted():
+    record = create_record(
+        record_id="lead-001",
+        name="Example Plumbing",
+        kind="prospect",
+        source_url="https://example.com/contact",
+        source_checked="2026-12-23",
+        evidence="Public business contact page",
+        next_action="Verify service fit",
+    )
+    assert record.stage == "RESEARCH"
+    assert record.contacted is False
+    assert record.external_action_approved is False
+    assert record.settled_revenue_pence == 0
+
+
+def test_rejects_untraceable_or_non_https_source():
+    with pytest.raises(ValueError, match="https source"):
+        create_record(
+            record_id="lead-002",
+            name="Example",
+            kind="prospect",
+            source_url="http://example.com",
+            source_checked="2026-12-23",
+            evidence="Public page",
+            next_action="Review",
+        )
+
+
+def test_contact_stage_requires_explicit_approval():
+    record = create_record(
+        record_id="lead-003",
+        name="Example",
+        kind="prospect",
+        source_url="https://example.com",
+        source_checked="2026-12-23",
+        evidence="Public page",
+        next_action="Review",
+    )
+    with pytest.raises(PermissionError, match="approval"):
+        advance_record(record, "CONTACTED")
+
+
+def test_customer_win_requires_settled_revenue_evidence():
+    record = create_record(
+        record_id="lead-004",
+        name="Example",
+        kind="service",
+        source_url="https://example.com",
+        source_checked="2026-12-23",
+        evidence="Buyer discovery notes",
+        next_action="Prepare offer",
+    )
+    with pytest.raises(ValueError, match="settled payment"):
+        advance_record(record, "WON")
+
+
+def test_approved_contact_and_won_require_evidence():
+    record = create_record(
+        record_id="lead-005",
+        name="Example",
+        kind="prospect",
+        source_url="https://example.com",
+        source_checked="2026-12-23",
+        evidence="Public page",
+        next_action="Review",
+    )
+    approved = advance_record(record, "APPROVED_TO_CONTACT", approval_reference="approval-123")
+    contacted = advance_record(approved, "CONTACTED", evidence="Contact sent by owner")
+    won = advance_record(
+        contacted,
+        "WON",
+        evidence="Provider settlement reference PAY-123",
+        settled_revenue_pence=12500,
+    )
+    assert contacted.contacted is True
+    assert won.stage == "WON"
+    assert won.settled_revenue_pence == 12500
