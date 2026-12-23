@@ -41,7 +41,8 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           ULTRON_HEARTBEAT_URL: ${{ secrets.ULTRON_HEARTBEAT_URL }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS }}
+          ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS || 'nvidia/nemotron-3.5-lightning:free' }}
+          ULTRON_HEARTBEAT_ENABLED: ${{ vars.ULTRON_HEARTBEAT_ENABLED || 'false' }}
           ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
           ULTRON_AGENT_LABEL: ${{ github.event.label.name }}
         run: |
@@ -80,7 +81,8 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           ULTRON_HEARTBEAT_URL: ${{ secrets.ULTRON_HEARTBEAT_URL }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS }}
+          ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS || 'nvidia/nemotron-3.5-lightning:free' }}
+          ULTRON_HEARTBEAT_ENABLED: ${{ vars.ULTRON_HEARTBEAT_ENABLED || 'false' }}
           ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
           ULTRON_AGENT: ${{ matrix.agent }}
         run: python -m ultron.worker --agent "$ULTRON_AGENT"
