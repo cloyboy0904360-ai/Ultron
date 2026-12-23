@@ -6,16 +6,14 @@ connected, platform-compliant adapter.
 """
 from __future__ import annotations
 
+import json
+import os
+import tempfile
 from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import Any, Final
-
-import json
-import os
-import tempfile
-
 
 REINVESTMENT_BASIS_POINTS: Final[int] = 5_000
 APPROVED_CHANNELS: Final[frozenset[str]] = frozenset(
@@ -62,7 +60,7 @@ def _validate_ledger(ledger: FinanceLedger) -> None:
     if not isinstance(ledger, FinanceLedger):
         raise TypeError("ledger must be a FinanceLedger")
     if not isinstance(ledger.receipts, list) or not isinstance(ledger.spends, list):
-        raise ValueError("ledger receipt/spend collections are invalid")
+        raise TypeError("ledger receipt/spend collections must be lists")
     receipt_ids = [item.get("receipt_id") for item in ledger.receipts if isinstance(item, dict)]
     spend_ids = [item.get("spend_id") for item in ledger.spends if isinstance(item, dict)]
     if len(receipt_ids) != len(ledger.receipts) or len(set(receipt_ids)) != len(receipt_ids):
@@ -70,7 +68,7 @@ def _validate_ledger(ledger: FinanceLedger) -> None:
     if len(spend_ids) != len(ledger.spends) or len(set(spend_ids)) != len(spend_ids):
         raise ValueError("ledger contains invalid or duplicate spends")
     if not isinstance(ledger.audit, list):
-        raise ValueError("ledger audit collection is invalid")
+        raise TypeError("ledger audit collection must be a list")
     reinvested = sum(item.get("reinvestment_pence", -1) for item in ledger.receipts)
     retained = sum(item.get("retained_pence", -1) for item in ledger.receipts)
     spent = sum(item.get("amount_pence", -1) for item in ledger.spends)
