@@ -16,6 +16,7 @@ def test_cleared_receipt_splits_exactly_fifty_fifty_and_is_audited():
         amount_pence=10001,
         evidence_reference="bank-settlement-001",
         received_on="2026-12-23",
+        cleared=True,
     )
     assert updated.reinvest_available_pence == 5000
     assert updated.retained_pence == 5001
@@ -43,6 +44,7 @@ def test_duplicate_receipt_cannot_be_counted_twice():
         "amount_pence": 10000,
         "evidence_reference": "settlement-dup",
         "received_on": "2026-12-23",
+        "cleared": True,
     }
     ledger = record_cleared_receipt(ledger, **args)
     with pytest.raises(ValueError, match="duplicate"):
@@ -56,6 +58,7 @@ def test_spend_cannot_exceed_reinvestment_balance_or_touch_retained_funds():
         amount_pence=10000,
         evidence_reference="bank-002",
         received_on="2026-12-23",
+        cleared=True,
     )
     with pytest.raises(PermissionError, match="available reinvestment"):
         record_spend(
@@ -75,6 +78,7 @@ def test_spend_rejects_personal_funds_borrowing_and_recurring_commitments():
         amount_pence=20000,
         evidence_reference="bank-003",
         received_on="2026-12-23",
+        cleared=True,
     )
     for kwargs in (
         {"funding_source": "personal"},
@@ -133,6 +137,7 @@ def test_spend_and_publication_audit_records_are_append_only():
         amount_pence=10000,
         evidence_reference="bank-004",
         received_on="2026-12-23",
+        cleared=True,
     )
     spent = record_spend(
         ledger,
@@ -156,6 +161,7 @@ def test_finance_ledger_persists_and_reconciles_balances_and_audit(tmp_path):
         amount_pence=10100,
         evidence_reference="settlement-101",
         received_on="2026-12-23",
+        cleared=True,
     )
     ledger = record_spend(
         ledger,
@@ -176,6 +182,7 @@ def test_duplicate_spend_is_rejected_and_original_snapshot_is_unchanged():
         amount_pence=10000,
         evidence_reference="settlement-dup-spend",
         received_on="2026-12-23",
+        cleared=True,
     )
     kwargs = {
         "spend_id": "same-spend",
