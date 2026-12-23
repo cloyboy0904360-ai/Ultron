@@ -95,17 +95,12 @@ class AgentWorker:
         comments = self.queue.comments(number)
         attempts = sum(1 for c in comments if "<!-- ULTRON_ATTEMPT " in c.get("body", ""))
         attempt = attempts + 1
-        if attempt > MAX_ATTEMPTS:
+        if not dry_run and attempt > MAX_ATTEMPTS:
             self.queue.set_status(issue, "failed")
             self.queue.add_comment(number, "ULTRON failed: maximum manual attempts exceeded.")
             return {"agent": self.agent, "status": "FAILED", "issue": number, "processed": 0}
 
         run_id = str(uuid.uuid4())
-        lease = {"agent": self.agent, "run_id": run_id, "attempt": attempt, "issued_at": utc_now().isoformat()}
-        self.queue.set_status(issue, "running")
-        self.queue.add_comment(number,
-            f"<!-- ULTRON_ATTEMPT {attempt} -->\n<!-- ULTRON_LEASE {json.dumps(lease, separators=(',', ':'))} -->\nULTRON {self.agent} acquired this task. Run: {run_id}.")
-
         try:
             command = parse_command(issue.get("body", ""))
             operation, task_input = parse_task(command.task)
@@ -130,6 +125,18 @@ class AgentWorker:
                     "operation": operation,
                     "queue_mutations": 0,
                 }
+
+            lease = {
+                "agent": self.agent, "run_id": run_id, "attempt": attempt,
+                "issued_at": utc_now().isoformat(),
+            }
+            self.queue.set_status(issue, "running")
+            self.queue.add_comment(
+                number,
+                f"<!-- ULTRON_ATTEMPT {attempt} -->\\n"
+                f"<!-- ULTRON_LEASE {json.dumps(lease, separators=(',', ':'))} -->\\n"
+                f"ULTRON {self.agent} acquired this task. Run: {run_id}.",
+            )
             if operation == "ai_analysis":
                 required_fields = {"profile_id", "prompt"}
                 allowed_fields = required_fields | {"skill_id"}
@@ -180,6 +187,14 @@ class AgentWorker:
             self.queue.set_status(issue, "verified" if result.status == "COMPLETED" else "blocked")
             return {"agent": self.agent, "status": result.status, "issue": number, "run_id": run_id}
         except (ValueError, TypeError, PermissionError, RuntimeError, GitHubAPIError) as exc:
+            if dry_run:
+                return {
+                    "agent": self.agent,
+                    "status": "FAILED",
+                    "issue": number,
+                    "error": str(exc)[:1000],
+                    "queue_mutations": 0,
+                }
             failure = {
                 "agent": self.agent, "issue": number, "run_id": run_id, "attempt": attempt,
                 "status": "FAILED", "error_type": type(exc).__name__, "error": str(exc)[:1000],
