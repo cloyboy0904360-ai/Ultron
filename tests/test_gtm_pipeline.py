@@ -1,10 +1,6 @@
 import pytest
 
-from ultron.gtm_pipeline import (
-    GTMRecord,
-    advance_record,
-    create_record,
-)
+from ultron.gtm_pipeline import advance_record, create_record
 
 
 def test_create_record_requires_traceable_source_and_starts_uncontacted():
