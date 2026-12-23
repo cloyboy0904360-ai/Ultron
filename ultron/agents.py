@@ -30,7 +30,7 @@ AGENT_OPERATIONS: dict[str, frozenset[str]] = {
         "workflow_readiness_check",
     }),
     "FINANCE_CONTROL": frozenset({
-        "calculate_margin", "security_gate", "summarise_kpis",
+        "calculate_margin", "security_gate", "summarise_kpis", "operational_controls_dry_run",
     }),
 }
 
@@ -115,6 +115,74 @@ def execute_task(agent: str, operation: str, data: dict[str, Any]) -> TaskResult
             "missing_evidence": missing, "dispatch_performed": False,
         }
         return TaskResult(operation, "COMPLETED" if not missing else "BLOCKED", output)
+    elif operation == "operational_controls_dry_run":
+        from ultron.finance_controls import (
+            FinanceLedger,
+            authorize_publication,
+            record_cleared_receipt,
+            record_spend,
+        )
+
+        simulated_ledger = record_cleared_receipt(
+            FinanceLedger(),
+            receipt_id="DRY-RUN-ONLY",
+            amount_pence=10_000,
+            evidence_reference="SYNTHETIC-NOT-A-REAL-RECEIPT",
+            received_on="2026-12-23",
+            cleared=True,
+        )
+        overspend_blocked = False
+        try:
+            record_spend(
+                simulated_ledger,
+                spend_id="DRY-RUN-OVESPEND",
+                amount_pence=5_001,
+                purpose="synthetic overspend test",
+                evidence_reference="SYNTHETIC-NOT-A-REAL-EXPENSE",
+                spent_on="2026-12-23",
+            )
+        except PermissionError:
+            overspend_blocked = True
+
+        publication_audit = authorize_publication(
+            channel="youtube",
+            content_id="DRY-RUN-SYNTHETIC-AFFILIATE-CONTENT",
+            compliant=True,
+            affiliate=True,
+            ad_disclosure=True,
+            public_identity="AIRWISE UK",
+            audit=[],
+        )
+        undisclosed_affiliate_blocked = False
+        try:
+            authorize_publication(
+                channel="youtube",
+                content_id="DRY-RUN-UNDISCLOSED-AFFILIATE",
+                compliant=True,
+                affiliate=True,
+                ad_disclosure=False,
+                public_identity="AIRWISE UK",
+                audit=[],
+            )
+        except PermissionError:
+            undisclosed_affiliate_blocked = True
+
+        output = {
+            "simulation_only": True,
+            "synthetic_receipt_pence": 10_000,
+            "reinvestment_available_pence": simulated_ledger.reinvest_available_pence,
+            "retained_pence": simulated_ledger.retained_pence,
+            "overspend_blocked": overspend_blocked,
+            "approved_publication_authorized": bool(publication_audit),
+            "undisclosed_affiliate_blocked": undisclosed_affiliate_blocked,
+            "audit_events": [item["event"] for item in simulated_ledger.audit] +
+            [item["event"] for item in publication_audit],
+            "actual_spend": False,
+            "actual_publication": False,
+            "ledger_persisted": False,
+            "external_actions_performed": False,
+        }
+        return TaskResult(operation, "COMPLETED", output)
     elif operation == "calculate_margin":
         amounts = ("revenue_pence", "cost_pence", "fees_pence")
         revenue, cost, fees = _required_amounts(data, amounts)
