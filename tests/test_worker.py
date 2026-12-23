@@ -326,9 +326,9 @@ def test_send_heartbeat_is_disabled_by_default_even_when_url_exists(monkeypatch)
 def test_worker_controls_dry_run_executes_policy_without_queue_writes():
     queue = FakeQueue()
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "operational_controls_dry_run", "input": {}})
-        + "\\n" + FENCE
+        + "\n" + FENCE
     )
     result = AgentWorker("FINANCE_CONTROL", queue).run_once(dry_run=True)
     assert result["status"] == "DRY_RUN"
