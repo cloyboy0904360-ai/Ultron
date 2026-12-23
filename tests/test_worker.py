@@ -267,12 +267,12 @@ def test_worker_passes_allowlisted_skill_id_to_ai_adapter():
     )
     prompt = "Research UK service-business prospects"
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "ai_analysis", "input": {
             "profile_id": "nova", "prompt": prompt,
             "skill_id": "lead-research-assistant",
         }})
-        + "\\n" + FENCE
+        + "\n" + FENCE
     )
     ai_result = {
         "summary": "Prospect research summary", "findings": [],
