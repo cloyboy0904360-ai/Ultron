@@ -38,12 +38,12 @@ def test_pending_or_unverified_receipts_cannot_fund_spending():
 
 def test_duplicate_receipt_cannot_be_counted_twice():
     ledger = FinanceLedger()
-    args = dict(
-        receipt_id="receipt-dup",
-        amount_pence=10000,
-        evidence_reference="settlement-dup",
-        received_on="2026-12-23",
-    )
+    args = {
+        "receipt_id": "receipt-dup",
+        "amount_pence": 10000,
+        "evidence_reference": "settlement-dup",
+        "received_on": "2026-12-23",
+    }
     ledger = record_cleared_receipt(ledger, **args)
     with pytest.raises(ValueError, match="duplicate"):
         record_cleared_receipt(ledger, **args)
@@ -177,13 +177,13 @@ def test_duplicate_spend_is_rejected_and_original_snapshot_is_unchanged():
         evidence_reference="settlement-dup-spend",
         received_on="2026-12-23",
     )
-    kwargs = dict(
-        spend_id="same-spend",
-        amount_pence=100,
-        purpose="one-off asset",
-        evidence_reference="expense-ref",
-        spent_on="2026-12-23",
-    )
+    kwargs = {
+        "spend_id": "same-spend",
+        "amount_pence": 100,
+        "purpose": "one-off asset",
+        "evidence_reference": "expense-ref",
+        "spent_on": "2026-12-23",
+    }
     spent = record_spend(ledger, **kwargs)
     with pytest.raises(ValueError, match="duplicate"):
         record_spend(spent, **kwargs)
