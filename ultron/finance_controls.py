@@ -92,7 +92,7 @@ def record_cleared_receipt(
     amount_pence: int,
     evidence_reference: str,
     received_on: str,
-    cleared: bool = True,
+    cleared: bool,
 ) -> FinanceLedger:
     """Allocate only evidenced, cleared receipts: 50% reinvestment, 50% retained.
 
