@@ -145,3 +145,47 @@ def test_spend_and_publication_audit_records_are_append_only():
     assert spent.reinvest_available_pence == 4000
     assert spent.audit[-1]["event"] == "spend_recorded"
     assert len(spent.audit) == len(ledger.audit) + 1
+
+
+def test_finance_ledger_persists_and_reconciles_balances_and_audit(tmp_path):
+    from ultron.finance_controls import load_finance_ledger, save_finance_ledger
+
+    ledger = record_cleared_receipt(
+        FinanceLedger(),
+        receipt_id="persist-001",
+        amount_pence=10100,
+        evidence_reference="settlement-101",
+        received_on="2026-12-23",
+    )
+    ledger = record_spend(
+        ledger,
+        spend_id="persist-spend-001",
+        amount_pence=500,
+        purpose="one-off campaign asset",
+        evidence_reference="expense-500",
+        spent_on="2026-12-23",
+    )
+    path = save_finance_ledger(ledger, str(tmp_path / "finance" / "ledger.json"))
+    assert load_finance_ledger(path) == ledger
+
+
+def test_duplicate_spend_is_rejected_and_original_snapshot_is_unchanged():
+    ledger = record_cleared_receipt(
+        FinanceLedger(),
+        receipt_id="spend-dup-receipt",
+        amount_pence=10000,
+        evidence_reference="settlement-dup-spend",
+        received_on="2026-12-23",
+    )
+    kwargs = dict(
+        spend_id="same-spend",
+        amount_pence=100,
+        purpose="one-off asset",
+        evidence_reference="expense-ref",
+        spent_on="2026-12-23",
+    )
+    spent = record_spend(ledger, **kwargs)
+    with pytest.raises(ValueError, match="duplicate"):
+        record_spend(spent, **kwargs)
+    assert ledger.reinvest_available_pence == 5000
+    assert len(ledger.spends) == 0
