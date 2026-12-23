@@ -6,15 +6,14 @@ settled-revenue evidence supplied by an authorised operator.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, replace
 import json
 import os
-from pathlib import Path
 import tempfile
+from dataclasses import asdict, dataclass, replace
 from datetime import date
+from pathlib import Path
 from typing import Final
 from urllib.parse import urlparse
-
 STAGES: Final[frozenset[str]] = frozenset(
     {
         "RESEARCH",
