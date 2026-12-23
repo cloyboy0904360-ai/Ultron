@@ -52,6 +52,34 @@ def _audit(ledger: FinanceLedger, event: str, **details: Any) -> None:
     ledger.audit.append({"event": event, **details})
 
 
+def _validate_ledger(ledger: FinanceLedger) -> None:
+    """Reject forged, duplicated or internally inconsistent ledger snapshots."""
+    if not isinstance(ledger, FinanceLedger):
+        raise TypeError("ledger must be a FinanceLedger")
+    if not isinstance(ledger.receipts, list) or not isinstance(ledger.spends, list):
+        raise ValueError("ledger receipt/spend collections are invalid")
+    receipt_ids = [item.get("receipt_id") for item in ledger.receipts if isinstance(item, dict)]
+    spend_ids = [item.get("spend_id") for item in ledger.spends if isinstance(item, dict)]
+    if len(receipt_ids) != len(ledger.receipts) or len(set(receipt_ids)) != len(receipt_ids):
+        raise ValueError("ledger contains invalid or duplicate receipts")
+    if len(spend_ids) != len(ledger.spends) or len(set(spend_ids)) != len(spend_ids):
+        raise ValueError("ledger contains invalid or duplicate spends")
+    if not isinstance(ledger.audit, list):
+        raise ValueError("ledger audit collection is invalid")
+    reinvested = sum(item.get("reinvestment_pence", -1) for item in ledger.receipts)
+    retained = sum(item.get("retained_pence", -1) for item in ledger.receipts)
+    spent = sum(item.get("amount_pence", -1) for item in ledger.spends)
+    values = (reinvested, retained, spent, ledger.reinvest_available_pence, ledger.retained_pence)
+    if any(type(value) is not int or value < 0 for value in values):
+        raise ValueError("ledger contains invalid monetary values")
+    if reinvested - spent != ledger.reinvest_available_pence:
+        raise ValueError("ledger reinvestment balance does not reconcile")
+    if retained != ledger.retained_pence:
+        raise ValueError("ledger retained balance does not reconcile")
+    if len(ledger.audit) < len(ledger.receipts) + len(ledger.spends):
+        raise ValueError("ledger audit trail is incomplete")
+
+
 def record_cleared_receipt(
     ledger: FinanceLedger,
     *,
@@ -66,8 +94,7 @@ def record_cleared_receipt(
     Odd pennies are rounded down for reinvestment; the retained allocation gets
     the remainder, ensuring the two allocations always equal the receipt.
     """
-    if not isinstance(ledger, FinanceLedger):
-        raise TypeError("ledger must be a FinanceLedger")
+    _validate_ledger(ledger)
     if cleared is not True:
         raise ValueError("only cleared receipts can be allocated")
     receipt_id = str(receipt_id).strip()
@@ -119,8 +146,7 @@ def record_spend(
     recurring: bool = False,
 ) -> FinanceLedger:
     """Record a one-off spend only within the cleared reinvestment balance."""
-    if not isinstance(ledger, FinanceLedger):
-        raise TypeError("ledger must be a FinanceLedger")
+    _validate_ledger(ledger)
     spend_id = str(spend_id).strip()
     purpose = str(purpose).strip()
     evidence_reference = str(evidence_reference).strip()
