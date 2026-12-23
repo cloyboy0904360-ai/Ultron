@@ -288,7 +288,7 @@ def save_finance_ledger(ledger: FinanceLedger, destination: str) -> str:
         ) as temporary:
             temporary_name = temporary.name
             json.dump(payload, temporary, ensure_ascii=False, indent=2, sort_keys=True)
-            temporary.write("\\n")
+            temporary.write("\n")
         os.replace(temporary_name, path)
     finally:
         if temporary_name and os.path.exists(temporary_name):
