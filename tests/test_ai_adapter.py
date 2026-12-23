@@ -211,11 +211,12 @@ def test_run_analysis_rejects_skill_outside_agent_scope_before_network(monkeypat
     from ultron.ai_adapter import run_analysis
 
     monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
-    with patch("ultron.ai_adapter._request_json") as request:
-        with pytest.raises(PermissionError, match="not authorised"):
-            run_analysis(
-                "FINANCE_CONTROL", "finance", "Review a hypothetical budget",
-                skill_id="lead-research-assistant",
-            )
+    with patch("ultron.ai_adapter._request_json") as request, pytest.raises(
+        PermissionError, match="not authorised"
+    ):
+        run_analysis(
+            "FINANCE_CONTROL", "finance", "Review a hypothetical budget",
+            skill_id="lead-research-assistant",
+        )
 
     request.assert_not_called()
