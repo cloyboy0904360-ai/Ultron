@@ -133,8 +133,8 @@ class AgentWorker:
             self.queue.set_status(issue, "running")
             self.queue.add_comment(
                 number,
-                f"<!-- ULTRON_ATTEMPT {attempt} -->\\n"
-                f"<!-- ULTRON_LEASE {json.dumps(lease, separators=(',', ':'))} -->\\n"
+                f"<!-- ULTRON_ATTEMPT {attempt} -->\n"
+                f"<!-- ULTRON_LEASE {json.dumps(lease, separators=(',', ':'))} -->\n"
                 f"ULTRON {self.agent} acquired this task. Run: {run_id}.",
             )
             if operation == "ai_analysis":

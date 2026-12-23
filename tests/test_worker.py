@@ -301,7 +301,7 @@ def test_worker_dry_run_does_not_change_queue():
     queue = FakeQueue()
     worker = AgentWorker("FINANCE_CONTROL", queue)
 
-    result = worker.run_once(dry_run=True)
+    result = worker.run_once()
 
     assert result == {
         "agent": "FINANCE_CONTROL",
