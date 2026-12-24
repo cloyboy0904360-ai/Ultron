@@ -39,10 +39,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          ULTRON_HEARTBEAT_URL: ${{ secrets.ULTRON_HEARTBEAT_URL }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS }}
-          ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
+          ULTRON_HEARTBEAT_ENABLED: 'false'
+          ULTRON_AI_ENABLED: 'false'
           ULTRON_AGENT_LABEL: ${{ github.event.label.name }}
         run: |
           case "$ULTRON_AGENT_LABEL" in
@@ -78,9 +76,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          ULTRON_HEARTBEAT_URL: ${{ secrets.ULTRON_HEARTBEAT_URL }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS }}
-          ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
+          ULTRON_HEARTBEAT_ENABLED: 'false'
+          ULTRON_AI_ENABLED: 'false'
           ULTRON_AGENT: ${{ matrix.agent }}
         run: python -m ultron.worker --agent "$ULTRON_AGENT"
