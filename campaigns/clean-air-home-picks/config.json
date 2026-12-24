@@ -1,0 +1,31 @@
+{
+  "campaign_id": "clean-air-home-picks",
+  "campaign_name": "Clean Air Home Picks",
+  "campaign_status": "PREPARATION_ONLY",
+  "product": {
+    "name": "Shark NeverChange5 Air Purifier",
+    "source_video_url": "https://vm.tiktok.com/ZN9aDLaMsh8aQ-yEQKJ/",
+    "affiliate_product_url": null,
+    "stated_commission_gbp_per_sale": 4.00,
+    "commission_status": "USER_REPORTED_NOT_INDEPENDENTLY_VERIFIED"
+  },
+  "sales_model": "TIKTOK_SHOP_AFFILIATE",
+  "currency": "GBP",
+  "excluded_campaigns_and_brands": ["Scottish Pride"],
+  "automation_policy": {
+    "research": true,
+    "draft_content": true,
+    "record_verified_metrics": true,
+    "publish": false,
+    "spend": false,
+    "place_orders": false,
+    "issue_refunds": false,
+    "change_accounts": false,
+    "require_explicit_user_approval_for_live_actions": true
+  },
+  "integrations": {
+    "tiktok_shop_reporting": "NOT_CONNECTED_OR_VERIFIED",
+    "social_publishing": "DISABLED",
+    "payment_processing": "NOT_APPLICABLE_CUSTOMER_PAYS_TIKTOK_SHOP"
+  }
+}
