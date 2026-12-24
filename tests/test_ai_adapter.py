@@ -117,6 +117,7 @@ def test_run_analysis_checks_zero_pricing_before_inference(monkeypatch):
     assert result["model"] == "provider/model:free"
     assert request.call_count == 2
     assert request.call_args_list[1].args[0].endswith("/chat/completions")
+    assert "response_format" not in request.call_args_list[1].args[2]
 
 
 def test_run_analysis_never_calls_inference_when_pricing_is_not_zero(monkeypatch):
