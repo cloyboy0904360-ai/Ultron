@@ -41,6 +41,12 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           ULTRON_HEARTBEAT_URL: ${{ secrets.ULTRON_HEARTBEAT_URL }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ULTRON_LLM_PROVIDER: ${{ vars.ULTRON_LLM_PROVIDER || 'openrouter' }}
+          ULTRON_LLM_BASE_URL: ${{ vars.ULTRON_LLM_BASE_URL || 'http://127.0.0.1:4000/v1' }}
+          ULTRON_LLM_MODEL: ${{ vars.ULTRON_LLM_MODEL || 'auto:smart' }}
+          ULTRON_LLM_ALLOW_REMOTE_ROUTER: ${{ vars.ULTRON_LLM_ALLOW_REMOTE_ROUTER || 'false' }}
+          ULTRON_LLM_API_KEY: ${{ secrets.ULTRON_LLM_API_KEY }}
+          FREE_LLM_API_KEY: ${{ secrets.FREE_LLM_API_KEY }}
           ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS || 'nvidia/nemotron-3.5-lightning:free' }}
           ULTRON_HEARTBEAT_ENABLED: ${{ vars.ULTRON_HEARTBEAT_ENABLED || 'false' }}
           ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
@@ -81,6 +87,12 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           ULTRON_HEARTBEAT_URL: ${{ secrets.ULTRON_HEARTBEAT_URL }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          ULTRON_LLM_PROVIDER: ${{ vars.ULTRON_LLM_PROVIDER || 'openrouter' }}
+          ULTRON_LLM_BASE_URL: ${{ vars.ULTRON_LLM_BASE_URL || 'http://127.0.0.1:4000/v1' }}
+          ULTRON_LLM_MODEL: ${{ vars.ULTRON_LLM_MODEL || 'auto:smart' }}
+          ULTRON_LLM_ALLOW_REMOTE_ROUTER: ${{ vars.ULTRON_LLM_ALLOW_REMOTE_ROUTER || 'false' }}
+          ULTRON_LLM_API_KEY: ${{ secrets.ULTRON_LLM_API_KEY }}
+          FREE_LLM_API_KEY: ${{ secrets.FREE_LLM_API_KEY }}
           ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS || 'nvidia/nemotron-3.5-lightning:free' }}
           ULTRON_HEARTBEAT_ENABLED: ${{ vars.ULTRON_HEARTBEAT_ENABLED || 'false' }}
           ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
