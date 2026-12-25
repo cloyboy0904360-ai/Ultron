@@ -221,3 +221,58 @@ def test_run_analysis_rejects_skill_outside_agent_scope_before_network(monkeypat
         )
 
     request.assert_not_called()
+
+
+
+def test_run_analysis_uses_free_llm_router_without_openrouter_catalogue(monkeypatch):
+    from unittest.mock import patch
+
+    from ultron.ai_adapter import run_analysis
+
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("ULTRON_LLM_PROVIDER", "free-llm-router")
+    monkeypatch.setenv("FREE_LLM_API_KEY", "fllm-local-test-key")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("ULTRON_OPENROUTER_FREE_MODELS", raising=False)
+    ready = {"data": [{"id": "groq-cloud/openai/gpt-oss-120b"}]}
+    completion = {
+        "model": "groq-cloud/openai/gpt-oss-120b",
+        "choices": [{"message": {"content": (
+            '{"summary":"Router summary","findings":[],"next_steps":[],"limitations":[]}'
+        )}}],
+        "usage": {"total_tokens": 17},
+    }
+
+    with patch(
+        "ultron.ai_adapter._request_json", side_effect=[ready, completion]
+    ) as request:
+        result = run_analysis("FINANCE_CONTROL", "finance", "Summarise a hypothetical budget")
+
+    assert result["provider"] == "free-llm-router"
+    assert result["model"] == "groq-cloud/openai/gpt-oss-120b"
+    assert result["provider_usage"] == {"total_tokens": 17}
+    assert request.call_count == 2
+    assert request.call_args_list[0].args[0] == (
+        "http://127.0.0.1:4000/v1/models?ready=1"
+    )
+    assert request.call_args_list[1].args[0] == (
+        "http://127.0.0.1:4000/v1/chat/completions"
+    )
+    assert request.call_args_list[1].args[2]["model"] == "auto:smart"
+
+
+def test_run_analysis_blocks_free_llm_router_when_no_ready_models(monkeypatch):
+    from unittest.mock import patch
+
+    from ultron.ai_adapter import run_analysis
+
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("ULTRON_LLM_PROVIDER", "free-llm-router")
+    monkeypatch.setenv("FREE_LLM_API_KEY", "fllm-local-test-key")
+
+    with patch(
+        "ultron.ai_adapter._request_json", return_value={"data": []}
+    ) as request, pytest.raises(RuntimeError, match="no ready free models"):
+        run_analysis("FINANCE_CONTROL", "finance", "Summarise a hypothetical budget")
+
+    assert request.call_count == 1
