@@ -1,5 +1,10 @@
+import copy
 import json
+import subprocess
+import sys
 from pathlib import Path
+
+from scripts.validate_ultron2_registry import validate_registry
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY_PATH = ROOT / "config" / "ultron2" / "operating_system.json"
@@ -96,3 +101,33 @@ def test_zero_upfront_and_approval_gates_are_enforced_in_registry() -> None:
     assert "external_contact" in controls["approval_required_actions"]
     assert "account_changes" in controls["approval_required_actions"]
     assert "production_deployment" in controls["approval_required_actions"]
+
+def test_registry_validator_accepts_the_persisted_operating_system() -> None:
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts" / "validate_ultron2_registry.py")],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert "operating registry: valid" in result.stdout
+
+
+def test_registry_validator_rejects_duplicate_agent_ids() -> None:
+    registry = copy.deepcopy(load_registry())
+    registry["agent_registry"].append(registry["agent_registry"][0])
+
+    errors = validate_registry(registry, root=ROOT, check_files=False)
+
+    assert "duplicate agent id" in errors
+
+
+def test_registry_validator_rejects_unverified_revenue() -> None:
+    registry = copy.deepcopy(load_registry())
+    registry["income_opportunity_registry"][0]["verified_revenue_pence"] = 1
+
+    errors = validate_registry(registry, root=ROOT, check_files=False)
+
+    assert any("unverified lane cannot claim verified revenue" in error for error in errors)
