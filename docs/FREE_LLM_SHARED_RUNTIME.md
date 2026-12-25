@@ -43,7 +43,7 @@ GitHub Issues/Actions, Composio integrations, n8n and approved business apps
 ## Provider and model policy
 
 1. Read the upstream catalogue/status before enabling a provider or model.
-2. Allow only providers explicitly verified as zero-price without a payment card, paid credits, trial credits or a future paid fallback. In router mode, `ULTRON_LLM_ALLOWED_PROVIDER_SLUGS` is a required comma-separated allowlist of no-card provider slugs; the ready-model preflight checks every provider returned by `/v1/models?ready=1&all=1` against it.
+2. Allow only providers explicitly verified as zero-price without a payment card, paid credits, trial credits or a future paid fallback. Provider keys are optional for the router's guest mode when a no-account provider is ready; the router's own access key is still required by its API. In router mode, `ULTRON_LLM_ALLOWED_PROVIDER_SLUGS` is a required comma-separated allowlist of no-card provider slugs; the ready-model preflight checks every provider returned by `/v1/models?ready=1&all=1` against it.
 3. Store provider keys only in GitHub Actions secrets or the private runtime's secret store. Never commit keys, print them, or place them in issue bodies, prompts or logs.
 4. Maintain a version-controlled allowlist of provider IDs, exact model IDs, base URLs, free-tier evidence URL, last verification time and known limits. Do not infer model IDs.
 5. Route by task profile: `auto:fast` for low-risk classification, `auto:smart` for planning/reasoning, `auto:coding` for code tasks, and `auto:long` for long-context work only where the selected router/provider documents support that profile.
