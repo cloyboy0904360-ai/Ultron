@@ -232,6 +232,7 @@ def test_run_analysis_uses_free_llm_router_without_openrouter_catalogue(monkeypa
     monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
     monkeypatch.setenv("ULTRON_LLM_PROVIDER", "free-llm-router")
     monkeypatch.setenv("FREE_LLM_API_KEY", "fllm-local-test-key")
+    monkeypatch.setenv("ULTRON_LLM_ALLOWED_PROVIDER_SLUGS", "groq-cloud")
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("ULTRON_OPENROUTER_FREE_MODELS", raising=False)
     ready = {"data": [{"id": "groq-cloud/openai/gpt-oss-120b"}]}
@@ -253,12 +254,31 @@ def test_run_analysis_uses_free_llm_router_without_openrouter_catalogue(monkeypa
     assert result["provider_usage"] == {"total_tokens": 17}
     assert request.call_count == 2
     assert request.call_args_list[0].args[0] == (
-        "http://127.0.0.1:4000/v1/models?ready=1"
+        "http://127.0.0.1:4000/v1/models?ready=1&all=1"
     )
     assert request.call_args_list[1].args[0] == (
         "http://127.0.0.1:4000/v1/chat/completions"
     )
     assert request.call_args_list[1].args[2]["model"] == "auto:smart"
+
+
+def test_run_analysis_blocks_router_models_outside_no_card_allowlist(monkeypatch):
+    from unittest.mock import patch
+
+    from ultron.ai_adapter import run_analysis
+
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("ULTRON_LLM_PROVIDER", "free-llm-router")
+    monkeypatch.setenv("FREE_LLM_API_KEY", "fllm-local-test-key")
+    monkeypatch.setenv("ULTRON_LLM_ALLOWED_PROVIDER_SLUGS", "groq-cloud")
+    ready = {"data": [{"id": "aion-labs/aion-3.0-mini"}]}
+
+    with patch(
+        "ultron.ai_adapter._request_json", return_value=ready
+    ) as request, pytest.raises(RuntimeError, match="outside the no-card provider allowlist"):
+        run_analysis("FINANCE_CONTROL", "finance", "Summarise a hypothetical budget")
+
+    assert request.call_count == 1
 
 
 def test_run_analysis_blocks_free_llm_router_when_no_ready_models(monkeypatch):
@@ -269,6 +289,7 @@ def test_run_analysis_blocks_free_llm_router_when_no_ready_models(monkeypatch):
     monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
     monkeypatch.setenv("ULTRON_LLM_PROVIDER", "free-llm-router")
     monkeypatch.setenv("FREE_LLM_API_KEY", "fllm-local-test-key")
+    monkeypatch.setenv("ULTRON_LLM_ALLOWED_PROVIDER_SLUGS", "groq-cloud")
 
     with patch(
         "ultron.ai_adapter._request_json", return_value={"data": []}
