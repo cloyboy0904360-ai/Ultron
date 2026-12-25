@@ -77,3 +77,51 @@ def test_core_agent_rejects_unknown_worker_identity():
     queue = GitHubQueue("token", "owner/repo")
     with pytest.raises(ValueError, match="unknown ULTRON core agent"):
         queue.list_issues("NOVA", "ready")
+
+
+
+def test_issue_queue_fetches_one_explicit_issue_number():
+    queue = GitHubQueue("token", "owner/repo")
+    requested = []
+    expected = {
+        "number": 123,
+        "state": "open",
+        "author_association": "OWNER",
+        "labels": [{"name": "agent:forge"}, {"name": "status:ready"}],
+    }
+
+    def fake_request(method, path):
+        requested.append((method, path))
+        return expected
+
+    queue._request = fake_request
+
+    assert queue.get_issue(123) == expected
+    assert requested == [("GET", "/issues/123")]
+
+
+def test_issue_queue_rejects_multiple_status_labels():
+    queue = GitHubQueue("token", "owner/repo")
+    queue._request = lambda method, path: [
+        {
+            "number": 20,
+            "author_association": "OWNER",
+            "labels": [
+                {"name": "agent:finance"},
+                {"name": "status:ready"},
+                {"name": "status:running"},
+            ],
+        },
+        {
+            "number": 21,
+            "author_association": "OWNER",
+            "labels": [
+                {"name": "agent:finance"},
+                {"name": "status:ready"},
+            ],
+        },
+    ]
+
+    issues = queue.list_issues("FINANCE_CONTROL", "ready")
+
+    assert [issue["number"] for issue in issues] == [21]
