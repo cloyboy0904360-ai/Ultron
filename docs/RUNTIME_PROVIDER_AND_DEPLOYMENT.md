@@ -51,7 +51,7 @@ The specialist analysis entry point uses `ultron.llm_client`. Provider selection
 
 - Set `ULTRON_LLM_PROVIDER=free-llm-router`.
 - Install and run the upstream router on the same private machine/network as the ULTRON worker. Its default OpenAI-compatible endpoint is `http://127.0.0.1:4000/v1`.
-- Store the router's local API key as `FREE_LLM_API_KEY` or `ULTRON_LLM_API_KEY` in the worker's secret store. Never put it in a GitHub issue, prompt, repository file or log.
+- Store the router's local API key as `FREE_LLM_API_KEY` or `ULTRON_LLM_API_KEY` in the worker's secret store. This is the router's own access key, not a paid provider key. Provider API keys are optional for guest mode when the router has a no-account provider ready. Never put the router key in a GitHub issue, prompt, repository file or log.
 - Optional `ULTRON_LLM_BASE_URL` overrides the endpoint. Loopback HTTP is allowed; remote endpoints require HTTPS and `ULTRON_LLM_ALLOW_REMOTE_ROUTER=true`.
 - `ULTRON_LLM_MODEL` defaults to `auto:smart`. ULTRON only accepts the documented `auto` profiles, not arbitrary pinned model IDs.
 - Set `ULTRON_LLM_ALLOWED_PROVIDER_SLUGS` to a comma-separated allowlist of provider slugs whose current Free-LLM entries explicitly say no payment card is required. ULTRON calls `/v1/models?ready=1&all=1` and blocks the request if any ready provider is outside that allowlist or the router omits provider identity. This prevents auto-routing through card-required providers that may also appear in the broader Free-LLM catalogue.
