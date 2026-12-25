@@ -84,7 +84,7 @@ def load_llm_config(environ: Mapping[str, str] | None = None) -> LLMConfig:
             or values.get("FREE_LLM_API_KEY", "").strip()
         )
         if not api_key:
-            raise ProviderConfigurationError("Free-LLM Router key is not configured")
+            raise ProviderConfigurationError("Free-LLM router key is not configured")
         model = values.get("ULTRON_LLM_MODEL", "auto:smart").strip()
         if model not in FREE_LLM_PROFILES:
             raise ProviderConfigurationError(
