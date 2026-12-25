@@ -33,3 +33,34 @@ The free endpoint currently advertises 20 requests/minute and 50 requests/day. F
 - The result remains `NOT_VERIFIED` until separately checked by a human.
 - No customer messages, posts, purchases, payments, or external webhook deliveries are enabled by this configuration.
 - A real production deployment remains subject to the repository's separate release gate. The GitHub Actions worker target does not make the placeholder external-host deployment workflow a production server deployment.
+
+
+## Shared ULTRON LLM adapter
+
+The specialist analysis entry point uses `ultron.llm_client`. Provider selection is explicit and never silently falls back between ULTRON backends.
+
+### Existing OpenRouter path (backwards-compatible default)
+
+- `ULTRON_LLM_PROVIDER` defaults to `openrouter`.
+- Keep `OPENROUTER_API_KEY` in Actions secrets and `ULTRON_OPENROUTER_FREE_MODELS` in a repository variable.
+- Before every inference, ULTRON reads the OpenRouter catalogue and checks that both prompt and completion prices are exactly zero.
+- The request omits unsupported `response_format` and validates JSON locally.
+- If the model is missing, not free, unavailable or the request fails, ULTRON does not switch to a paid provider.
+
+### Free-LLM Router path (local/private runtime only)
+
+- Set `ULTRON_LLM_PROVIDER=free-llm-router`.
+- Install and run the upstream router on the same private machine/network as the ULTRON worker. Its default OpenAI-compatible endpoint is `http://127.0.0.1:4000/v1`.
+- Store the router's local API key as `FREE_LLM_API_KEY` or `ULTRON_LLM_API_KEY` in the worker's secret store. Never put it in a GitHub issue, prompt, repository file or log.
+- Optional `ULTRON_LLM_BASE_URL` overrides the endpoint. Loopback HTTP is allowed; remote endpoints require HTTPS and `ULTRON_LLM_ALLOW_REMOTE_ROUTER=true`.
+- `ULTRON_LLM_MODEL` defaults to `auto:smart`. ULTRON only accepts the documented `auto` profiles, not arbitrary pinned model IDs. The router's `/v1/models?ready=1` endpoint must return at least one ready model before a completion is sent.
+- Add only providers whose current Free-LLM listing explicitly says no payment card is required. Do not add card-required providers, paid credits, trial-credit routes or paid fallback keys. Each provider's terms still apply.
+- The router selects from its current free-model catalogue and handles provider-level quota failover internally. If all eligible free routes are unavailable, the task fails closed; ULTRON does not route to a paid service.
+
+### Runner boundary
+
+The current `.github/workflows/agent-runtime.yml` uses GitHub-hosted `ubuntu-latest` runners. Those runners cannot reach a router listening on the owner's device at `127.0.0.1`. Do not set `ULTRON_LLM_PROVIDER=free-llm-router` for the hosted workflow until a private runner colocated with the router or a separately secured HTTPS router endpoint is configured and tested. No self-hosted runner, public tunnel or remote host is created by this change.
+
+### Release state
+
+`ULTRON_AI_ENABLED` remains false by default. A successful mocked test proves adapter behaviour only; it does not prove a real router is installed, reachable, configured with no-card provider keys, or operational. Production AI use remains NOT VERIFIED until an owner-configured non-production smoke test confirms provider/model, quota behaviour and redacted logs.
