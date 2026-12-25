@@ -1,10 +1,11 @@
 import copy
 import json
+import runpy
 import subprocess
 import sys
 from pathlib import Path
 
-from scripts.validate_ultron2_registry import validate_registry
+validate_registry = runpy.run_path(str(ROOT / "scripts" / "validate_ultron2_registry.py"))["validate_registry"]
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY_PATH = ROOT / "config" / "ultron2" / "operating_system.json"
