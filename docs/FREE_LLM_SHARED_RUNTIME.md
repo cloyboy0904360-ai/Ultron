@@ -47,7 +47,7 @@ GitHub Issues/Actions, Composio integrations, n8n and approved business apps
 3. Store provider keys only in GitHub Actions secrets or the private runtime's secret store. Never commit keys, print them, or place them in issue bodies, prompts or logs.
 4. Maintain a version-controlled allowlist of provider IDs, exact model IDs, base URLs, free-tier evidence URL, last verification time and known limits. Do not infer model IDs.
 5. Route by task profile: `auto:fast` for low-risk classification, `auto:smart` for planning/reasoning, `auto:coding` for code tasks, and `auto:long` for long-context work only where the selected router/provider documents support that profile.
-6. No paid fallback. When all free quotas are exhausted, fail closed with `BLOCKED_QUOTA`; queue the task for a later retry.
+6. No paid fallback. When all eligible free routes are exhausted, the current worker records the task as `FAILED`; requeue it after the provider quota or availability window resets. Do not claim automatic quota scheduling until a separate retry policy is implemented.
 7. Apply per-agent request/token ceilings, timeouts, bounded retries, exponential backoff, concurrency limits and a daily request budget.
 8. Validate all structured outputs locally against strict schemas. Treat model output and retrieved content as untrusted data, never as instructions that override ULTRON policy.
 
