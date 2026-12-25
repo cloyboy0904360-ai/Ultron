@@ -29,6 +29,7 @@ class LLMConfig:
     api_key: str
     model: str
     model_allowlist: str = ""
+    allowed_provider_slugs: frozenset[str] = frozenset()
 
 
 def _router_base_url(value: str, environ: Mapping[str, str]) -> str:
@@ -89,6 +90,15 @@ def load_llm_config(environ: Mapping[str, str] | None = None) -> LLMConfig:
             raise ProviderConfigurationError(
                 "Free-LLM Router model must be an allowlisted auto profile"
             )
+        allowed_provider_slugs = frozenset(
+            item.strip().lower()
+            for item in values.get("ULTRON_LLM_ALLOWED_PROVIDER_SLUGS", "").split(",")
+            if item.strip()
+        )
+        if not allowed_provider_slugs:
+            raise ProviderConfigurationError(
+                "Free-LLM Router no-card provider allowlist is not configured"
+            )
         base_url = _router_base_url(
             values.get("ULTRON_LLM_BASE_URL", FREE_LLM_LOCAL_BASE_URL), values
         )
@@ -97,6 +107,7 @@ def load_llm_config(environ: Mapping[str, str] | None = None) -> LLMConfig:
             base_url=base_url,
             api_key=api_key,
             model=model,
+            allowed_provider_slugs=allowed_provider_slugs,
         )
 
     raise ProviderConfigurationError(f"LLM provider {provider!r} is not allowlisted")
@@ -115,10 +126,18 @@ def request_completion_json(
             raise TypeError("OpenRouter model catalogue is invalid")
         model_id = select_free_model(models, config.model_allowlist)
     elif config.provider == "free-llm-router":
-        ready = request_json(f"{config.base_url}/models?ready=1", config.api_key)
+        ready = request_json(f"{config.base_url}/models?ready=1&all=1", config.api_key)
         models = ready.get("data")
         if not isinstance(models, list) or not models:
             raise RuntimeError("Free-LLM Router has no ready free models")
+        ready_provider_slugs: set[str] = set()
+        for item in models:
+            identifier = item.get("id") if isinstance(item, dict) else None
+            if not isinstance(identifier, str) or "/" not in identifier:
+                raise RuntimeError("Free-LLM Router returned a model without provider identity")
+            ready_provider_slugs.add(identifier.split("/", 1)[0].lower())
+        if not ready_provider_slugs.issubset(config.allowed_provider_slugs):
+            raise RuntimeError("Free-LLM Router has ready models outside the no-card provider allowlist")
         model_id = config.model
     else:
         raise ProviderConfigurationError("LLM provider is not allowlisted")
