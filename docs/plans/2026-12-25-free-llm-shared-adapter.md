@@ -28,13 +28,13 @@
 - Test: `tests/test_llm_client.py`
 
 **Interfaces:**
-- Consumes: environment variables `ULTRON_LLM_PROVIDER`, `ULTRON_LLM_BASE_URL`, `ULTRON_LLM_MODEL`, `ULTRON_LLM_ALLOW_REMOTE_ROUTER`, `ULTRON_LLM_API_KEY`, `FREE_LLM_API_KEY`, `OPENROUTER_API_KEY`, and `ULTRON_OPENROUTER_FREE_MODELS`.
+- Consumes: environment variables `ULTRON_LLM_PROVIDER`, `ULTRON_LLM_BASE_URL`, `ULTRON_LLM_MODEL`, `ULTRON_LLM_ALLOW_REMOTE_ROUTER`, `ULTRON_LLM_API_KEY`, `FREE_LLM_API_KEY`, `OPENROUTER_API_KEY`, and `ULTRON_OPENROUTER_FREE_MODELS`, plus `ULTRON_LLM_ALLOWED_PROVIDER_SLUGS` for router mode.
 - Produces: immutable `LLMConfig` and `load_llm_config(environ=None) -> LLMConfig`.
 - Errors: `ProviderConfigurationError` for missing credentials, unknown provider, invalid URL, non-allowlisted router model, or unapproved remote endpoint.
 
 - [ ] **Step 1: Add the focused failing test**
 
-The provider configuration tests are in `tests/test_llm_client.py`; they cover OpenRouter default compatibility, Free-LLM Router local defaults, router-key requirement, rejection of pinned non-auto models, rejection of remote plain HTTP, and rejection of unknown providers.
+The provider configuration tests are in `tests/test_llm_client.py`; they cover OpenRouter default compatibility, Free-LLM Router local defaults, router-key requirement, rejection of pinned non-auto models, rejection of remote plain HTTP, rejection of unknown providers, and mandatory no-card provider slug allowlisting.
 
 - [ ] **Step 2: Verify the relevant failure**
 
@@ -44,7 +44,7 @@ Expected: import failure because `ultron.llm_client` does not yet exist. This ex
 
 - [ ] **Step 3: Implement the minimum configuration behaviour**
 
-Use a frozen dataclass. Preserve OpenRouter's existing API base and first allowlisted model. For Free-LLM Router, default to `http://127.0.0.1:4000/v1` and `auto:smart`; require a router key; permit only documented `auto`, `auto:fast`, `auto:smart`, `auto:coding`, `auto:long`, `auto:vision`, `auto:reasoning`, and `auto:spread` profiles. Permit loopback HTTP; require explicit opt-in and HTTPS for a remote router URL. Do not silently switch providers.
+Use a frozen dataclass. Preserve OpenRouter's existing API base and first allowlisted model. For Free-LLM Router, default to `http://127.0.0.1:4000/v1` and `auto:smart`; require a router key and a non-empty comma-separated allowlist of no-card provider slugs; permit only documented `auto`, `auto:fast`, `auto:smart`, `auto:coding`, `auto:long`, `auto:vision`, `auto:reasoning`, and `auto:spread` profiles. Permit loopback HTTP; require explicit opt-in and HTTPS for a remote router URL. Do not silently switch providers.
 
 - [ ] **Step 4: Verify the focused pass**
 
@@ -90,7 +90,7 @@ Expected: new router transport tests fail because the shared completion transpor
 
 - [ ] **Step 3: Implement the minimum shared transport**
 
-Keep the HTTP transport injectable and bounded by the existing response-size and timeout limits. For OpenRouter, fetch `/models`, call `select_free_model`, then post to `/chat/completions`. For Free-LLM Router, fetch `/models?ready=1`, require at least one ready model, then post to `/chat/completions` using only the allowlisted auto profile. Parse JSON locally; never request provider-specific JSON mode. Return the actual model name when the router supplies it, otherwise the requested profile. Preserve provider usage metadata.
+Keep the HTTP transport injectable and bounded by the existing response-size and timeout limits. For OpenRouter, fetch `/models`, call `select_free_model`, then post to `/chat/completions`. For Free-LLM Router, fetch `/models?ready=1&all=1`, require at least one ready provider/model pair, verify every provider slug is in the configured no-card allowlist, then post to `/chat/completions` using only the allowlisted auto profile. Parse JSON locally; never request provider-specific JSON mode. Return the actual model name when the router supplies it, otherwise the requested profile. Preserve provider usage metadata.
 
 - [ ] **Step 4: Verify the focused pass**
 
@@ -117,6 +117,7 @@ git commit -m "feat: route specialist analysis through shared LLM adapter"
 - Modify: `docs/FREE_LLM_SHARED_RUNTIME.md`
 - Modify: `docs/RUNTIME_PROVIDER_AND_DEPLOYMENT.md`
 - Modify: `docs/MASTER_CONTROL_DASHBOARD.md`
+- Modify: `.github/workflows/agent-runtime.yml`
 
 **Interfaces:**
 - Consumes: the provider configuration contract and runtime tests from Tasks 1–2.
@@ -124,7 +125,7 @@ git commit -m "feat: route specialist analysis through shared LLM adapter"
 
 - [ ] **Step 1: Update documentation**
 
-Document the exact environment variables, no-card setup constraint, router key handling, local/private networking requirement, default-off state, and separate owner-controlled provider credential setup. Update the dashboard to show the adapter as implemented only after CI passes; runtime remains NOT VERIFIED until configured and smoke-tested.
+Document the exact environment variables, no-card provider allowlist, router key handling, local/private networking requirement, default-off state, and separate owner-controlled provider credential setup. Pass the provider selector, endpoint, profile, allowlist and router key from GitHub Actions variables/secrets to both worker paths without changing the runner type or enabling the provider. Update the dashboard to show the adapter as implemented only after CI passes; runtime remains NOT VERIFIED until configured and smoke-tested.
 
 - [ ] **Step 2: Verify repository policy**
 
