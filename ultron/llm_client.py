@@ -33,8 +33,8 @@ class LLMConfig:
 def _router_base_url(value: str, environ: Mapping[str, str]) -> str:
     try:
         parsed = urlsplit(value.strip())
+        _ = parsed.port
         hostname = (parsed.hostname or "").lower()
-        port = parsed.port
     except ValueError:
         raise ProviderConfigurationError("Free-LLM Router URL is invalid") from None
     if (
