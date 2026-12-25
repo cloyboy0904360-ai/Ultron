@@ -1,0 +1,101 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY_PATH = ROOT / "config" / "ultron2" / "operating_system.json"
+
+REQUIRED_ROLES = {
+    "pm",
+    "nova",
+    "sales",
+    "finance",
+    "ops",
+    "forge",
+    "guardian",
+    "pixel_seo",
+}
+
+REQUIRED_INCOME_LANES = {
+    "airwise_uk_shark_affiliate",
+    "sme_digital_services",
+    "business_turnaround_partnerships",
+    "legitimate_digital_asset_recovery",
+    "digital_products_content_licensing",
+    "multi_channel_ecommerce",
+}
+
+REQUIRED_REGISTRIES = {
+    "task",
+    "agent",
+    "income_opportunity",
+    "revenue_ledger",
+    "asset",
+    "workflow",
+    "trigger",
+    "endpoint",
+    "customer_delivery",
+    "error_audit",
+}
+
+
+def load_registry() -> dict:
+    assert REGISTRY_PATH.is_file(), (
+        "ULTRON 2.0 persistent operating registry must exist at "
+        "config/ultron2/operating_system.json"
+    )
+    return json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+
+
+def test_registry_defines_all_six_income_lanes_and_eight_roles() -> None:
+    registry = load_registry()
+
+    assert {item["id"] for item in registry["agent_registry"]} == REQUIRED_ROLES
+    assert {item["id"] for item in registry["income_opportunity_registry"]} == REQUIRED_INCOME_LANES
+
+
+def test_every_role_has_contracts_permissions_and_verification_state() -> None:
+    registry = load_registry()
+
+    for role in registry["agent_registry"]:
+        assert role["core_worker"] in {"REVENUE", "COMMERCE", "OPERATIONS", "FINANCE_CONTROL"}
+        assert role["input_contract"]
+        assert role["output_contract"]
+        assert role["permissions"]
+        assert role["prohibited_actions"]
+        assert role["verification"]["status"] in registry["allowed_statuses"]
+
+
+def test_all_ten_business_registries_have_stable_ids_and_timestamps() -> None:
+    registry = load_registry()
+
+    assert set(registry["registries"]) == REQUIRED_REGISTRIES
+    for name, record in registry["registries"].items():
+        assert record["registry_id"], name
+        assert record["updated_at"], name
+        assert record["system_of_record"], name
+        assert record["status"] in registry["allowed_statuses"], name
+
+
+def test_revenue_is_recognised_only_from_cleared_receipts() -> None:
+    registry = load_registry()
+
+    policy = registry["financial_controls"]["revenue_recognition"]
+    assert policy["requires_cleared_receipt"] is True
+    assert policy["requires_provider_reference"] is True
+    assert policy["excludes_projected_and_pending_amounts"] is True
+    assert registry["financial_controls"]["verified_revenue_pence"] == 0
+
+
+def test_zero_upfront_and_approval_gates_are_enforced_in_registry() -> None:
+    registry = load_registry()
+
+    controls = registry["financial_controls"]
+    assert controls["zero_upfront_spend"] is True
+    assert controls["personal_funds_allowed"] is False
+    assert controls["borrowing_allowed"] is False
+    assert "external_contact" in controls["approval_required_actions"]
+    assert "account_changes" in controls["approval_required_actions"]
+    assert "production_deployment" in controls["approval_required_actions"]
