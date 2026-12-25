@@ -25,8 +25,9 @@ These instructions apply to every AI agent working in this repository. For the f
 
 ## External action and finance gates
 - Default to £0 upfront and free tiers only. Verify price, limits, access and renewal conditions before using a provider.
-- Research, analysis, planning, drafting and local testing may proceed within scope.
-- External messages, applications, account creation, terms acceptance, purchases, transfers, refunds, customer commitments, publishing, deployment and destructive actions require project-specific authorisation and any required final approval.
+- The user's standing delegation authorises routine, reversible work within approved scope through existing connected accounts and tools without per-step approval, including running existing scenarios/automations, preparing content, routine publishing on verified approved brand accounts and compliant routine follow-ups where lawful. Do not ask for repetitive approval for actions already covered by the user's explicit instructions.
+- Escalate only for spending or paid commitments, financial transfers/refunds, new account creation or permission/ownership changes, legal terms or attestations, identity verification, sensitive personal data, new material contractual/customer commitments, destructive or irreversible changes, security-sensitive production changes, or actions outside approved scope. This standing delegation does not waive legal, platform, identity, financial, privacy or security requirements.
+- Public publishing must use the correct verified brand account, preserve anonymous-brand requirements and include required disclosures.
 - Separate forecasts, pending payments, invoices and cleared/settled revenue. Never invent outcomes.
 - Use least privilege and minimum necessary personal data; keep secrets in approved secret storage.
 
