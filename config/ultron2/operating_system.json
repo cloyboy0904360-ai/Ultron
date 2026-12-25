@@ -1,0 +1,982 @@
+{
+  "schema_version": 1,
+  "registry_id": "ultron2-operating-system",
+  "name": "ULTRON 2.0 Unified Operating Registry",
+  "snapshot_at": "2026-12-25T08:35:33Z",
+  "snapshot_type": "evidence-backed audit snapshot; live systems remain authoritative for their own records",
+  "allowed_statuses": [
+    "READY",
+    "RUNNING",
+    "VERIFIED",
+    "BLOCKED",
+    "AWAITING_APPROVAL",
+    "FAILED",
+    "NOT_VERIFIED"
+  ],
+  "operating_sequence": [
+    "DISCOVER",
+    "AUDIT",
+    "REPAIR",
+    "INTEGRATE",
+    "TEST",
+    "VERIFY",
+    "LAUNCH",
+    "MONITOR",
+    "IMPROVE"
+  ],
+  "control_plane": {
+    "canonical_repository": "cloyboy0904360-ai/Ultron",
+    "status": "RUNNING",
+    "authority": "Provisional source of truth for the current four-core-worker queue, GTM records and finance controls.",
+    "runtime_architecture": "GitHub Issues plus scheduled GitHub Actions; bounded one-shot deterministic Python handlers, not an always-on API controller.",
+    "production_status": "NOT_VERIFIED",
+    "integration_candidates": [
+      {
+        "repository": "cloyboy0904360-ai/ULTRON-",
+        "pull_request": 4,
+        "status": "AWAITING_APPROVAL",
+        "note": "FastAPI/SQLite controller and seven-role workforce branch; CI smoke tests passed but PR is not mergeable and production handlers/deployment remain unverified."
+      },
+      {
+        "repository": "cloyboy0904360-ai/OneMaster-MCP",
+        "status": "FAILED",
+        "note": "Private marketplace MCP scaffold; latest CI failed and deployment is not verified."
+      },
+      {
+        "repository": "cloyboy0904360-ai/Ultron-2",
+        "status": "FAILED",
+        "note": "Legacy workflow network; reporting workflow failed before execution and command scenario has no runs."
+      }
+    ]
+  },
+  "agent_registry": [
+    {
+      "id": "pm",
+      "name": "PM",
+      "core_worker": "OPERATIONS",
+      "purpose": "Own programme sequencing, dependency control and evidence-based status reporting.",
+      "permissions": [
+        "create_internal_work_orders",
+        "sequence_dependencies",
+        "track_status",
+        "request_verification"
+      ],
+      "prohibited_actions": [
+        "external_contact",
+        "spending",
+        "publishing",
+        "account_changes",
+        "production_deployment"
+      ],
+      "input_contract": [
+        "objective",
+        "acceptance_criteria",
+        "dependencies",
+        "approval_context"
+      ],
+      "output_contract": [
+        "work_order_id",
+        "owner",
+        "status",
+        "dependencies",
+        "evidence",
+        "next_action"
+      ],
+      "verification": {
+        "status": "NOT_VERIFIED",
+        "note": "Role profile is defined; no independent PM AI worker has passed a live execution test."
+      }
+    },
+    {
+      "id": "nova",
+      "name": "NOVA",
+      "core_worker": "REVENUE",
+      "purpose": "Research and qualify legitimate opportunities using primary-source evidence.",
+      "permissions": [
+        "public_research",
+        "eligibility_checks",
+        "source_capture",
+        "risk_assessment",
+        "draft_applications"
+      ],
+      "prohibited_actions": [
+        "registration",
+        "terms_acceptance",
+        "external_contact",
+        "paid_data_purchase",
+        "submission_without_approval"
+      ],
+      "input_contract": [
+        "opportunity_scope",
+        "jurisdiction",
+        "cost_limit",
+        "source_requirements"
+      ],
+      "output_contract": [
+        "opportunity_id",
+        "source_urls",
+        "eligibility",
+        "costs",
+        "payout_terms",
+        "risks",
+        "recommendation"
+      ],
+      "verification": {
+        "status": "NOT_VERIFIED",
+        "note": "Role profile is defined; research autonomy and source-verification workflow are not yet end-to-end tested."
+      }
+    },
+    {
+      "id": "sales",
+      "name": "SALES",
+      "core_worker": "REVENUE",
+      "purpose": "Qualify buyers and prepare factual offers, demonstrations and customer communications.",
+      "permissions": [
+        "lead_qualification",
+        "draft_outreach",
+        "prepare_offer",
+        "record_response_evidence"
+      ],
+      "prohibited_actions": [
+        "send_messages_without_approval",
+        "make_unverified_claims",
+        "sign_contracts",
+        "create_payment_links_without_approval"
+      ],
+      "input_contract": [
+        "lead_source",
+        "business_context",
+        "offer_id",
+        "qualification_criteria"
+      ],
+      "output_contract": [
+        "lead_id",
+        "qualification",
+        "draft_message",
+        "offer_scope",
+        "approval_required",
+        "evidence"
+      ],
+      "verification": {
+        "status": "NOT_VERIFIED",
+        "note": "Draft-only handlers exist; a complete customer-to-payment workflow is not verified."
+      }
+    },
+    {
+      "id": "finance",
+      "name": "FINANCE",
+      "core_worker": "FINANCE_CONTROL",
+      "purpose": "Maintain read-only financial controls and reconcile cleared receipts, fees, costs and refunds.",
+      "permissions": [
+        "read_ledger",
+        "calculate_margin",
+        "reconcile_settlements",
+        "report_kpis",
+        "flag_anomalies"
+      ],
+      "prohibited_actions": [
+        "charge",
+        "refund",
+        "transfer",
+        "withdraw",
+        "borrow",
+        "change_payment_settings",
+        "count_projected_revenue"
+      ],
+      "input_contract": [
+        "provider_reference",
+        "amount",
+        "currency",
+        "settlement_status",
+        "costs",
+        "fees"
+      ],
+      "output_contract": [
+        "reconciled_amount",
+        "profit",
+        "exceptions",
+        "evidence",
+        "approval_required"
+      ],
+      "verification": {
+        "status": "NOT_VERIFIED",
+        "note": "A synthetic margin smoke test passed; provider-linked settlement reconciliation is not verified."
+      }
+    },
+    {
+      "id": "ops",
+      "name": "OPS",
+      "core_worker": "OPERATIONS",
+      "purpose": "Coordinate daily operations, task handoffs, workflow health and customer delivery readiness.",
+      "permissions": [
+        "track_tasks",
+        "check_dependencies",
+        "prepare_runbooks",
+        "record_evidence",
+        "prepare_recovery_steps"
+      ],
+      "prohibited_actions": [
+        "external_submission",
+        "dispatch_without_approval",
+        "irreversible_changes",
+        "spending"
+      ],
+      "input_contract": [
+        "work_order_id",
+        "workflow_id",
+        "current_state",
+        "dependencies",
+        "evidence"
+      ],
+      "output_contract": [
+        "status",
+        "handoff",
+        "blockers",
+        "recovery_steps",
+        "verification_evidence"
+      ],
+      "verification": {
+        "status": "NOT_VERIFIED",
+        "note": "A synthetic task-prioritisation smoke test passed; live operational handoffs are not verified."
+      }
+    },
+    {
+      "id": "forge",
+      "name": "FORGE",
+      "core_worker": "OPERATIONS",
+      "purpose": "Build, test and review code and integration adapters in isolated feature branches.",
+      "permissions": [
+        "read_source",
+        "create_feature_branch",
+        "prepare_code_changes",
+        "run_tests",
+        "review_security"
+      ],
+      "prohibited_actions": [
+        "merge_without_approval",
+        "deploy_without_approval",
+        "change_credentials",
+        "activate_paid_services",
+        "delete_data"
+      ],
+      "input_contract": [
+        "repository",
+        "issue_or_spec",
+        "files",
+        "acceptance_tests",
+        "change_constraints"
+      ],
+      "output_contract": [
+        "branch",
+        "changed_files",
+        "test_results",
+        "security_findings",
+        "rollback_plan"
+      ],
+      "verification": {
+        "status": "NOT_VERIFIED",
+        "note": "A synthetic code-review checklist was tested historically; full technical build autonomy is not verified."
+      }
+    },
+    {
+      "id": "guardian",
+      "name": "GUARDIAN",
+      "core_worker": "FINANCE_CONTROL",
+      "purpose": "Enforce security, privacy, platform policy, permissions and owner approval gates.",
+      "permissions": [
+        "review_permissions",
+        "check_policy",
+        "block_unsafe_actions",
+        "audit_evidence",
+        "raise_approval"
+      ],
+      "prohibited_actions": [
+        "override_owner_approval",
+        "expose_credentials",
+        "bypass_permissions",
+        "approve_own_actions"
+      ],
+      "input_contract": [
+        "action",
+        "actor",
+        "resource",
+        "permissions",
+        "risk",
+        "evidence"
+      ],
+      "output_contract": [
+        "decision",
+        "policy_basis",
+        "blockers",
+        "required_approval",
+        "audit_event"
+      ],
+      "verification": {
+        "status": "NOT_VERIFIED",
+        "note": "Security-gate capability exists, but independent Guardian role acceptance is not verified."
+      }
+    },
+    {
+      "id": "pixel_seo",
+      "name": "PIXEL / SEO",
+      "core_worker": "REVENUE",
+      "supporting_core_worker": "COMMERCE",
+      "purpose": "Prepare original, brand-safe content and evidence-based search optimisation for approved offers.",
+      "permissions": [
+        "draft_content",
+        "prepare_titles",
+        "prepare_metadata",
+        "review_claims",
+        "check_disclosure"
+      ],
+      "prohibited_actions": [
+        "publish_without_authority",
+        "use_unlicensed_assets",
+        "make_unsupported_claims",
+        "paid_promotion_without_approval"
+      ],
+      "input_contract": [
+        "approved_offer",
+        "brand_rules",
+        "asset_rights",
+        "channel_rules",
+        "disclosure_requirements"
+      ],
+      "output_contract": [
+        "content_draft",
+        "title",
+        "description",
+        "tags",
+        "rights_check",
+        "policy_check",
+        "evidence"
+      ],
+      "verification": {
+        "status": "NOT_VERIFIED",
+        "note": "Content and SEO handlers exist within core workers; an independent PIXEL/SEO runtime is not verified."
+      }
+    }
+  ],
+  "core_worker_registry": [
+    {
+      "id": "REVENUE",
+      "status": "VERIFIED",
+      "verification_scope": "One deterministic internal keyword-brief smoke test completed; not proof of autonomous AI research or live sales.",
+      "evidence": {
+        "issue": 81,
+        "run_id": "7827eb5e-4c91-4f99-92b2-5309ab8dc457",
+        "operation": "keyword_brief",
+        "completed_at": "2026-12-13T16:52:06Z"
+      }
+    },
+    {
+      "id": "COMMERCE",
+      "status": "BLOCKED",
+      "verification_scope": "Product-quality gate correctly blocked an unverified placeholder product; fail-closed behaviour evidenced, commercial execution not verified.",
+      "evidence": {
+        "issue": 82,
+        "run_id": "dbed5fe2-0e86-4480-a43c-d9c7710734fe",
+        "operation": "product_quality_check",
+        "result": "BLOCKED"
+      }
+    },
+    {
+      "id": "OPERATIONS",
+      "status": "VERIFIED",
+      "verification_scope": "One deterministic internal task-prioritisation smoke test completed; not proof of live orchestration.",
+      "evidence": {
+        "issue": 83,
+        "run_id": "528f79bc-74a1-421e-96f4-6537336054bb",
+        "operation": "prioritise_tasks",
+        "completed_at": "2026-12-13T16:52:29Z"
+      }
+    },
+    {
+      "id": "FINANCE_CONTROL",
+      "status": "VERIFIED",
+      "verification_scope": "One synthetic margin calculation completed; not proof of provider-linked settlement reconciliation.",
+      "evidence": {
+        "issue": 84,
+        "run_id": "29463d82-8121-447f-ac96-ca705f7cdc55",
+        "operation": "calculate_margin",
+        "completed_at": "2026-12-13T16:52:31Z"
+      }
+    }
+  ],
+  "latest_runtime_evidence": {
+    "workflow": "ULTRON Four-Agent Runtime",
+    "run_id": 51743723765,
+    "observed_at": "2026-12-25T06:59:45Z",
+    "workflow_status": "VERIFIED",
+    "workers": [
+      "REVENUE",
+      "COMMERCE",
+      "OPERATIONS",
+      "FINANCE_CONTROL"
+    ],
+    "worker_result": "IDLE",
+    "processed_tasks": 0,
+    "heartbeat_delivery": "SKIPPED_DISABLED",
+    "interpretation": "Successful workflow startup and exit only; no business task was processed."
+  },
+  "income_opportunity_registry": [
+    {
+      "id": "airwise_uk_shark_affiliate",
+      "name": "AIRWISE UK — Shark NeverChange5 affiliate operation",
+      "status": "NOT_VERIFIED",
+      "priority_order": 2,
+      "revenue_model": "Affiliate commission on verified, attributed and settled sales.",
+      "scope": "Maintain the approved Shark affiliate campaign and its approved channel distribution.",
+      "automation_status": "NOT_VERIFIED",
+      "verified_revenue_pence": 0,
+      "acceptance_evidence": [
+        "current official product and commission terms",
+        "approved content and usage rights",
+        "platform-compliant publication evidence",
+        "click and conversion evidence",
+        "settled affiliate commission statement"
+      ],
+      "next_action": "Verify current affiliate terms, approved assets, channel access and settlement reporting before counting revenue."
+    },
+    {
+      "id": "sme_digital_services",
+      "name": "SME digital services — website visibility and sales-path audit",
+      "status": "NOT_VERIFIED",
+      "priority_order": 1,
+      "offer_name": "Website visibility and sales-path audit",
+      "offer_price_pence": 4900,
+      "price_basis": "Owner-defined offer; not independently market-validated.",
+      "revenue_model": "Fixed-fee diagnostic service.",
+      "scope": "Research prospects, prepare a bounded audit, obtain approval before contact, collect cleared payment and deliver the agreed report.",
+      "verified_revenue_pence": 0,
+      "acceptance_evidence": [
+        "qualified buyer and source evidence",
+        "approved scope and terms",
+        "cleared payment reference",
+        "completed audit deliverable",
+        "customer acceptance"
+      ],
+      "next_action": "Prepare one demonstration audit and a source-backed prospect shortlist; no outreach until approved."
+    },
+    {
+      "id": "business_turnaround_partnerships",
+      "name": "Business turnaround and authorised partnerships",
+      "status": "NOT_VERIFIED",
+      "priority_order": 3,
+      "revenue_model": "Written, authorised partnership or turnaround service agreement.",
+      "scope": "Identify viable businesses and partners; verify mandate, authority, scope, fee basis and delivery responsibilities.",
+      "verified_revenue_pence": 0,
+      "acceptance_evidence": [
+        "verified counterparty",
+        "written mandate or authority",
+        "agreed commercial terms",
+        "cleared payment or settlement evidence",
+        "documented delivery"
+      ],
+      "next_action": "Define qualifying criteria and authority checks before approaching any business."
+    },
+    {
+      "id": "legitimate_digital_asset_recovery",
+      "name": "Legitimate digital-asset recovery",
+      "status": "BLOCKED",
+      "priority_order": 4,
+      "revenue_model": "Only lawful, authorised recovery work with transparent fees and verified ownership.",
+      "scope": "No custody, seed phrases, passwords, wallet access or recovery promises; require proof of ownership and a clearly lawful scope.",
+      "verified_revenue_pence": 0,
+      "acceptance_evidence": [
+        "documented ownership or authority",
+        "lawful recovery scope",
+        "verified provider capability",
+        "written fee and risk terms",
+        "completed handover evidence"
+      ],
+      "next_action": "Define the exact asset class and legal authority model before research or customer intake."
+    },
+    {
+      "id": "digital_products_content_licensing",
+      "name": "Digital products, original content and licensing",
+      "status": "NOT_VERIFIED",
+      "priority_order": 5,
+      "revenue_model": "Sale or licence of original, rights-cleared digital assets.",
+      "scope": "Create original products and content; document authorship, third-party rights, licence scope and royalty terms.",
+      "verified_revenue_pence": 0,
+      "acceptance_evidence": [
+        "originality and rights record",
+        "finished product",
+        "licence or sale terms",
+        "customer payment evidence",
+        "delivery record"
+      ],
+      "next_action": "Select one original product format and establish an IP and licence register."
+    },
+    {
+      "id": "multi_channel_ecommerce",
+      "name": "Multi-channel e-commerce",
+      "status": "BLOCKED",
+      "priority_order": 6,
+      "revenue_model": "Net proceeds from approved marketplace sales after fees, fulfilment, returns and taxes.",
+      "scope": "No inventory pre-funding or storefront reactivation until the platform, product, stock, fees, fulfilment and returns path are verified.",
+      "verified_revenue_pence": 0,
+      "acceptance_evidence": [
+        "approved marketplace account",
+        "verified product rights and stock",
+        "positive unit economics",
+        "payment and fulfilment tests",
+        "settled sale and delivery evidence"
+      ],
+      "next_action": "Choose one zero-upfront channel and product only after platform access and fulfilment economics are proven."
+    }
+  ],
+  "task_registry": {
+    "system_of_record": "GitHub Issues",
+    "repository": "cloyboy0904360-ai/Ultron",
+    "snapshot_at": "2026-12-25T08:35:33Z",
+    "status": "BLOCKED",
+    "open_non_pr_issue_count": 61,
+    "ready_task_count": 0,
+    "status_counts": {
+      "BLOCKED": 16,
+      "FAILED": 8,
+      "VERIFIED": 24,
+      "NOT_VERIFIED": 11,
+      "RUNNING": 1,
+      "AWAITING_APPROVAL": 1
+    },
+    "note": "Counts exclude pull requests. No task currently carries status:ready; the queue cannot process new business work until a task is safely prioritised and labelled."
+  },
+  "revenue_ledger": {
+    "system_of_record": "data/finance_ledger.json",
+    "status": "VERIFIED",
+    "verified_revenue_pence": 0,
+    "cleared_receipt_count": 0,
+    "spend_record_count": 0,
+    "note": "The persisted ledger is empty. No forecast, invoice, pending payment, user-reported sale or commission is included as received revenue."
+  },
+  "asset_registry": [
+    {
+      "id": "repo-ultron-main",
+      "type": "github_repository",
+      "name": "Ultron",
+      "access_status": "VERIFIED",
+      "operational_status": "RUNNING",
+      "visibility": "public",
+      "scope": "Current four-worker queue, GTM registry, finance controls and CI/security workflows."
+    },
+    {
+      "id": "repo-ultron-2",
+      "type": "github_repository",
+      "name": "Ultron-2",
+      "access_status": "VERIFIED",
+      "operational_status": "FAILED",
+      "visibility": "private",
+      "scope": "Legacy workflow scaffold; current reporting run failed."
+    },
+    {
+      "id": "repo-ultron-dash",
+      "type": "github_repository",
+      "name": "ULTRON-",
+      "access_status": "VERIFIED",
+      "operational_status": "AWAITING_APPROVAL",
+      "visibility": "public",
+      "scope": "FastAPI/SQLite controller candidate; PR #4 has successful CI smoke evidence but is unmergeable."
+    },
+    {
+      "id": "repo-onemaster-mcp",
+      "type": "github_repository",
+      "name": "OneMaster-MCP",
+      "access_status": "VERIFIED",
+      "operational_status": "FAILED",
+      "visibility": "private",
+      "scope": "Marketplace MCP scaffold; latest CI failed and no production deployment verified."
+    },
+    {
+      "id": "repo-omo-dori",
+      "type": "github_repository",
+      "name": "omo-dori-mode-experimental",
+      "access_status": "VERIFIED",
+      "operational_status": "RUNNING",
+      "visibility": "public",
+      "scope": "Auxiliary agent tooling with successful weekly branch automation; not integrated into ULTRON."
+    },
+    {
+      "id": "repo-asana-placeholder",
+      "type": "github_repository",
+      "name": "ASANA_ACCESS_TOKEN",
+      "access_status": "VERIFIED",
+      "operational_status": "NOT_VERIFIED",
+      "visibility": "private",
+      "scope": "README-only placeholder; no token value observed. Credentials must remain in secret storage, never source files."
+    },
+    {
+      "id": "make-workspace",
+      "type": "automation_platform",
+      "name": "Make",
+      "access_status": "VERIFIED",
+      "operational_status": "RUNNING",
+      "scope": "Two direct Make accounts inspected; five scenarios across accessible teams, one shared Data Store."
+    },
+    {
+      "id": "composio-make",
+      "type": "integration",
+      "name": "Composio Make toolkit",
+      "access_status": "BLOCKED",
+      "operational_status": "BLOCKED",
+      "scope": "Read/list calls returned HTTP 401 Invalid token header."
+    },
+    {
+      "id": "slack-workspace",
+      "type": "messaging",
+      "name": "Slack",
+      "access_status": "VERIFIED",
+      "operational_status": "NOT_VERIFIED",
+      "scope": "One connected workspace; read-only search verified; no ULTRON command dispatch verified."
+    },
+    {
+      "id": "gmail-mailboxes",
+      "type": "email",
+      "name": "Gmail",
+      "access_status": "VERIFIED",
+      "operational_status": "NOT_VERIFIED",
+      "scope": "Three active connection records; one mailbox search verified; duplicate account purposes require reconciliation."
+    },
+    {
+      "id": "youtube-connections",
+      "type": "social_platform",
+      "name": "YouTube",
+      "access_status": "VERIFIED",
+      "operational_status": "NOT_VERIFIED",
+      "scope": "Three active channel connections; target campaign channel not selected or publication tested."
+    },
+    {
+      "id": "facebook-connections",
+      "type": "social_platform",
+      "name": "Facebook",
+      "access_status": "VERIFIED",
+      "operational_status": "NOT_VERIFIED",
+      "scope": "Two active connections; target page and publishing permissions not confirmed."
+    },
+    {
+      "id": "instagram-connection",
+      "type": "social_platform",
+      "name": "Instagram",
+      "access_status": "BLOCKED",
+      "operational_status": "BLOCKED",
+      "scope": "No active Instagram publishing connection found."
+    },
+    {
+      "id": "google-business-profile",
+      "type": "social_platform",
+      "name": "Google Business Profile",
+      "access_status": "BLOCKED",
+      "operational_status": "BLOCKED",
+      "scope": "No active Google Business Profile connection found."
+    },
+    {
+      "id": "tiktok-shop-connection",
+      "type": "social_platform",
+      "name": "TikTok Shop",
+      "access_status": "NOT_VERIFIED",
+      "operational_status": "NOT_VERIFIED",
+      "scope": "No verified first-party publishing/account integration. Paid data-provider calls were not used under the zero-spend rule."
+    }
+  ],
+  "workflow_registry": [
+    {
+      "id": "github-four-agent-runtime",
+      "system": "GitHub Actions",
+      "status": "RUNNING",
+      "schedule": "*/15 * * * *",
+      "last_run_id": 51743723765,
+      "last_run_at": "2026-12-25T06:59:45Z",
+      "result": "All four workers IDLE; zero tasks processed; heartbeat disabled."
+    },
+    {
+      "id": "github-ci",
+      "system": "GitHub Actions",
+      "status": "VERIFIED",
+      "last_success_at": "2026-12-23T19:21:15Z",
+      "scope": "CI validation and tests on main; not proof of live operations."
+    },
+    {
+      "id": "github-security",
+      "system": "GitHub Actions",
+      "status": "VERIFIED",
+      "last_success_at": "2026-12-23T19:21:15Z",
+      "scope": "Repository security workflow completed successfully."
+    },
+    {
+      "id": "github-market-intelligence",
+      "system": "GitHub Actions",
+      "status": "VERIFIED",
+      "last_success_at": "2026-12-24T15:35:16Z",
+      "scope": "Research artifact workflow completed; no commercial conversion implied."
+    },
+    {
+      "id": "github-revenue-opportunity-lab",
+      "system": "GitHub Actions",
+      "status": "VERIFIED",
+      "last_success_at": "2026-12-24T15:41:52Z",
+      "scope": "Opportunity research artifact workflow completed; no revenue implied."
+    },
+    {
+      "id": "github-gtm-pipeline-report",
+      "system": "GitHub Actions",
+      "status": "VERIFIED",
+      "last_success_at": "2026-12-24T15:47:50Z",
+      "scope": "GTM report workflow completed; no customer payment implied."
+    },
+    {
+      "id": "make-heartbeat-9162767",
+      "system": "Make",
+      "status": "VERIFIED",
+      "scenario_id": 9162767,
+      "last_execution_at": "2026-12-23T07:14:56Z",
+      "records_in_shared_store": 149,
+      "shared_store_size_bytes": 38996,
+      "shared_store_limit_bytes": 1048576,
+      "scope": "Webhook-to-Data-Store heartbeat only; not task completion."
+    },
+    {
+      "id": "make-command-9203342",
+      "system": "Make",
+      "status": "NOT_VERIFIED",
+      "scenario_id": 9203342,
+      "active": true,
+      "execution_count": 0,
+      "scope": "No successful execution; prompt still describes an older single-mission YouTube-only command."
+    },
+    {
+      "id": "ultron2-reporting",
+      "system": "GitHub Actions",
+      "status": "FAILED",
+      "run_id": 51746508795,
+      "last_run_at": "2026-12-25T07:20:38Z",
+      "scope": "Trigger job failed before downstream jobs; logs unavailable, root cause not verified."
+    },
+    {
+      "id": "ultron-dash-revenue-research",
+      "system": "GitHub Actions",
+      "status": "VERIFIED",
+      "last_success_at": "2026-12-24T16:00:01Z",
+      "scope": "Daily public RSS research completed; not a payment or customer workflow."
+    },
+    {
+      "id": "onemaster-ci",
+      "system": "GitHub Actions",
+      "status": "FAILED",
+      "run_id": 50882557919,
+      "last_run_at": "2026-12-21T19:38:10Z",
+      "scope": "CI failed; job logs unavailable through current connector."
+    }
+  ],
+  "trigger_registry": [
+    {
+      "id": "trigger-github-schedule",
+      "type": "github_schedule",
+      "status": "VERIFIED",
+      "workflow": "agent-runtime.yml",
+      "expression": "*/15 * * * *",
+      "effect": "Starts four bounded workers; latest run processed zero tasks."
+    },
+    {
+      "id": "trigger-github-issue-label",
+      "type": "github_issue_label",
+      "status": "VERIFIED",
+      "workflow": "agent-runtime.yml",
+      "event": "issues.labeled",
+      "effect": "Routes approved agent labels to one bounded worker; historical smoke issues provide deterministic operation evidence."
+    },
+    {
+      "id": "trigger-make-heartbeat",
+      "type": "make_webhook",
+      "status": "VERIFIED",
+      "scenario_id": 9162767,
+      "hook_id": 4289176,
+      "effect": "Records worker heartbeat in shared Data Store."
+    },
+    {
+      "id": "trigger-make-command",
+      "type": "make_webhook",
+      "status": "NOT_VERIFIED",
+      "scenario_id": 9203342,
+      "hook_id": 4301005,
+      "effect": "Receives task payload and calls an AI module; no execution evidence."
+    },
+    {
+      "id": "trigger-ultron2-reporting",
+      "type": "github_schedule",
+      "status": "FAILED",
+      "workflow": "10-reporting.yml",
+      "expression": "0 * * * *",
+      "effect": "Latest trigger job failed before the workflow chain proceeded."
+    }
+  ],
+  "endpoint_registry": [
+    {
+      "id": "endpoint-github-issues",
+      "type": "REST API",
+      "status": "VERIFIED",
+      "resource": "/repos/cloyboy0904360-ai/Ultron/issues",
+      "methods": [
+        "GET"
+      ],
+      "note": "Read access verified; worker write path is via GitHub Actions token."
+    },
+    {
+      "id": "endpoint-github-actions",
+      "type": "REST API",
+      "status": "VERIFIED",
+      "resource": "/repos/cloyboy0904360-ai/Ultron/actions",
+      "methods": [
+        "GET"
+      ],
+      "note": "Workflow run and job inspection verified."
+    },
+    {
+      "id": "endpoint-make-heartbeat",
+      "type": "Make webhook",
+      "status": "VERIFIED",
+      "hook_id": 4289176,
+      "scenario_id": 9162767,
+      "note": "Webhook URL intentionally not stored in source control."
+    },
+    {
+      "id": "endpoint-make-command",
+      "type": "Make webhook",
+      "status": "NOT_VERIFIED",
+      "hook_id": 4301005,
+      "scenario_id": 9203342,
+      "note": "Webhook URL intentionally not stored in source control; no execution evidence."
+    },
+    {
+      "id": "endpoint-salesforce-receiver",
+      "type": "HTTP webhook",
+      "status": "NOT_VERIFIED",
+      "resource": "/webhook/salesforce",
+      "repository": "cloyboy0904360-ai/Ultron-2",
+      "note": "Code scaffold only; no deployed host or verified secret configuration."
+    },
+    {
+      "id": "endpoint-onemaster-mcp",
+      "type": "MCP HTTP",
+      "status": "NOT_VERIFIED",
+      "resource": "/mcp",
+      "repository": "cloyboy0904360-ai/OneMaster-MCP",
+      "note": "Private Worker scaffold; production deployment not verified."
+    },
+    {
+      "id": "endpoint-ultron-dash-api",
+      "type": "HTTP API",
+      "status": "NOT_VERIFIED",
+      "resource": "/health,/ready",
+      "repository": "cloyboy0904360-ai/ULTRON-",
+      "note": "FastAPI container passed CI smoke test on PR branch; no persistent public host verified."
+    }
+  ],
+  "registries": {
+    "task": {
+      "registry_id": "task-registry-v1",
+      "updated_at": "2026-12-25T08:35:33Z",
+      "system_of_record": "GitHub Issues in cloyboy0904360-ai/Ultron",
+      "status": "VERIFIED"
+    },
+    "agent": {
+      "registry_id": "agent-registry-v1",
+      "updated_at": "2026-12-25T08:35:33Z",
+      "system_of_record": "config/ultron2/operating_system.json#agent_registry",
+      "status": "VERIFIED"
+    },
+    "income_opportunity": {
+      "registry_id": "income-opportunity-registry-v1",
+      "updated_at": "2026-12-25T08:35:33Z",
+      "system_of_record": "config/ultron2/operating_system.json#income_opportunity_registry",
+      "status": "VERIFIED"
+    },
+    "revenue_ledger": {
+      "registry_id": "revenue-ledger-v1",
+      "updated_at": "2026-12-25T08:35:33Z",
+      "system_of_record": "data/finance_ledger.json",
+      "status": "VERIFIED"
+    },
+    "asset": {
+      "registry_id": "asset-registry-v1",
+      "updated_at": "2026-12-25T08:35:33Z",
+      "system_of_record": "config/ultron2/operating_system.json#asset_registry",
+      "status": "VERIFIED"
+    },
+    "workflow": {
+      "registry_id": "workflow-registry-v1",
+      "updated_at": "2026-12-25T08:35:33Z",
+      "system_of_record": "config/ultron2/operating_system.json#workflow_registry",
+      "status": "VERIFIED"
+    },
+    "trigger": {
+      "registry_id": "trigger-registry-v1",
+      "updated_at": "2026-12-25T08:35:33Z",
+      "system_of_record": "config/ultron2/operating_system.json#trigger_registry",
+      "status": "VERIFIED"
+    },
+    "endpoint": {
+      "registry_id": "endpoint-registry-v1",
+      "updated_at": "2026-12-25T08:35:33Z",
+      "system_of_record": "config/ultron2/operating_system.json#endpoint_registry",
+      "status": "VERIFIED"
+    },
+    "customer_delivery": {
+      "registry_id": "customer-delivery-registry-v1",
+      "updated_at": "2026-12-25T08:35:33Z",
+      "system_of_record": "data/ultron2/customer_delivery_registry.json",
+      "status": "VERIFIED"
+    },
+    "error_audit": {
+      "registry_id": "error-audit-registry-v1",
+      "updated_at": "2026-12-25T08:35:33Z",
+      "system_of_record": "data/ultron2/error_audit_registry.json",
+      "status": "VERIFIED"
+    }
+  },
+  "customer_delivery_registry": {
+    "system_of_record": "data/ultron2/customer_delivery_registry.json",
+    "record_count": 0,
+    "status": "VERIFIED",
+    "note": "Empty registry; no customer or delivery is currently evidenced."
+  },
+  "error_audit_registry": {
+    "system_of_record": "data/ultron2/error_audit_registry.json",
+    "record_count": 5,
+    "status": "VERIFIED",
+    "note": "Five audit findings recorded; unresolved findings remain open."
+  },
+  "financial_controls": {
+    "zero_upfront_spend": true,
+    "personal_funds_allowed": false,
+    "borrowing_allowed": false,
+    "paid_credits_or_subscriptions_allowed": false,
+    "approval_required_actions": [
+      "external_contact",
+      "legally_binding_contracts",
+      "payment_link_creation",
+      "charges",
+      "refunds",
+      "transfers",
+      "withdrawals",
+      "account_changes",
+      "new_platform_connections",
+      "production_deployment",
+      "material_commitments"
+    ],
+    "standing_authorisation": "Routine compliant AIRWISE UK content publishing may use existing owner authorisation on approved channels only, subject to platform rules and brand safeguards; it does not authorise spending, new accounts, paid credits, subscriptions or material commitments.",
+    "verified_revenue_pence": 0,
+    "revenue_recognition": {
+      "requires_cleared_receipt": true,
+      "requires_provider_reference": true,
+      "excludes_projected_and_pending_amounts": true
+    }
+  },
+  "fastest_credible_payment_route": {
+    "lane_id": "sme_digital_services",
+    "priority": 1,
+    "reason": "A fixed-scope service can be researched and delivered without inventory or supplier pre-funding; buyer demand, customer contact and payment are still unverified.",
+    "next_step": "Prepare a demonstration audit and qualified prospect shortlist; obtain owner approval before outreach."
+  }
+}
