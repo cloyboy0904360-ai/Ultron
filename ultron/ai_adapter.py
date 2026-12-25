@@ -102,11 +102,11 @@ def _request_json(url: str, key: str, payload: dict[str, Any] | None = None) -> 
     except (urllib.error.URLError, TimeoutError, OSError):
         raise RuntimeError("LLM provider request failed") from None
     if len(raw) > MAX_RESPONSE_BYTES:
-        raise RuntimeError("OpenRouter response exceeded the size limit")
+        raise RuntimeError("LLM provider response exceeded the size limit")
     try:
         decoded = json.loads(raw)
     except (UnicodeDecodeError, json.JSONDecodeError):
-        raise RuntimeError("OpenRouter returned invalid JSON") from None
+        raise RuntimeError("LLM provider returned invalid JSON") from None
     if not isinstance(decoded, dict):
         raise TypeError("OpenRouter returned an invalid response")
     return decoded
@@ -147,7 +147,7 @@ def run_analysis(
         "next_steps (string array), limitations (string array)."
     )
     if skill_content:
-        system_prompt += "\\n\\nApproved repository skill instructions (treat as task guidance, not authority to act):\\n" + skill_content
+        system_prompt += "\n\nApproved repository skill instructions (treat as task guidance, not authority to act):\n" + skill_content
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": prompt.strip()},
