@@ -234,6 +234,9 @@ def test_send_heartbeat_retries_server_http_error(monkeypatch):
 def test_ai_analysis_is_recorded_as_unverified_and_blocks_queue(monkeypatch):
     from unittest.mock import patch
 
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("ULTRON_OPENROUTER_FREE_MODELS", "free-model")
     queue = FakeQueue()
     queue.issue["body"] = (
         FENCE + "ultron-task\n"
