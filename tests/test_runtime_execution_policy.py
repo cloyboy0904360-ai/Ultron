@@ -2,7 +2,6 @@ from pathlib import Path
 
 from ultron.agents import AGENT_LABELS
 
-
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github" / "workflows" / "agent-runtime.yml"
 
