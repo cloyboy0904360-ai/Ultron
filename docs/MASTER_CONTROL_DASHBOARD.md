@@ -36,7 +36,7 @@ No Shopify work is in scope. No unrelated legacy product missions are active.
 | GTM lifecycle model | Source-traceable research records, sequential stages, approval and settled-payment gates | IN DEVELOPMENT in PR #129 |\n| Finance and publishing controls | 50/50 cleared-receipt allocation, spending cap, persistent JSON audit ledger and approved-channel publishing authorisation | IN DEVELOPMENT in PR #129; CI verification pending |
 | Composio client | Integration adapter foundation | CONFIGURATION / CONNECTION NOT VERIFIED |
 | Free model provider | OpenRouter free-model adapter and explicit opt-in controls | PR #128 OPEN; AI remains disabled by default |
-| Shared LLM adapter | Provider-neutral OpenRouter and Free-LLM Router adapter with no-card provider allowlist | PR #142 DRAFT; CI and Security passed on implementation head; live router NOT VERIFIED |
+| Shared LLM adapter | Provider-neutral OpenRouter and Free-LLM Router adapter with no-card provider allowlist | PR #143 DRAFT; CI and Security passed on implementation head; live router NOT VERIFIED |
 | External delivery | Customer contact, publishing, account changes and deployment | DISABLED pending separate approval and end-to-end verification |
 
 ## Engineering status
@@ -46,8 +46,8 @@ No Shopify work is in scope. No unrelated legacy product missions are active.
 | Repository foundation and CI | VERIFIED historically on main | Existing CI/security checks have passed on prior commits; every new change must pass again |
 | Unified GTM pipeline | RUNNING | PR #129; source-traceable lifecycle model and evidence gates under review |
 | PR #129 checks | VERIFIED ON CURRENT HEAD | CI, lint, full tests, repository policy validation and security workflow succeeded for commit `daa98559d42d4327e031672ff1ca8d61a4b42316` |
-| PR #142 checks | VERIFIED ON IMPLEMENTATION HEAD | CI and Security succeeded for commit `b3c8761`; final dashboard-only follow-up is pending checks; live router smoke test remains NOT VERIFIED |
-| PR #128 / PR #141 reconciliation | INTEGRATED IN PR #142 | Consolidated draft includes OpenRouter zero-price checks, Free-LLM Router adapter and shared architecture; not merged |
+| PR #143 checks | VERIFIED ON IMPLEMENTATION HEAD | CI and Security succeeded for commit `b3c8761`; clean main-based PR checks are pending; live router smoke test remains NOT VERIFIED |
+| PR #128 / PR #141 reconciliation | INTEGRATED IN PR #143 | Consolidated draft includes OpenRouter zero-price checks, Free-LLM Router adapter and shared architecture; not merged |
 | PR #128 free model and runtime gate | OPEN | Review and verify separately; do not enable AI or external delivery implicitly |
 | Four-agent runtime | NOT VERIFIED | Run one bounded smoke task through each core agent, inspect evidence and test stale-lease recovery |
 | Market/revenue schedules | IMPLEMENTED, LIVE EXECUTION NOT VERIFIED | Inspect latest scheduled runs and artifacts |
