@@ -15,7 +15,8 @@ ULTRON CORE coordinates four core workers. Former sixteen capabilities are group
 
 | Area | Status | Evidence / next action |
 | --- | --- | --- |
-| GitHub runtime | RUNNING — implementation branch created | Verify CI and all four agent smoke tasks before opening release gate |
+| GitHub runtime | DEVELOPMENT — PR #142 draft, not merged | CI passed on the implementation head; verify the latest documentation-only commit and complete four-agent smoke tasks before release |
+| Shared LLM adapter | IMPLEMENTED IN PR #142 — CI VERIFIED; NOT MERGED | OpenRouter zero-price path preserved; Free-LLM Router path and no-card provider allowlist added; live router connection and smoke test NOT VERIFIED |
 | Make heartbeat | BLOCKED / NOT VERIFIED | Existing scenario active, but zero executions and zero Data Store records; verify webhook mapping and actual check-ins |
 | Tiny Harbour Shopify | ACCESS / CONNECTION NOT VERIFIED | Verify approved store connection read-only; no product changes |
 | eBay | ACCESS / CONNECTION NOT VERIFIED | Verify account connection read-only; no listing changes |
