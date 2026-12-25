@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "purpose": "Six distinct specialist capability profiles; not six independent runtime workers.",
+  "purpose": "Nine specialist capability profiles grouped into eight owner-defined roles; PIXEL and SEO are separate capabilities within one combined role, not independent runtime workers.",
   "shared_policy": {
     "zero_upfront_preference": true,
     "require_human_approval_for": [
@@ -24,11 +24,9 @@
       "RUNNING",
       "VERIFIED",
       "BLOCKED",
-      "AWAITING APPROVAL",
+      "AWAITING_APPROVAL",
       "FAILED",
-      "PAUSED",
-      "NOT VERIFIED",
-      "ACCESS UNAVAILABLE"
+      "NOT_VERIFIED"
     ]
   },
   "profiles": [
@@ -76,7 +74,7 @@
       "owns": "Technical implementation proposals, code quality and reproducible build evidence.",
       "assignments": [
         "Build reusable research and tracking tools.",
-        "Maintain six-profile configuration.",
+        "Maintain the role/profile registry and execution-contract checks.",
         "Test capture, deduplication, status transitions and audit records.",
         "Document setup and dependencies."
       ],
@@ -209,15 +207,105 @@
       "limits": [
         "Draft only; no publishing, licensing agreement, third-party copyrighted material or paid promotion without approval."
       ]
+    },
+    {
+      "id": "pm",
+      "name": "PM",
+      "role": "Programme Management and Coordination",
+      "mission": "Own the single source of truth for work orders, priorities, dependencies, handoffs and acceptance evidence.",
+      "specialisms": [
+        "work-order decomposition",
+        "dependency mapping",
+        "priority control",
+        "agent coordination",
+        "completion reporting"
+      ],
+      "owns": "Programme plan, work-order ownership and acceptance status.",
+      "assignments": [
+        "Break approved objectives into bounded work orders.",
+        "Assign one accountable role and next action to every task.",
+        "Track dependencies, blockers, approvals and evidence.",
+        "Keep the programme dashboard aligned with verified execution."
+      ],
+      "metrics": [
+        "tasks with owner and next action",
+        "dependency resolution time",
+        "verified completion rate"
+      ],
+      "limits": [
+        "Internal coordination only; no external commitments, spending, account changes or production deployment."
+      ]
+    },
+    {
+      "id": "guardian",
+      "name": "GUARDIAN",
+      "role": "Security, Privacy and Compliance",
+      "mission": "Enforce least privilege, data minimisation, platform rules, security controls and owner approval gates.",
+      "specialisms": [
+        "permission review",
+        "secret handling",
+        "privacy checks",
+        "policy review",
+        "failure and rollback controls"
+      ],
+      "owns": "Security decisions, approval requirements and audit findings.",
+      "assignments": [
+        "Review every proposed integration and permission scope.",
+        "Block credential exposure, unauthorised access and unsafe actions.",
+        "Require owner approval for external commitments and sensitive writes.",
+        "Record risks, exceptions and rollback requirements."
+      ],
+      "metrics": [
+        "security checks passed",
+        "unauthorised actions blocked",
+        "open critical findings",
+        "approval evidence completeness"
+      ],
+      "limits": [
+        "May block actions but may not bypass owner approval, access protected accounts without authority or approve its own exceptions."
+      ]
+    },
+    {
+      "id": "seo",
+      "name": "SEO",
+      "role": "Search Discovery and Organic Growth",
+      "mission": "Prepare evidence-based search briefs, metadata and organic discovery assets without claiming unverified search volume or ranking outcomes.",
+      "specialisms": [
+        "search intent",
+        "keyword clustering",
+        "metadata",
+        "content structure",
+        "technical SEO checks",
+        "organic measurement"
+      ],
+      "owns": "Search briefs, metadata drafts and organic performance measurement plans.",
+      "assignments": [
+        "Research search intent from accessible primary and public sources.",
+        "Prepare titles, descriptions, headings and internal-link recommendations.",
+        "Separate measured search data from estimates and assumptions.",
+        "Track organic outcomes only when source analytics are connected."
+      ],
+      "metrics": [
+        "source-backed keyword briefs",
+        "metadata quality",
+        "indexed pages verified",
+        "measured organic conversions"
+      ],
+      "limits": [
+        "Draft and analysis only; no publishing, paid tools, ranking guarantees or account changes without approval."
+      ]
     }
   ],
   "handoff_order": [
     "nova",
     "finance",
+    "pm",
     "ops",
     "sales",
     "forge",
-    "pixel"
+    "guardian",
+    "pixel",
+    "seo"
   ],
-  "runtime_note": "ULTRON currently groups legacy capabilities under four core runtime agents. This registry does not create independent workers, accounts, model instances or always-on processes."
+  "runtime_note": "Nine specialist profiles are grouped into eight owner-defined roles because PIXEL/SEO combines two capabilities. The registry does not create independent always-on processes. AI execution remains disabled until a no-spend provider and free-model allowlist are verified."
 }

@@ -13,7 +13,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from ultron.agents import AGENT_OPERATIONS, TaskResult, execute_task
+from ultron.agents import AGENT_LABELS, AGENT_OPERATIONS, TaskResult, execute_task
 from ultron.ai_adapter import run_analysis
 from ultron.commands import parse_command
 from ultron.github_queue import GitHubAPIError, GitHubQueue
@@ -84,10 +84,33 @@ class AgentWorker:
                 self.queue.add_comment(issue["number"],
                     f"<!-- ULTRON_RECOVERY -->\nExpired {self.agent} lease reclaimed after {STALE_LEASE_MINUTES} minutes. No completion evidence was found.")
 
-    def run_once(self, dry_run: bool = True) -> dict[str, Any]:
-        if not dry_run:
-            self._recover_stale_leases()
-        issues = self.queue.list_issues(self.agent, "ready")
+    def run_once(
+        self, dry_run: bool = True, issue_number: int | None = None
+    ) -> dict[str, Any]:
+        if issue_number is not None:
+            if issue_number < 1:
+                raise ValueError("issue number must be positive")
+            issue = self.queue.get_issue(issue_number)
+            issue_labels = [
+                label.get("name", "")
+                for label in issue.get("labels", [])
+                if isinstance(label, dict)
+            ]
+            agent_labels = [name for name in issue_labels if name.startswith("agent:")]
+            status_labels = [name for name in issue_labels if name.startswith("status:")]
+            if "pull_request" in issue or issue.get("state") != "open":
+                return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target must be an open issue"}
+            if issue.get("author_association") not in {"OWNER", "COLLABORATOR", "MEMBER"}:
+                return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target author is not trusted"}
+            if len(agent_labels) != 1 or agent_labels[0] not in AGENT_LABELS[self.agent]:
+                return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target must have exactly one matching agent label"}
+            if status_labels != ["status:ready"]:
+                return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target must have exactly one status:ready label"}
+            issues = [issue]
+        else:
+            if not dry_run:
+                self._recover_stale_leases()
+            issues = self.queue.list_issues(self.agent, "ready")
         if not issues:
             return {"agent": self.agent, "status": "IDLE", "processed": 0}
         issue = issues[0]
@@ -161,17 +184,31 @@ class AgentWorker:
                     not isinstance(skill_id, str) or not skill_id.strip()
                 ):
                     raise ValueError("skill_id must be a non-empty string")
-                analysis = run_analysis(
-                    self.agent,
-                    task_input["profile_id"],
-                    task_input["prompt"],
-                    **({"skill_id": skill_id} if skill_id is not None else {}),
+                ai_enabled = os.environ.get("ULTRON_AI_ENABLED", "").lower() == "true"
+                provider_ready = bool(os.environ.get("OPENROUTER_API_KEY", "").strip()) and bool(
+                    os.environ.get("ULTRON_OPENROUTER_FREE_MODELS", "").strip()
                 )
-                result = TaskResult(
-                    operation=operation,
-                    status="NOT_VERIFIED",
-                    output=analysis,
-                )
+                if not ai_enabled or not provider_ready:
+                    result = TaskResult(
+                        operation=operation,
+                        status="BLOCKED",
+                        output={
+                            "reason": "AI is disabled or free-provider configuration is incomplete; no provider request was made.",
+                            "external_actions_performed": False,
+                        },
+                    )
+                else:
+                    analysis = run_analysis(
+                        self.agent,
+                        task_input["profile_id"],
+                        task_input["prompt"],
+                        **({"skill_id": skill_id} if skill_id is not None else {}),
+                    )
+                    result = TaskResult(
+                        operation=operation,
+                        status="NOT_VERIFIED",
+                        output=analysis,
+                    )
             else:
                 result = execute_task(self.agent, operation, task_input)
             command_evidence = {
@@ -267,6 +304,7 @@ def send_heartbeat(result: dict[str, Any], agent: str) -> dict[str, str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--agent")
+    parser.add_argument("--issue-number", type=int, help="target one exact ready issue")
     parser.add_argument(
         "--execute", action="store_true",
         help="perform queue updates and task execution; default is non-mutating dry-run",
@@ -286,9 +324,11 @@ def main() -> int:
         return 0 if dry_result.status == "COMPLETED" else 1
     if not args.agent:
         parser.error("--agent is required unless --controls-dry-run is used")
+    if args.issue_number is not None and args.issue_number < 1:
+        parser.error("--issue-number must be a positive integer")
     try:
         result = AgentWorker(args.agent, GitHubQueue.from_environment()).run_once(
-            dry_run=not args.execute
+            dry_run=not args.execute, issue_number=args.issue_number
         )
     except (GitHubAPIError, ValueError, TypeError, PermissionError) as exc:
         result = {"agent": args.agent.upper(), "status": "FAILED", "error": str(exc)[:1000]}

@@ -67,6 +67,8 @@ class GitHubQueue:
         core_agent = agent.upper()
         if core_agent not in AGENT_LABELS:
             raise ValueError("unknown ULTRON core agent")
+        if status.lower() not in {"ready", "running"}:
+            raise ValueError("unsupported ULTRON queue status")
         trusted = {"OWNER", "COLLABORATOR", "MEMBER"}
         eligible_by_number: dict[int, dict[str, Any]] = {}
         for agent_label in AGENT_LABELS[core_agent]:
@@ -81,10 +83,21 @@ class GitHubQueue:
                     if isinstance(label, dict)
                 ]
                 agent_labels = [name for name in issue_labels if name.startswith("agent:")]
+                status_labels = [name for name in issue_labels if name.startswith("status:")]
                 if len(agent_labels) != 1 or agent_labels[0] not in AGENT_LABELS[core_agent]:
+                    continue
+                if status_labels != [f"status:{status.lower()}"]:
                     continue
                 eligible_by_number[item["number"]] = item
         return list(eligible_by_number.values())
+
+    def get_issue(self, issue_number: int) -> dict[str, Any]:
+        if not isinstance(issue_number, int) or issue_number < 1:
+            raise ValueError("issue number must be a positive integer")
+        issue = self._request("GET", f"/issues/{issue_number}")
+        if not isinstance(issue, dict):
+            raise GitHubAPIError("GitHub API returned an invalid issue record")
+        return issue
 
     def comments(self, issue_number: int) -> list[dict[str, Any]]:
         return self._request("GET", f"/issues/{issue_number}/comments?per_page=100")

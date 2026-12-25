@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_id": "ultron2-operating-system",
   "name": "ULTRON 2.0 Unified Operating Registry",
-  "snapshot_at": "2026-12-25T08:35:33Z",
+  "snapshot_at": "2026-12-25T08:45:26Z",
   "snapshot_type": "evidence-backed audit snapshot; live systems remain authoritative for their own records",
   "allowed_statuses": [
     "READY",
@@ -85,7 +85,10 @@
       "verification": {
         "status": "NOT_VERIFIED",
         "note": "Role profile is defined; no independent PM AI worker has passed a live execution test."
-      }
+      },
+      "specialist_profiles": [
+        "pm"
+      ]
     },
     {
       "id": "nova",
@@ -124,7 +127,10 @@
       "verification": {
         "status": "NOT_VERIFIED",
         "note": "Role profile is defined; research autonomy and source-verification workflow are not yet end-to-end tested."
-      }
+      },
+      "specialist_profiles": [
+        "nova"
+      ]
     },
     {
       "id": "sales",
@@ -160,7 +166,10 @@
       "verification": {
         "status": "NOT_VERIFIED",
         "note": "Draft-only handlers exist; a complete customer-to-payment workflow is not verified."
-      }
+      },
+      "specialist_profiles": [
+        "sales"
+      ]
     },
     {
       "id": "finance",
@@ -201,7 +210,10 @@
       "verification": {
         "status": "NOT_VERIFIED",
         "note": "A synthetic margin smoke test passed; provider-linked settlement reconciliation is not verified."
-      }
+      },
+      "specialist_profiles": [
+        "finance"
+      ]
     },
     {
       "id": "ops",
@@ -238,7 +250,10 @@
       "verification": {
         "status": "NOT_VERIFIED",
         "note": "A synthetic task-prioritisation smoke test passed; live operational handoffs are not verified."
-      }
+      },
+      "specialist_profiles": [
+        "ops"
+      ]
     },
     {
       "id": "forge",
@@ -276,7 +291,10 @@
       "verification": {
         "status": "NOT_VERIFIED",
         "note": "A synthetic code-review checklist was tested historically; full technical build autonomy is not verified."
-      }
+      },
+      "specialist_profiles": [
+        "forge"
+      ]
     },
     {
       "id": "guardian",
@@ -314,13 +332,16 @@
       "verification": {
         "status": "NOT_VERIFIED",
         "note": "Security-gate capability exists, but independent Guardian role acceptance is not verified."
-      }
+      },
+      "specialist_profiles": [
+        "guardian"
+      ]
     },
     {
       "id": "pixel_seo",
       "name": "PIXEL / SEO",
-      "core_worker": "REVENUE",
-      "supporting_core_worker": "COMMERCE",
+      "core_worker": "COMMERCE",
+      "supporting_core_worker": "REVENUE",
       "purpose": "Prepare original, brand-safe content and evidence-based search optimisation for approved offers.",
       "permissions": [
         "draft_content",
@@ -354,7 +375,15 @@
       "verification": {
         "status": "NOT_VERIFIED",
         "note": "Content and SEO handlers exist within core workers; an independent PIXEL/SEO runtime is not verified."
-      }
+      },
+      "specialist_profiles": [
+        "pixel",
+        "seo"
+      ],
+      "accepted_labels": [
+        "agent:pixel",
+        "agent:seo"
+      ]
     }
   ],
   "core_worker_registry": [
@@ -876,61 +905,61 @@
   "registries": {
     "task": {
       "registry_id": "task-registry-v1",
-      "updated_at": "2026-12-25T08:35:33Z",
+      "updated_at": "2026-12-25T08:45:26Z",
       "system_of_record": "GitHub Issues in cloyboy0904360-ai/Ultron",
       "status": "VERIFIED"
     },
     "agent": {
       "registry_id": "agent-registry-v1",
-      "updated_at": "2026-12-25T08:35:33Z",
+      "updated_at": "2026-12-25T08:45:26Z",
       "system_of_record": "config/ultron2/operating_system.json#agent_registry",
       "status": "VERIFIED"
     },
     "income_opportunity": {
       "registry_id": "income-opportunity-registry-v1",
-      "updated_at": "2026-12-25T08:35:33Z",
+      "updated_at": "2026-12-25T08:45:26Z",
       "system_of_record": "config/ultron2/operating_system.json#income_opportunity_registry",
       "status": "VERIFIED"
     },
     "revenue_ledger": {
       "registry_id": "revenue-ledger-v1",
-      "updated_at": "2026-12-25T08:35:33Z",
+      "updated_at": "2026-12-25T08:45:26Z",
       "system_of_record": "data/finance_ledger.json",
       "status": "VERIFIED"
     },
     "asset": {
       "registry_id": "asset-registry-v1",
-      "updated_at": "2026-12-25T08:35:33Z",
+      "updated_at": "2026-12-25T08:45:26Z",
       "system_of_record": "config/ultron2/operating_system.json#asset_registry",
       "status": "VERIFIED"
     },
     "workflow": {
       "registry_id": "workflow-registry-v1",
-      "updated_at": "2026-12-25T08:35:33Z",
+      "updated_at": "2026-12-25T08:45:26Z",
       "system_of_record": "config/ultron2/operating_system.json#workflow_registry",
       "status": "VERIFIED"
     },
     "trigger": {
       "registry_id": "trigger-registry-v1",
-      "updated_at": "2026-12-25T08:35:33Z",
+      "updated_at": "2026-12-25T08:45:26Z",
       "system_of_record": "config/ultron2/operating_system.json#trigger_registry",
       "status": "VERIFIED"
     },
     "endpoint": {
       "registry_id": "endpoint-registry-v1",
-      "updated_at": "2026-12-25T08:35:33Z",
+      "updated_at": "2026-12-25T08:45:26Z",
       "system_of_record": "config/ultron2/operating_system.json#endpoint_registry",
       "status": "VERIFIED"
     },
     "customer_delivery": {
       "registry_id": "customer-delivery-registry-v1",
-      "updated_at": "2026-12-25T08:35:33Z",
+      "updated_at": "2026-12-25T08:45:26Z",
       "system_of_record": "data/ultron2/customer_delivery_registry.json",
       "status": "VERIFIED"
     },
     "error_audit": {
       "registry_id": "error-audit-registry-v1",
-      "updated_at": "2026-12-25T08:35:33Z",
+      "updated_at": "2026-12-25T08:45:26Z",
       "system_of_record": "data/ultron2/error_audit_registry.json",
       "status": "VERIFIED"
     }
@@ -978,5 +1007,15 @@
     "priority": 1,
     "reason": "A fixed-scope service can be researched and delivered without inventory or supplier pre-funding; buyer demand, customer contact and payment are still unverified.",
     "next_step": "Prepare a demonstration audit and qualified prospect shortlist; obtain owner approval before outreach."
+  },
+  "execution_policy": {
+    "default_cli_mode": "DRY_RUN",
+    "scheduled_mode": "BOUNDED_DETERMINISTIC_EXECUTION",
+    "issue_event_mode": "TARGETED_EXECUTION",
+    "queue_gate": "trusted OWNER/COLLABORATOR/MEMBER author, exactly one matching agent label and exactly one status:ready label",
+    "ai_provider_enabled": false,
+    "heartbeat_enabled": false,
+    "external_actions_allowed": false,
+    "note": "Only allowlisted deterministic handlers execute. AI analysis is BLOCKED until a free provider key and free-model allowlist are verified. The GitHub worker CLI remains dry-run unless --execute is explicitly supplied."
   }
 }

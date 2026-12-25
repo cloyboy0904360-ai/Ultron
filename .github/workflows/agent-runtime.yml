@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency:
-      group: ultron-issue-worker-${{ github.event.label.name }}
+      group: ultron-issue-worker-${{ github.event.issue.number }}
       cancel-in-progress: false
     steps:
       - name: Checkout
@@ -39,20 +39,19 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          ULTRON_HEARTBEAT_URL: ${{ secrets.ULTRON_HEARTBEAT_URL }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS }}
-          ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
+          ULTRON_AI_ENABLED: 'false'
+          ULTRON_HEARTBEAT_ENABLED: 'false'
           ULTRON_AGENT_LABEL: ${{ github.event.label.name }}
+          ULTRON_ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
           case "$ULTRON_AGENT_LABEL" in
             agent:nova|agent:sales|agent:seo|agent:growth|agent:customer) agent="REVENUE" ;;
-            agent:product|agent:sourcing|agent:pricing|agent:pixel|agent:ops) agent="COMMERCE" ;;
-            agent:forge|agent:pm|agent:automation) agent="OPERATIONS" ;;
+            agent:product|agent:sourcing|agent:pricing|agent:pixel) agent="COMMERCE" ;;
+            agent:forge|agent:pm|agent:automation|agent:ops) agent="OPERATIONS" ;;
             agent:finance|agent:guardian|agent:analytics) agent="FINANCE_CONTROL" ;;
             *) echo "Unsupported agent label"; exit 1 ;;
           esac
-          python -m ultron.worker --agent "$agent"
+          python -m ultron.worker --agent "$agent" --issue-number "$ULTRON_ISSUE_NUMBER" --execute
 
   scheduled_workers:
     if: github.event_name != 'issues'
@@ -78,9 +77,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          ULTRON_HEARTBEAT_URL: ${{ secrets.ULTRON_HEARTBEAT_URL }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS }}
-          ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
+          ULTRON_AI_ENABLED: 'false'
+          ULTRON_HEARTBEAT_ENABLED: 'false'
           ULTRON_AGENT: ${{ matrix.agent }}
-        run: python -m ultron.worker --agent "$ULTRON_AGENT"
+        run: python -m ultron.worker --agent "$ULTRON_AGENT" --execute

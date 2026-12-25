@@ -10,8 +10,8 @@ from typing import Any
 
 AGENT_LABELS: dict[str, tuple[str, ...]] = {
     "REVENUE": ("agent:nova", "agent:sales", "agent:seo", "agent:growth", "agent:customer"),
-    "COMMERCE": ("agent:product", "agent:sourcing", "agent:pricing", "agent:pixel", "agent:ops"),
-    "OPERATIONS": ("agent:forge", "agent:pm", "agent:automation"),
+    "COMMERCE": ("agent:product", "agent:sourcing", "agent:pricing", "agent:pixel"),
+    "OPERATIONS": ("agent:forge", "agent:pm", "agent:automation", "agent:ops"),
     "FINANCE_CONTROL": ("agent:finance", "agent:guardian", "agent:analytics"),
 }
 
