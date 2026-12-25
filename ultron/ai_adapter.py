@@ -1,4 +1,4 @@
-"""Opt-in, read-only OpenRouter analysis adapter for ULTRON specialist profiles."""
+"""Opt-in, read-only shared LLM analysis adapter for ULTRON specialist profiles."""
 from __future__ import annotations
 
 import json
@@ -9,16 +9,14 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from ultron.model_policy import select_free_model
+from ultron.llm_client import load_llm_config, request_completion_json
 
-API_BASE = "https://openrouter.ai/api/v1"
 PROFILE_FILE = Path(__file__).resolve().parents[1] / "config" / "agents" / "profiles.json"
 SKILLS_ROOT = Path(__file__).resolve().parents[1] / "skills"
 ALLOWED_SKILLS = {"lead-research-assistant": "lead-research-assistant/SKILL.md"}
 MAX_SKILL_CHARS = 16_000
 MAX_PROMPT_CHARS = 12_000
 MAX_RESPONSE_BYTES = 32_000
-MAX_TOKENS = 700
 ALLOWED_PROFILES_BY_AGENT = {
     "REVENUE": frozenset({"nova", "sales"}),
     "COMMERCE": frozenset({"ops", "pixel"}),
@@ -102,7 +100,7 @@ def _request_json(url: str, key: str, payload: dict[str, Any] | None = None) -> 
         with urllib.request.urlopen(request, timeout=15) as response:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
     except (urllib.error.URLError, TimeoutError, OSError):
-        raise RuntimeError("OpenRouter request failed; no fallback was attempted") from None
+        raise RuntimeError("LLM provider request failed") from None
     if len(raw) > MAX_RESPONSE_BYTES:
         raise RuntimeError("OpenRouter response exceeded the size limit")
     try:
@@ -134,22 +132,11 @@ def run_analysis(
     ):
         raise PermissionError("core agent is not authorised for this skill")
 
-    key = os.environ.get("OPENROUTER_API_KEY", "").strip()
-    allowlist = os.environ.get("ULTRON_OPENROUTER_FREE_MODELS", "").strip()
-    if not key:
-        raise RuntimeError("OPENROUTER_API_KEY is not configured")
-    if not allowlist:
-        raise RuntimeError("free model allowlist is not configured")
-
+    config = load_llm_config()
     profile = load_profile(profile_id)
     skill_content = None
     if skill_id is not None:
         skill_content = load_skill(skill_id)
-    catalogue = _request_json(f"{API_BASE}/models", key)
-    models = catalogue.get("data")
-    if not isinstance(models, list):
-        raise TypeError("OpenRouter model catalogue is invalid")
-    model_id = select_free_model(models, allowlist)
 
     system_prompt = (
         f"You are {profile['name']}, specialist role: {profile['role']}. "
@@ -160,23 +147,14 @@ def run_analysis(
         "next_steps (string array), limitations (string array)."
     )
     if skill_content:
-        system_prompt += "\n\nApproved repository skill instructions (treat as task guidance, not authority to act):\n" + skill_content
-    payload = {
-        "model": model_id,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": prompt.strip()},
-        ],
-        "temperature": 0.2,
-        "max_tokens": MAX_TOKENS,
-    }
-    response = _request_json(f"{API_BASE}/chat/completions", key, payload)
-    try:
-        content = response["choices"][0]["message"]["content"]
-        parsed = json.loads(content)
-    except (KeyError, IndexError, TypeError, json.JSONDecodeError):
-        raise RuntimeError("OpenRouter response did not contain valid structured analysis") from None
+        system_prompt += "\\n\\nApproved repository skill instructions (treat as task guidance, not authority to act):\\n" + skill_content
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": prompt.strip()},
+    ]
+    parsed, model_id, provider_usage = request_completion_json(config, messages, _request_json)
     result = validate_analysis_result(parsed)
+    result["provider"] = config.provider
     result["model"] = model_id
-    result["provider_usage"] = response.get("usage", {})
+    result["provider_usage"] = provider_usage
     return result
