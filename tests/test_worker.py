@@ -273,7 +273,10 @@ def test_ai_analysis_rejects_unknown_input_fields():
     assert queue.issue_status == "failed"
 
 
-def test_worker_passes_allowlisted_skill_id_to_ai_adapter():
+def test_worker_passes_allowlisted_skill_id_to_ai_adapter(monkeypatch):
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("ULTRON_OPENROUTER_FREE_MODELS", "free-model")
     queue = FakeQueue()
     queue.issue["labels"] = [{"name": "agent:nova"}, {"name": "status:ready"}]
     queue.list_issues = lambda agent, status: (
