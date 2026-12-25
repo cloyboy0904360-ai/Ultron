@@ -40,7 +40,7 @@ The provider configuration tests are in `tests/test_llm_client.py`; they cover O
 
 Run: `pytest -q tests/test_llm_client.py`
 
-Observed red phase: GitHub Actions CI reached the new tests and failed on the missing no-card provider allowlist contract and router preflight checks (run #1079, commit `75d9289`). The initial earlier attempt stopped at lint before tests.
+Observed red phase: GitHub Actions CI reached the new tests and failed on the missing no-card provider allowlist contract and router preflight checks (run #1082, commit `75d9289`). The initial earlier attempt stopped at lint before tests.
 
 - [ ] **Step 3: Implement the minimum configuration behaviour**
 
