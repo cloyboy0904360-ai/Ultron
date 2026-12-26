@@ -351,7 +351,7 @@ class AgentWorker:
                         approval_to_consume = authority_store.resolve_approval(
                             number, action=consume_action, payload=consume_payload
                         )
-                            if approval_to_consume is None:
+                        if approval_to_consume is None:
                             raise PermissionError("owner approval disappeared before completion")
                         authority_store.consume_approval(
                             number, approval_to_consume, actor=self.agent, run_id=run_id
