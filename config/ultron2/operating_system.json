@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_id": "ultron2-operating-system",
   "name": "ULTRON 2.0 Unified Operating Registry",
-  "snapshot_at": "2026-12-26T13:24:05.893Z",
+  "snapshot_at": "2026-12-26T13:29:53.314Z",
   "snapshot_type": "Live installation audit snapshot; connected-system evidence observed 2026-12-26.",
   "allowed_statuses": [
     "READY",
@@ -689,7 +689,7 @@
   "task_registry": {
     "system_of_record": "GitHub Issues",
     "repository": "cloyboy0904360-ai/Ultron",
-    "snapshot_at": "2026-12-26T13:24:05.893Z",
+    "snapshot_at": "2026-12-26T13:29:53.314Z",
     "status": "BLOCKED",
     "open_non_pr_issue_count": 71,
     "ready_task_count": 0,
@@ -728,7 +728,7 @@
       "access_status": "VERIFIED",
       "operational_status": "BLOCKED",
       "visibility": "private",
-      "scope": "Revenue-operations scaffold, not production-ready. Scheduled workflows fail before job steps with runner_id 0; job_executor.py reports synthetic success without real external execution; README contains malformed wrapper text and committed Python cache files."
+      "scope": "Revenue-operations scaffold, not production-ready. Scheduled workflows and new CI run fail before job steps with runner_id 0. Main still contains a job_executor.py that simulates completion; draft PR #15 proposes fail-closed handlers, tests, README correction, .gitignore and CI, but is not verified or merged."
     },
     {
       "id": "repo-ultron-dash",
@@ -948,9 +948,9 @@
       "id": "ultron2-reporting",
       "system": "GitHub Actions",
       "status": "BLOCKED",
-      "run_id": 51950740558,
-      "last_run_at": "2026-12-26T12:55:36Z",
-      "scope": "Latest scheduled Research and Error Recovery runs failed before job steps; runner_id 0. No task execution. Ultron-2 job_executor.py currently simulates completion rather than performing connected business actions."
+      "run_id": 51954428327,
+      "last_run_at": "2026-12-26T13:28:24Z",
+      "scope": "Ultron-2 CI for draft PR #15 failed before any job steps with runner_id 0; no tests executed. Scheduled Research and Error Recovery workflows also fail before steps."
     },
     {
       "id": "ultron-dash-revenue-research",
