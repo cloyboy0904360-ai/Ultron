@@ -1,3 +1,6 @@
+import importlib.util
+from pathlib import Path
+
 import pytest
 
 from ultron.execution import ExecutionLedger, SharedExecutionLayer
@@ -197,7 +200,12 @@ def test_continuous_worker_entrypoint_reports_idle(tmp_path):
 
 
 def test_revenue_pipeline_bootstrap_is_idempotent(tmp_path):
-    from scripts.bootstrap_revenue_pipelines import bootstrap
+    bootstrap_path = Path(__file__).resolve().parents[1] / "scripts" / "bootstrap_revenue_pipelines.py"
+    spec = importlib.util.spec_from_file_location("bootstrap_revenue_pipelines", bootstrap_path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    bootstrap = module.bootstrap
 
     database = tmp_path / "seeded.sqlite3"
     first = bootstrap(database)
