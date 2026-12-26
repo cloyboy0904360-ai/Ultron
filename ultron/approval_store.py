@@ -55,9 +55,15 @@ class GitHubApprovalStore:
             raise ValueError("approval payload exceeds the 10 KB audit limit")
         digest = canonical_payload_hash(payload)
         comments = self.queue.comments(issue_number)
+        consumed_ids = {
+            item.get("approval_id") for comment in comments
+            if (item := _marker(comment, CONSUMED_PREFIX))
+        }
         for comment in comments:
             request = _marker(comment, REQUEST_PREFIX)
-            if not request or request.get("action") != action or request.get("payload_sha256") != digest:
+            if (not request or request.get("approval_id") in consumed_ids
+                    or request.get("action") != action
+                    or request.get("payload_sha256") != digest):
                 continue
             if datetime.fromisoformat(request["expires_at"]) > datetime.now(UTC):
                 if self.workflow_state(issue_number) != "AWAITING_APPROVAL":
