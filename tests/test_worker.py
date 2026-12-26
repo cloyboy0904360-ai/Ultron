@@ -589,6 +589,7 @@ def test_worker_blocks_live_restricted_action_on_public_repository(monkeypatch):
     assert not any("ULTRON_APPROVAL_REQUEST" in item["body"] for item in queue._comments)
     assert not any("REAL-PAYMENT-DO-NOT-EXECUTE" in item["body"] for item in queue._comments)
     assert not any("gross_profit_pence" in item["body"] for item in queue._comments)
+    assert any('"state":"BLOCKED"' in item["body"] for item in queue._comments)
 
 
 def test_worker_requires_approved_contract_before_delivery(monkeypatch):
