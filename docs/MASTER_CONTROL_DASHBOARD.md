@@ -21,7 +21,7 @@
 | HeyGen | VERIFIED ACCOUNT / NOT VERIFIED PUBLISHING | Free workspace; 3 Video Agent allowances remain; no social account connected in HeyGen. |
 | Facebook | BLOCKED — WRONG BRAND | OAuth and pages_manage_posts are active, but the only managed Page is legacy Scottish recovery shop. |
 | Instagram | BLOCKED — BRAND UNCONFIRMED | Connected professional profile is cloy.brian, not confirmed as AIRWISE UK. |
-| TikTok | BLOCKED — NO PUBLISH ACCESS | TikHub is read-only; Buffer's briancloy8 channel is locked and not verified as AIRWISE UK. |
+| TikTok | VERIFIED VIA TIKTOK STUDIO | Existing @briancloy8 account has publishing connected; prior audit found 41 posts, 17 Shark-related, 6,381 views and 25 interactions. Affiliate-link attribution remains NOT VERIFIED. |
 | Google Business Profile | BLOCKED — WRONG BRAND | Five legacy Scottish recovery/Scottish Pride locations; no AIRWISE UK location; account unverified/not vetted. |
 | Buffer | BLOCKED — LEGACY CHANNELS | Connected channels belong to SupperAI369/Scottish recovery; post read 403, zero API credits. |
 | Metricool | BLOCKED — LEGACY BRAND | Only brand is Scottish recovery shop; no AIRWISE UK brand. No scheduled posts found for next seven days. |
@@ -45,7 +45,7 @@ The machine-readable register records project owner, assigned role, current task
 
 | Income lane | Owner | Assigned agent | Status / current task | Last successful execution | Generated / received | Costs | Outstanding approvals / next action |
 |---|---|---|---|---|---:|---:|---|
-| AIRWISE UK — Shark NeverChange5 affiliate | ULTRON programme owner | PIXEL / SEO | NOT VERIFIED — authenticate channels and verify offer/attribution | None recorded | £0 / £0 | £0 | Do not use the connected legacy/personal social accounts; identify the correct AIRWISE profiles and verify YouTube upload permission. |
+| AIRWISE UK — Shark NeverChange5 affiliate | ULTRON programme owner | PIXEL / SEO | NOT VERIFIED — authenticate channels and verify offer/attribution | None recorded | £0 / £0 | £0 | Use TikTok Studio @briancloy8 and verify the Shark affiliate link/attribution; do not use legacy Facebook/Instagram/GBP accounts; identify the correct AIRWISE profiles. |
 | SME digital visibility services | ULTRON programme owner | NOVA | NOT STARTED — prepare one demo website visibility and sales-path audit plus a UK SME prospect shortlist | None recorded | £0 / £0 | £0 | Approval required before prospect contact or customer-specific proposal. |
 | Business turnaround / revenue-sharing partnerships | ULTRON programme owner | SALES | NOT STARTED — define qualification, mandate checks and revenue-share model | None recorded | £0 / £0 | £0 | Approval required before external approach, mandate or contract. |
 | Legitimate digital-asset recovery | ULTRON programme owner | GUARDIAN | BLOCKED — define asset classes, proof of ownership and lawful scope | None recorded | £0 / £0 | £0 | Owner must clarify asset class and approve legal/identity-verification process. |
