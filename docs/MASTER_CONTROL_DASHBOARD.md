@@ -45,7 +45,7 @@ The machine-readable register records project owner, assigned role, current task
 
 | Income lane | Owner | Assigned agent | Status / current task | Last successful execution | Generated / received | Costs | Outstanding approvals / next action |
 |---|---|---|---|---|---:|---:|---|
-| AIRWISE UK — Shark NeverChange5 affiliate | ULTRON programme owner | PIXEL / SEO | NOT VERIFIED — authenticate channels and verify offer/attribution | None recorded | £0 / £0 | £0 | Complete pending TikTok, Facebook, Instagram and GBP OAuth; verify YouTube upload permission. |
+| AIRWISE UK — Shark NeverChange5 affiliate | ULTRON programme owner | PIXEL / SEO | NOT VERIFIED — authenticate channels and verify offer/attribution | None recorded | £0 / £0 | £0 | Do not use the connected legacy/personal social accounts; identify the correct AIRWISE profiles and verify YouTube upload permission. |
 | SME digital visibility services | ULTRON programme owner | NOVA | NOT STARTED — prepare one demo website visibility and sales-path audit plus a UK SME prospect shortlist | None recorded | £0 / £0 | £0 | Approval required before prospect contact or customer-specific proposal. |
 | Business turnaround / revenue-sharing partnerships | ULTRON programme owner | SALES | NOT STARTED — define qualification, mandate checks and revenue-share model | None recorded | £0 / £0 | £0 | Approval required before external approach, mandate or contract. |
 | Legitimate digital-asset recovery | ULTRON programme owner | GUARDIAN | BLOCKED — define asset classes, proof of ownership and lawful scope | None recorded | £0 / £0 | £0 | Owner must clarify asset class and approve legal/identity-verification process. |
