@@ -90,15 +90,24 @@ def issue_owner_approval(*, action: str, payload: dict[str, Any], approved_by: s
 
 def authorize_action(*, action: str, payload: dict[str, Any],
                      approval: Approval | None = None,
-                     contract_terms_approved: bool = False,
+                     contract_payload: dict[str, Any] | None = None,
+                     contract_approval: Approval | None = None,
                      now: datetime | None = None) -> Authorization:
     """Authorize one action only; unknown actions fail closed."""
     if action in DENIED_ACTIONS:
         return Authorization(Decision.DENY, "action is prohibited by policy")
     if action in AUTONOMOUS_ACTIONS:
-        if action == "contract.deliver" and not contract_terms_approved:
-            return Authorization(Decision.REQUIRE_OWNER_APPROVAL,
-                                 "delivery requires owner-approved contract terms")
+        if action == "contract.deliver":
+            if contract_payload is None or contract_approval is None:
+                return Authorization(Decision.REQUIRE_OWNER_APPROVAL,
+                                     "delivery requires the exact owner-approved contract")
+            accepted = authorize_action(
+                action="contract.accept", payload=contract_payload,
+                approval=contract_approval, now=now,
+            )
+            if accepted.decision is not Decision.ALLOW:
+                return Authorization(Decision.DENY, "contract approval is invalid or expired")
+
         return Authorization(Decision.ALLOW, "within delegated operational authority")
     if action not in OWNER_APPROVAL_ACTIONS:
         return Authorization(Decision.DENY, "unknown action; default deny")
@@ -137,9 +146,18 @@ _TRANSITIONS = {
 }
 
 
-def transition_workflow(current: WorkflowState, target: WorkflowState) -> WorkflowState:
+def transition_workflow(current: WorkflowState, target: WorkflowState, *,
+                        authorization: Authorization | None = None,
+                        evidence_reference: str | None = None) -> WorkflowState:
     if target not in _TRANSITIONS[current]:
         raise ValueError(f"invalid workflow transition: {current.value} -> {target.value}")
+    if target in {WorkflowState.APPROVED, WorkflowState.EXECUTING}:
+        if authorization is None or authorization.decision is not Decision.ALLOW:
+            raise PermissionError("a successful action authorization is required")
+        if target is WorkflowState.APPROVED and not authorization.approval_id:
+            raise PermissionError("owner approval evidence is required for APPROVED state")
+    if target is WorkflowState.VERIFIED and not (evidence_reference and evidence_reference.strip()):
+        raise PermissionError("VERIFIED requires an evidence reference")
     return target
 
 
