@@ -537,3 +537,25 @@ def test_worker_dry_run_reports_owner_gate_without_writing(monkeypatch):
     assert result["authority_decision"] == "REQUIRE_OWNER_APPROVAL"
     assert queue.issue_status == "ready"
     assert queue._comments == []
+
+
+def test_worker_fails_closed_if_allowlisted_operation_is_unclassified(monkeypatch):
+    from ultron.agents import AGENT_OPERATIONS
+    monkeypatch.setitem(
+        AGENT_OPERATIONS, "FINANCE_CONTROL",
+        AGENT_OPERATIONS["FINANCE_CONTROL"] | {"new_unclassified_external_action"},
+    )
+    with pytest.raises(RuntimeError, match="lack an authority classification"):
+        AgentWorker("FINANCE_CONTROL", FakeQueue())
+
+
+def test_worker_requires_exact_authority_tag_for_side_effect_handler(monkeypatch):
+    from ultron.agents import OPERATION_AUTHORITY_ACTIONS
+    monkeypatch.setitem(OPERATION_AUTHORITY_ACTIONS, "calculate_margin", "payment.execute")
+    queue = FakeQueue()
+
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once(dry_run=False)
+
+    assert result["status"] == "FAILED"
+    assert queue.issue_status == "failed"
+    assert not any("gross_profit_pence" in item["body"] for item in queue._comments)
