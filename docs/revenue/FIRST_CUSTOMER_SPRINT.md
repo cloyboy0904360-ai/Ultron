@@ -248,3 +248,17 @@ AIRWISE Agency
 - Do not imply an existing relationship, customer status, prior conversation, verified defect or guaranteed business result.
 - No sample audit should be sent with a cold message unless the recipient has first agreed to receive it.
 - User approval is required for the final recipient list and exact message wording before any contact is made.
+
+
+## 10. Updated delegated authority and contract controls
+
+This section supersedes the earlier draft-only SALES restriction and the earlier blanket requirement for per-message approval. The current authority policy is documented in docs/APPROVAL_AUTHORITY.md and implemented as a deterministic policy library in ultron/authority.py.
+
+- Agents may research/qualify prospects, send routine factual business-development messages through approved compliant channels, prepare proposals and contract drafts, manage onboarding, schedule and deliver work within exact owner-approved terms, prepare invoices, send payment reminders, maintain records and quality-check delivery.
+- The owner must approve contract acceptance/signature, binding term changes or termination, legal attestations, guarantees, spending, payments, refunds, credit, subscriptions, settlements and any other legal or financial commitment.
+- Every approval must be owner-issued, time-limited and bound to the exact action and exact payload. Changes to amount, scope, counterparty or terms invalidate the approval and require a new one.
+- Contract performance may begin only against the exact approved contract. Verified completion requires evidence; workflow labels alone do not prove delivery or payment.
+- Agents may prepare legal documents but cannot provide legal advice or make legal attestations on the owner's behalf.
+- AI remains disabled by default. No paid provider, model key, external email provider, e-signature service, payment adapter or banking integration is activated by this change.
+
+**Implementation boundary:** the authority library, state transition checks, test suite and operating documentation are present on this PR branch. The current GitHub Actions worker does not yet call this library, and no live customer, signature, email or payment provider is connected. Production autonomy remains NOT VERIFIED until the policy is wired into the authenticated runtime, persistent approval store, protected audit sink and provider-specific adapters, then tested end to end.
