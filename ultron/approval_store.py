@@ -82,8 +82,9 @@ class GitHubApprovalStore:
             f"{REQUEST_PREFIX}{_canonical(request)} -->\n"
             f"**ULTRON approval required**\n\n"
             f"Action: `{action}`\n\n"
-            f"Exact payload:\n\n```json\n{json.dumps(payload, indent=2, ensure_ascii=False)}\n```\n\n"
-            f"To approve, the configured owner must comment exactly:\n"
+            f"Payload SHA-256: `{digest}`\n\n"
+            f"The exact payload is not copied into this approval record. This repository is public and this path is for synthetic tests only. Do not put real customer, contract, legal or payment data in Issues.\n\n"
+            f"To approve this synthetic test, the configured owner must comment exactly:\n"
             f"`<!-- ULTRON_APPROVAL_GRANTED {{\"approval_id\":\"{request['approval_id']}\"}} -->`\n"
             f"Expires: {request['expires_at']}",
         )
