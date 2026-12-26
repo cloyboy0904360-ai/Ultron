@@ -19,7 +19,12 @@
 | Gmail | VERIFIED READ-ONLY | Search and thread retrieval succeeded; no messages sent. |
 | YouTube | VERIFIED READ-ONLY | Trucks AI channel `@trucksai-x4t`; 0 uploads, 8 views; publishing permission not tested. |
 | HeyGen | VERIFIED ACCOUNT / NOT VERIFIED PUBLISHING | Free workspace; 3 Video Agent allowances remain; no social account connected in HeyGen. |
-| Facebook / Instagram / TikTok / Google Business Profile | AWAITING AUTHENTICATION | AIRWISE UK OAuth requests issued; target account permissions not yet verified. |
+| Facebook | BLOCKED — WRONG BRAND | OAuth and pages_manage_posts are active, but the only managed Page is legacy Scottish recovery shop. |
+| Instagram | BLOCKED — BRAND UNCONFIRMED | Connected professional profile is cloy.brian, not confirmed as AIRWISE UK. |
+| TikTok | BLOCKED — NO PUBLISH ACCESS | TikHub is read-only; Buffer's briancloy8 channel is locked and not verified as AIRWISE UK. |
+| Google Business Profile | BLOCKED — WRONG BRAND | Five legacy Scottish recovery/Scottish Pride locations; no AIRWISE UK location; account unverified/not vetted. |
+| Buffer | BLOCKED — LEGACY CHANNELS | Connected channels belong to SupperAI369/Scottish recovery; post read 403, zero API credits. |
+| Metricool | BLOCKED — LEGACY BRAND | Only brand is Scottish recovery shop; no AIRWISE UK brand. No scheduled posts found for next seven days. |
 
 ## Central command and agent structure
 
@@ -89,7 +94,7 @@ The two synthetic acceptance tasks (#137 FORGE and #138 GUARDIAN) completed and 
 
 ## Next execution priorities
 
-1. Complete the four AIRWISE UK OAuth requests and verify the correct Page/account and permissions.
+1. Identify and connect the correct AIRWISE UK social accounts; current Facebook, Instagram and GBP connections resolve to legacy/personal profiles and must not be used.
 2. Keep Trucks AI separate; verify YouTube upload permission before preparing a publishing workflow.
 3. Restore Ultron-2 GitHub Actions runner availability, then replace simulated job success with fail-closed execution and test it.
 4. Reconcile the 71 open issues and create one bounded, approved business task; the current READY queue is empty.
