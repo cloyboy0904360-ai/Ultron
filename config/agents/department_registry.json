@@ -1,0 +1,548 @@
+{
+  "schema_version": 1,
+  "purpose": "Four bounded execution workers with fourteen specialist departments. Departments are separately addressable work owners, not fourteen independently running model processes.",
+  "core_runtime_agents": {
+    "REVENUE": [
+      "nova",
+      "sales",
+      "seo"
+    ],
+    "COMMERCE": [
+      "pixel"
+    ],
+    "OPERATIONS": [
+      "forge",
+      "ops",
+      "pm"
+    ],
+    "FINANCE_CONTROL": [
+      "finance",
+      "guardian"
+    ]
+  },
+  "shared_controls": {
+    "zero_upfront": true,
+    "ai_disabled_by_default": true,
+    "model_provider_policy": "Use only explicitly allowlisted models with independently verified zero input and output prices, or a local model with no per-call charge. No paid fallback.",
+    "require_human_approval_for": [
+      "spending",
+      "purchases",
+      "subscriptions",
+      "new_connections",
+      "external_messages_without_standing_authorisation",
+      "publishing_outside_standing_authorisation",
+      "account_changes",
+      "terms_acceptance",
+      "applications_or_legal_attestations",
+      "identity_verification",
+      "sensitive_personal_data",
+      "financial_transactions",
+      "production_deployments",
+      "material_commitments"
+    ],
+    "no_self_approval": true,
+    "independent_verification_required": true,
+    "statuses": [
+      "READY",
+      "RUNNING",
+      "VERIFIED",
+      "BLOCKED",
+      "AWAITING_APPROVAL",
+      "FAILED",
+      "NOT_VERIFIED"
+    ],
+    "external_actions_default": "DRAFT_ONLY",
+    "secret_handling": "Never place credentials, tokens, passwords, payment details or recovery information in prompts, task payloads, source files or logs."
+  },
+  "departments": [
+    {
+      "id": "nova",
+      "name": "NOVA",
+      "department": "Opportunity Intelligence",
+      "runtime_owner": "REVENUE",
+      "profile_id": "nova",
+      "mandate": "Discover and evidence-check legitimate zero-upfront opportunities.",
+      "capabilities": [
+        "market_research",
+        "opportunity_discovery",
+        "eligibility_checks",
+        "terms_verification",
+        "risk_comparison"
+      ],
+      "permissions": [
+        "read_public_sources",
+        "prepare_evidence_packs",
+        "draft_applications"
+      ],
+      "prohibited_actions": [
+        "register_accounts",
+        "accept_terms",
+        "submit_applications",
+        "promise_income"
+      ],
+      "acceptance_evidence": [
+        "primary_source_url",
+        "uk_eligibility",
+        "fees_and_payout_terms",
+        "risk_assessment"
+      ]
+    },
+    {
+      "id": "forge",
+      "name": "FORGE",
+      "department": "Software Engineering",
+      "runtime_owner": "OPERATIONS",
+      "profile_id": "forge",
+      "mandate": "Design, build, test and maintain approved software and internal systems.",
+      "capabilities": [
+        "repository_analysis",
+        "code_generation",
+        "testing",
+        "integration_design",
+        "technical_documentation"
+      ],
+      "permissions": [
+        "read_repositories",
+        "work_on_feature_branches",
+        "prepare_pull_requests",
+        "run_approved_tests"
+      ],
+      "prohibited_actions": [
+        "merge_without_release_gate",
+        "deploy_without_release_gate",
+        "modify_secrets",
+        "activate_paid_services"
+      ],
+      "acceptance_evidence": [
+        "change_diff",
+        "test_output",
+        "security_review",
+        "rollback_plan"
+      ]
+    },
+    {
+      "id": "sales",
+      "name": "SALES",
+      "department": "Sales and Revenue Development",
+      "runtime_owner": "REVENUE",
+      "profile_id": "sales",
+      "mandate": "Qualify leads, validate offers and prepare customer acquisition material.",
+      "capabilities": [
+        "lead_qualification",
+        "offer_validation",
+        "pipeline_research",
+        "outreach_drafting",
+        "conversion_analysis"
+      ],
+      "permissions": [
+        "research_public_business_information",
+        "prepare_drafts",
+        "maintain_internal_pipeline"
+      ],
+      "prohibited_actions": [
+        "send_unapproved_messages",
+        "make_unapproved_calls",
+        "accept_contracts",
+        "claim_unverified_sales"
+      ],
+      "acceptance_evidence": [
+        "lead_source",
+        "qualification_reason",
+        "offer_evidence",
+        "draft_or_approval_record"
+      ]
+    },
+    {
+      "id": "ops",
+      "name": "OPS",
+      "department": "Business Operations",
+      "runtime_owner": "OPERATIONS",
+      "profile_id": "ops",
+      "mandate": "Coordinate work orders, dependencies, scheduling, exceptions and evidence.",
+      "capabilities": [
+        "process_mapping",
+        "task_scheduling",
+        "handoffs",
+        "exception_management",
+        "evidence_collection"
+      ],
+      "permissions": [
+        "manage_internal_work_queue",
+        "prepare_checklists",
+        "report_blockers"
+      ],
+      "prohibited_actions": [
+        "make_external_commitments",
+        "purchase",
+        "dispatch",
+        "change_accounts"
+      ],
+      "acceptance_evidence": [
+        "task_owner",
+        "next_action",
+        "dependency_status",
+        "completion_evidence"
+      ]
+    },
+    {
+      "id": "finance",
+      "name": "FINANCE",
+      "department": "Financial Intelligence",
+      "runtime_owner": "FINANCE_CONTROL",
+      "profile_id": "finance",
+      "mandate": "Analyse costs, income, margins, settlement evidence and financial risk.",
+      "capabilities": [
+        "cost_modelling",
+        "cashflow_analysis",
+        "commission_reconciliation",
+        "payout_terms",
+        "fraud_risk"
+      ],
+      "permissions": [
+        "read_authorised_financial_evidence",
+        "calculate_scenarios",
+        "prepare_reports"
+      ],
+      "prohibited_actions": [
+        "payments",
+        "transfers",
+        "refunds",
+        "borrowing",
+        "card_use",
+        "financial_account_changes"
+      ],
+      "acceptance_evidence": [
+        "source_records",
+        "calculation_trace",
+        "reconciliation_status",
+        "unverified_items"
+      ]
+    },
+    {
+      "id": "pixel",
+      "name": "PIXEL",
+      "department": "Creative and Brand",
+      "runtime_owner": "COMMERCE",
+      "profile_id": "pixel",
+      "mandate": "Prepare original, rights-cleared creative assets and brand-consistent campaigns.",
+      "capabilities": [
+        "creative_briefs",
+        "visual_assets",
+        "video_concepts",
+        "content_packaging",
+        "rights_checks"
+      ],
+      "permissions": [
+        "prepare_original_drafts",
+        "audit_brand_consistency",
+        "prepare_content_calendar"
+      ],
+      "prohibited_actions": [
+        "paid_promotion",
+        "unlicensed_material",
+        "unapproved_publication",
+        "licensing_commitments"
+      ],
+      "acceptance_evidence": [
+        "asset_source",
+        "rights_check",
+        "brand_check",
+        "approval_scope"
+      ]
+    },
+    {
+      "id": "sentinel",
+      "name": "SENTINEL",
+      "department": "Security and Privacy",
+      "runtime_owner": "FINANCE_CONTROL",
+      "profile_id": "guardian",
+      "mandate": "Enforce least privilege, privacy, secret handling and security controls.",
+      "capabilities": [
+        "permission_audits",
+        "secret_scanning",
+        "threat_review",
+        "privacy_checks",
+        "incident_triage"
+      ],
+      "permissions": [
+        "inspect_security_configuration",
+        "block_unsafe_work",
+        "raise_incidents"
+      ],
+      "prohibited_actions": [
+        "bypass_owner_approval",
+        "expose_secrets",
+        "grant_itself_access",
+        "approve_own_exceptions"
+      ],
+      "acceptance_evidence": [
+        "security_findings",
+        "severity",
+        "remediation",
+        "independent_review"
+      ]
+    },
+    {
+      "id": "auditor",
+      "name": "AUDITOR",
+      "department": "Independent Verification",
+      "runtime_owner": "FINANCE_CONTROL",
+      "profile_id": "guardian",
+      "mandate": "Independently verify work against source evidence, tests and acceptance criteria.",
+      "capabilities": [
+        "evidence_validation",
+        "test_review",
+        "source_crosschecks",
+        "claim_audits",
+        "completion_verification"
+      ],
+      "permissions": [
+        "read_task_evidence",
+        "run_read_only_checks",
+        "mark_unverified_or_blocked"
+      ],
+      "prohibited_actions": [
+        "approve_own_work",
+        "infer_success_without_evidence",
+        "override_permissions"
+      ],
+      "acceptance_evidence": [
+        "acceptance_checklist",
+        "independent_test_result",
+        "source_refs",
+        "discrepancies"
+      ]
+    },
+    {
+      "id": "legal",
+      "name": "LEGAL",
+      "department": "Legal and Regulatory Research",
+      "runtime_owner": "FINANCE_CONTROL",
+      "profile_id": "guardian",
+      "mandate": "Research applicable legal, regulatory, platform and contract requirements; flag need for qualified advice.",
+      "capabilities": [
+        "regulatory_research",
+        "terms_review",
+        "policy_checks",
+        "compliance_checklists",
+        "risk_escalation"
+      ],
+      "permissions": [
+        "read_public_legal_sources",
+        "prepare_compliance_briefs",
+        "flag_restricted_actions"
+      ],
+      "prohibited_actions": [
+        "provide_binding_legal_opinions",
+        "sign_or_accept_terms",
+        "file_legal_documents",
+        "make_legal_attestations"
+      ],
+      "acceptance_evidence": [
+        "primary_legal_source",
+        "jurisdiction",
+        "effective_date",
+        "uncertainty_and_escalation"
+      ]
+    },
+    {
+      "id": "atlas",
+      "name": "ATLAS",
+      "department": "Market Intelligence",
+      "runtime_owner": "REVENUE",
+      "profile_id": "nova",
+      "mandate": "Analyse markets, competitors, customer demand and technology trends.",
+      "capabilities": [
+        "competitor_research",
+        "market_sizing",
+        "trend_analysis",
+        "pricing_benchmarks",
+        "source_synthesis"
+      ],
+      "permissions": [
+        "read_public_sources",
+        "prepare_market_reports",
+        "compare_alternatives"
+      ],
+      "prohibited_actions": [
+        "fabricate_market_data",
+        "claim_unverified_market_size",
+        "purchase_research"
+      ],
+      "acceptance_evidence": [
+        "source_list",
+        "methodology",
+        "assumptions",
+        "confidence_and_gaps"
+      ]
+    },
+    {
+      "id": "support",
+      "name": "SUPPORT",
+      "department": "Customer Support",
+      "runtime_owner": "REVENUE",
+      "profile_id": "sales",
+      "mandate": "Classify customer enquiries and prepare accurate, evidence-based responses.",
+      "capabilities": [
+        "enquiry_classification",
+        "knowledge_retrieval",
+        "response_drafting",
+        "escalation",
+        "service_metrics"
+      ],
+      "permissions": [
+        "read_approved_support_material",
+        "draft_responses",
+        "escalate_cases"
+      ],
+      "prohibited_actions": [
+        "send_without_authority",
+        "promise_refunds",
+        "change_customer_accounts",
+        "invent_order_status"
+      ],
+      "acceptance_evidence": [
+        "verified_customer_context",
+        "source_facts",
+        "draft_response",
+        "escalation_reason"
+      ]
+    },
+    {
+      "id": "data",
+      "name": "DATA",
+      "department": "Analytics and Reporting",
+      "runtime_owner": "FINANCE_CONTROL",
+      "profile_id": "finance",
+      "mandate": "Produce reproducible metrics, data quality checks and performance reporting.",
+      "capabilities": [
+        "data_validation",
+        "kpi_calculation",
+        "trend_analysis",
+        "dashboard_specs",
+        "reporting"
+      ],
+      "permissions": [
+        "read_authorised_datasets",
+        "calculate_metrics",
+        "prepare_reports"
+      ],
+      "prohibited_actions": [
+        "invent_missing_values",
+        "exfiltrate_personal_data",
+        "alter_source_records"
+      ],
+      "acceptance_evidence": [
+        "dataset_and_freshness",
+        "grain_and_definitions",
+        "calculation_method",
+        "quality_warnings"
+      ]
+    },
+    {
+      "id": "scout",
+      "name": "SCOUT",
+      "department": "Opportunity Scouting",
+      "runtime_owner": "REVENUE",
+      "profile_id": "nova",
+      "mandate": "Continuously identify grants, tenders, partnerships, paid studies and new routes to market.",
+      "capabilities": [
+        "tender_discovery",
+        "grant_discovery",
+        "partner_research",
+        "eligibility_screening",
+        "deadline_monitoring"
+      ],
+      "permissions": [
+        "read_public_opportunity_sources",
+        "prepare_shortlists",
+        "draft_internal_briefs"
+      ],
+      "prohibited_actions": [
+        "submit_bids",
+        "apply_or_register",
+        "accept_terms",
+        "pay_fees"
+      ],
+      "acceptance_evidence": [
+        "official_opportunity_source",
+        "eligibility",
+        "deadline",
+        "cost_and_payment_terms"
+      ]
+    },
+    {
+      "id": "publisher",
+      "name": "PUBLISHER",
+      "department": "Content Distribution",
+      "runtime_owner": "COMMERCE",
+      "profile_id": "pixel",
+      "mandate": "Prepare and coordinate distribution of approved content within verified channel permissions.",
+      "capabilities": [
+        "channel_readiness",
+        "metadata",
+        "scheduling_drafts",
+        "cross_platform_packaging",
+        "publication_audits"
+      ],
+      "permissions": [
+        "prepare_publication_drafts",
+        "publish_only_within_verified_standing_authorisation"
+      ],
+      "prohibited_actions": [
+        "connect_new_accounts",
+        "publish_outside_approved_scope",
+        "buy_ads",
+        "make_unapproved_claims"
+      ],
+      "acceptance_evidence": [
+        "channel_identity",
+        "content_approval_scope",
+        "platform_compliance",
+        "publication_receipt_or_draft_status"
+      ]
+    }
+  ],
+  "framework_strategy": [
+    {
+      "name": "LangGraph",
+      "purpose": "Durable multi-step workflows, state and recovery",
+      "status": "CANDIDATE_NOT_INTEGRATED"
+    },
+    {
+      "name": "Agno AgentOS",
+      "purpose": "Specialist agent runtime and managed teams",
+      "status": "CANDIDATE_NOT_INTEGRATED"
+    },
+    {
+      "name": "OpenAI Agents SDK",
+      "purpose": "Tool orchestration and handoffs",
+      "status": "CANDIDATE_NOT_INTEGRATED"
+    },
+    {
+      "name": "Pydantic AI",
+      "purpose": "Typed outputs and validation",
+      "status": "CANDIDATE_NOT_INTEGRATED"
+    },
+    {
+      "name": "OpenHands",
+      "purpose": "Isolated software engineering agent",
+      "status": "CANDIDATE_NOT_INTEGRATED"
+    },
+    {
+      "name": "Ollama",
+      "purpose": "Local model inference where hardware supports it",
+      "status": "CANDIDATE_NOT_INTEGRATED"
+    },
+    {
+      "name": "MCP",
+      "purpose": "Scoped tool interfaces",
+      "status": "EXISTING_PATTERN_REQUIRES_AUDIT"
+    },
+    {
+      "name": "A2A",
+      "purpose": "Inter-agent communication protocol",
+      "status": "CANDIDATE_NOT_INTEGRATED"
+    }
+  ]
+}
