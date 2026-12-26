@@ -144,3 +144,107 @@ The repository maps specialist capabilities to four bounded deterministic worker
 - Scottish Trusted Trader plumbers: https://www.trustedtrader.scot/services/Glasgow/Plumbers
 - Handy Local directory: https://ahandylocaluk.com/directory.html
 - Competitor pricing: https://www.seo-improve.co.uk/small-business-seo-review ; https://onebluepixel.co.uk/services/local-seo/local-seo-audits/ ; https://www.brightpath-digital.co.uk/seo-audit
+
+
+## 9. First five qualified outreach candidates — research snapshot (26 December 2026)
+
+**Status for all five: RESEARCHED / DRAFT ONLY / NOT CONTACTED.** The scores below are prioritisation judgements based on public evidence, not proof of buyer intent. A high score means the offer is relevant enough to test, not that a website is defective.
+
+| Candidate | Fit /10 | Public evidence supporting relevance | Personalised audit angle | Public contact route | Decision |
+|---|---:|---|---|---|---|
+| SM Plumbing & Heating | 8 | Current site presents six service lines, domestic and landlord/letting-agent audiences, phone, WhatsApp, email and quote form. A separate related domain, needa-plumber.co.uk, still shows different phone/email details. | Verify canonical brand/domain/contact details and assess whether homeowner vs property-professional journeys are clearly separated. Treat discrepancy as a question, not an error. | Current site contact page: https://smplumbingnheating.com/contact/ | Draft prepared; existing sample audit remains internal only. |
+| SwitchHeat | 8 | Site covers plumbing, heating, boilers, heat pumps, air conditioning and maintenance; offers booking/quote paths, emergency callouts and service-area coverage. | Map the route for each major service and compare how quickly a homeowner can reach the right booking/quote action; no defect asserted. | enquiries@switch-heat.co.uk; https://switch-heat.co.uk/ | Draft prepared. |
+| Origin Gas, Plumbing and Heating | 8 | Site describes domestic/commercial plumbing and heating, boiler installation/repair/servicing, emergency work, landlord certificates and video survey/quote options. | Review how service, local-intent pages and video-survey/quote routes fit together; check clarity and consistency across the journey. | info@origin-gph.com; https://origin-gph.com/contact/ | Draft prepared. |
+| PWS Electrical & Solar | 8 | Site describes electrical work, lighting, EICR, EV charging and solar/battery installations, with SELECT and renewable-sector credentials; it describes itself as a small dedicated team. | Review whether residential, landlord/EICR, EV and solar buyers are routed to distinct, clear next steps and supporting proof. | info@pwsglasgow.com; https://www.pwsglasgow.com/ | Draft prepared. |
+| MacDonald Plumbing, Heating & Renewables | 9 | Site presents plumbing, heating, heat pumps, bathrooms/kitchens, emergency callouts, service pages, recent installation imagery and a free-quote route. About page describes an owner-led team. | Check whether the multi-service offer and dedicated pages lead consistently from first visit to quote, especially across heat-pump/renewables and plumbing jobs. | enquiries@macdonaldphr.com; https://macdonaldphr.com/ | Draft prepared. |
+
+### Qualification scoring method
+
+Each candidate scored 0–2 for (1) local service-SME fit, (2) public site/enquiry route, (3) high-value or repeatable services, (4) a specific audit angle visible from public pages, and (5) a credible reason a fixed-scope audit may be relevant. Scores are a triage aid only. No private analytics, conversion data, mobile testing, ranking data or willingness-to-buy evidence was available.
+
+### Personalised first-contact drafts
+
+All drafts below are deliberately low-pressure, identify the public basis for relevance, offer a useful sample finding rather than claiming a fault, and invite permission to send a short outline. They must be checked for accuracy immediately before use. No message has been sent.
+
+#### 1. SM Plumbing & Heating — subject: A quick website enquiry-path review
+
+Hello SM Plumbing & Heating team,
+
+I was reviewing your public website while researching how Glasgow trades businesses present their services online. I noticed you speak to both homeowners and property professionals, and you offer several routes to enquire, including telephone, WhatsApp and a quote form.
+
+I also noticed that the separate needa-plumber.co.uk site displays different contact details from smplumbingnheating.com. That may be intentional or historical, so I would simply suggest confirming which details and domain you want customers to treat as the main route.
+
+I’m putting together a fixed-scope website visibility and enquiry-path audit for local service businesses. It reviews up to five public pages and provides five prioritised, evidence-linked recommendations. The introductory test price is £125, with a three-working-day delivery target after the scope is agreed.
+
+Would it be useful if I sent you a one-page outline of exactly what the audit includes?
+
+Kind regards,
+AIRWISE Agency
+
+#### 2. SwitchHeat — subject: A short review of your online quote journeys
+
+Hello SwitchHeat team,
+
+I looked through your public website and saw that you cover a broad range of services, including boilers, plumbing and heating, heat pumps, air conditioning and maintenance, with booking and quote options.
+
+For a business with several service lines, one useful exercise is to review whether each type of customer can quickly identify the right next step and the most relevant proof before making an enquiry. I’m not suggesting your current journey is broken; it is simply a focused way to look for avoidable friction.
+
+I’m offering a fixed-scope website visibility and enquiry-path audit for local service businesses: up to five public pages, one competitor comparison and five prioritised recommendations, with source links. The introductory test price is £125.
+
+Would you like me to send a short outline so you can decide whether it is relevant?
+
+Kind regards,
+AIRWISE Agency
+
+#### 3. Origin Gas, Plumbing and Heating — subject: Website review for your plumbing and heating services
+
+Hello Origin team,
+
+I reviewed the public pages for your Glasgow plumbing and heating services. You cover a useful mix of work, including boiler installation and servicing, emergency plumbing, landlord-related services and remote/video survey options.
+
+I’m developing a concise audit for local service businesses that checks how clearly those services are presented and how consistently the visitor is guided from a service page towards the right enquiry or quote route. It is a public-page review only; it does not require access to your accounts or systems.
+
+The fixed scope is up to five pages, one public competitor comparison and five evidence-linked recommendations. The introductory test price is £125, with a three-working-day delivery target after agreement.
+
+Would you be happy for me to send the one-page scope for consideration?
+
+Kind regards,
+AIRWISE Agency
+
+#### 4. PWS Electrical & Solar — subject: A focused review of your electrical and renewables enquiry routes
+
+Hello PWS team,
+
+I came across your Glasgow website while researching local service businesses. I saw that you cover several distinct customer needs, including general electrical work, EICR testing, EV charging and solar/battery installations, alongside your stated SELECT and renewables credentials.
+
+A useful independent check for a multi-service business is whether each audience can quickly find the right service information, relevant credentials and next step to request a quote. I’m not assuming there is a problem; the audit is designed to identify what is already clear as well as any practical improvements.
+
+I offer a fixed-scope review of up to five public pages, one competitor comparison and five prioritised, evidence-linked recommendations. The introductory test price is £125.
+
+Would you like me to send the short scope and an example of the report format?
+
+Kind regards,
+AIRWISE Agency
+
+#### 5. MacDonald Plumbing, Heating & Renewables — subject: A short review of your website enquiry journey
+
+Hello Allan,
+
+I looked through the public MacDonald Plumbing, Heating & Renewables website. The way you present plumbing, heating, renewables and bathrooms/kitchens as connected services, with dedicated service pages and recent installation examples, gives a useful basis for a focused review.
+
+For an owner-led business with several service types, I think it can be worthwhile checking whether a visitor can move clearly from the service they need to the right next step, particularly where the decision involves a larger project such as a heat pump or bathroom renovation.
+
+I’m offering a fixed-scope website visibility and enquiry-path audit: up to five public pages, one competitor comparison and five prioritised recommendations with evidence links. The introductory test price is £125.
+
+Would you like me to send you the one-page scope so you can see whether it would be useful?
+
+Kind regards,
+AIRWISE Agency
+
+### Contact and compliance gate
+
+- These are drafts, not sent messages. No email has been dispatched and no call, form, WhatsApp message or social message has been made.
+- Before any outreach, confirm the correct legal trading identity, contact channel and lawful basis/marketing requirements for the intended recipient and channel. Do not use a personal address or scrape personal contact data. Use a clearly published business contact route and honour any objection immediately.
+- Do not imply an existing relationship, customer status, prior conversation, verified defect or guaranteed business result.
+- No sample audit should be sent with a cold message unless the recipient has first agreed to receive it.
+- User approval is required for the final recipient list and exact message wording before any contact is made.
