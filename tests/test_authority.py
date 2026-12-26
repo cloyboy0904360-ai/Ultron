@@ -3,8 +3,14 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from ultron.authority import (
-    Approval, AuditLog, Decision, WorkflowState, authorize_action,
-    canonical_payload_hash, issue_owner_approval, transition_workflow,
+    Approval,
+    AuditLog,
+    Decision,
+    WorkflowState,
+    authorize_action,
+    canonical_payload_hash,
+    issue_owner_approval,
+    transition_workflow,
 )
 
 OWNER = "business-owner"
