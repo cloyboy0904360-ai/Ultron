@@ -1,4 +1,4 @@
-"""One-shot GitHub Actions worker for one of ULTRON's four core agents."""
+"""Existing ULTRON worker entry point for the shared ledger and legacy issue queue."""
 from __future__ import annotations
 
 import argparse
@@ -362,6 +362,8 @@ def main() -> int:
         parser.error("--agent is required unless --controls-dry-run is used")
     if args.issue_number is not None and args.issue_number < 1:
         parser.error("--issue-number must be a positive integer")
+    if args.continuous and not args.ledger_db:
+        parser.error("--continuous requires --ledger-db")
     if args.ledger_db:
         if args.issue_number is not None:
             parser.error("--issue-number cannot be combined with --ledger-db")
