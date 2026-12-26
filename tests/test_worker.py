@@ -589,3 +589,43 @@ def test_worker_blocks_live_restricted_action_on_public_repository(monkeypatch):
     assert not any("ULTRON_APPROVAL_REQUEST" in item["body"] for item in queue._comments)
     assert not any("REAL-PAYMENT-DO-NOT-EXECUTE" in item["body"] for item in queue._comments)
     assert not any("gross_profit_pence" in item["body"] for item in queue._comments)
+
+
+def test_worker_requires_approved_contract_before_delivery(monkeypatch):
+    from ultron.approval_store import GRANT_PREFIX
+    monkeypatch.setenv("ULTRON_OWNER_GITHUB_LOGIN", "cloyboy0904360-ai")
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + json.dumps({"operation": "calculate_margin", "input": {
+            "_authority_action": "contract.deliver",
+            "_test_only": True,
+            "_contract_payload": {
+                "contract_id": "TEST-C-1", "scope": "synthetic test only",
+                "price_pence": 12500, "currency": "GBP",
+            },
+            "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50,
+        }}) + "\\n" + FENCE
+    )
+
+    worker = AgentWorker("FINANCE_CONTROL", queue)
+    blocked = worker.run_once(dry_run=False, issue_number=42)
+
+    assert blocked["status"] == "AWAITING_APPROVAL"
+    request_comment = next(x for x in queue._comments if "ULTRON_APPROVAL_REQUEST" in x["body"])
+    import re
+    approval_id = re.search(r'"approval_id":"([^"]+)"', request_comment["body"]).group(1)
+    assert '"action":"contract.accept"' in request_comment["body"]
+    queue.issue["labels"] = [{"name": "agent:finance"}, {"name": "status:blocked"}]
+    queue._comments.append({
+        "body": f'{GRANT_PREFIX}{{"approval_id":"{approval_id}"}} -->',
+        "created_at": datetime.now(tz=UTC).isoformat(),
+        "user": {"login": "cloyboy0904360-ai"},
+        "author_association": "OWNER",
+    })
+
+    completed = worker.run_once(dry_run=False, issue_number=42)
+
+    assert completed["status"] == "COMPLETED"
+    assert queue.issue_status == "verified"
+    assert any('"event":"approval.consumed"' in item["body"] for item in queue._comments)
