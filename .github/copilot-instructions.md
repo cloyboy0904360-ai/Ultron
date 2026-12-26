@@ -1,29 +1,35 @@
-# ULTRON Master Operating Rules
+# Universal GitHub-First Agent Instructions
 
-## Mission priorities
+These instructions apply to every AI agent working in this repository. For the full role catalogue, task lifecycle, safety rules, project overlays and reporting template, read docs/GLOBAL_AGENT_OPERATING_STANDARD.md.
 
-1. Deliver a secure, tested, maintainable repository foundation.
-2. Deliver complete payment-to-delivery revenue pathways with verifiable outcomes.
-3. Expand into the full ULTRON operating system through modular, validated increments.
+## Universal starting rule
+- Every project and every agent starts in GitHub: inspect the repository, README, instructions, issues, branches, workflows and current status before acting.
+- Select/activate the appropriate GitHub-based agent platform only after verifying the user's account access, model availability and free-tier/£0 cost. GitHub Copilot is the first candidate where available; GPT, Claude or another compatible model may be considered only after access and cost checks.
+- Never assume a paid entitlement, spend credits, start a subscription or create a recurring commitment.
+- Treat GitHub as the source of truth for scope, task ownership, code changes, reviews and evidence. External apps are execution tools only when their permissions and connection are verified.
 
-## Non-negotiable execution rules
+## Mission and project scope
+- Read the project-specific overlay and active task before starting. Do not assume this repository's current project is the user's only project.
+- Preserve approved scope and explicit exclusions. Check for duplicate or superseded work before creating tasks or systems.
+- Every task must have one accountable agent, a bounded outcome, acceptance criteria, dependencies and evidence requirements.
+- Use the specialist roles and lifecycle defined in the global operating standard.
 
-- Never expose credentials, secrets, or personal information in code, logs, docs, or CI output.
-- Never commit directly to `main`; all changes must be made on feature branches via pull requests.
-- Never claim tests, integrations, or deployments succeeded unless verified by actual evidence.
-- Never mark placeholder or mock-only functionality as production-ready.
-- Never bypass security checks, code review, or environment protections.
+## Execution and engineering controls
+- Never expose credentials, secrets or personal information in code, logs, docs, issues or CI output.
+- Never commit directly to main; use feature branches and pull requests.
+- Never claim tests, integrations, submissions, publishing, payments or deployments succeeded without actual evidence.
+- Never describe placeholders, mocks, stubs or unverified integrations as production-ready.
+- Run the repository's actual lint, test, security and policy checks. Record exact commands and results.
+- Do not merge, deploy, delete, change permissions or alter protected settings without explicit authority and required approvals.
+- Update relevant documentation, issue status, risks and evidence after meaningful work.
 
-## Engineering standards
+## External action and finance gates
+- Default to £0 upfront and free tiers only. Verify price, limits, access and renewal conditions before using a provider.
+- The user's standing delegation authorises routine, reversible work within approved scope through existing connected accounts and tools without per-step approval, including running existing scenarios/automations, preparing content, routine publishing on verified approved brand accounts and compliant routine follow-ups where lawful. Do not ask for repetitive approval for actions already covered by the user's explicit instructions.
+- Escalate only for spending or paid commitments, financial transfers/refunds, new account creation or permission/ownership changes, legal terms or attestations, identity verification, sensitive personal data, new material contractual/customer commitments, destructive or irreversible changes, security-sensitive production changes, or actions outside approved scope. This standing delegation does not waive legal, platform, identity, financial, privacy or security requirements.
+- Public publishing must use the correct verified brand account, preserve anonymous-brand requirements and include required disclosures.
+- Separate forecasts, pending payments, invoices and cleared/settled revenue. Never invent outcomes.
+- Use least privilege and minimum necessary personal data; keep secrets in approved secret storage.
 
-- Every change must include automated validation appropriate to the current stack.
-- Failures must be explicit, actionable, and observable.
-- Security and reliability controls are required for each new subsystem.
-- Use environment separation (`development`, `staging`, `production`) with controlled promotion.
-- Maintain backup and rollback procedures for all state-changing deployments.
-
-## Documentation requirements
-
-- Update architecture, audit, and execution status documents with each meaningful change.
-- Record verified evidence for completion claims.
-- Track known risks and unresolved blockers until closed.
+## Required reporting
+Report status as READY, RUNNING, VERIFIED, BLOCKED, AWAITING APPROVAL, FAILED, PAUSED or NOT VERIFIED. Include work completed, evidence links, exact test results, risks, blockers, next action and any precise user decision required.
