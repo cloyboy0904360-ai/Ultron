@@ -35,6 +35,17 @@ OPERATION_AUTHORITY_ACTIONS: dict[str, str] = {
     "guarantee_give": "guarantee.give",
 }
 
+SAFE_READONLY_OPERATIONS = frozenset({
+    "break_down_objective", "draft_reply", "keyword_brief",
+    "draft_growth_experiment", "draft_customer_response",
+    "draft_product_listing", "product_quality_check", "supplier_evidence_check",
+    "calculate_unit_economics", "fulfilment_readiness",
+    "code_review_checklist", "prioritise_tasks", "workflow_readiness_check",
+    "calculate_margin", "security_gate", "summarise_kpis",
+    "operational_controls_dry_run",
+})
+
+
 AGENT_OPERATIONS: dict[str, frozenset[str]] = {
     "REVENUE": frozenset({
         "break_down_objective", "draft_reply", "keyword_brief",
@@ -344,3 +355,14 @@ def execute_task(agent: str, operation: str, data: dict[str, Any]) -> TaskResult
     else:
         raise PermissionError("operation has no registered handler")
     return TaskResult(operation, "COMPLETED", output)
+
+
+def validate_authority_registry() -> None:
+    """Fail closed if any allowlisted handler lacks an explicit safety classification."""
+    registered = set().union(*AGENT_OPERATIONS.values())
+    unclassified = registered - SAFE_READONLY_OPERATIONS - set(OPERATION_AUTHORITY_ACTIONS)
+    ambiguous = registered & SAFE_READONLY_OPERATIONS & set(OPERATION_AUTHORITY_ACTIONS)
+    if unclassified:
+        raise RuntimeError(f"operations lack an authority classification: {sorted(unclassified)}")
+    if ambiguous:
+        raise RuntimeError(f"operations have conflicting authority classifications: {sorted(ambiguous)}")
