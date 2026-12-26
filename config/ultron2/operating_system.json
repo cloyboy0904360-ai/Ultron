@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_id": "ultron2-operating-system",
   "name": "ULTRON 2.0 Unified Operating Registry",
-  "snapshot_at": "2026-12-26T13:18:20.639Z",
+  "snapshot_at": "2026-12-26T13:21:59.125Z",
   "snapshot_type": "Live installation audit snapshot; connected-system evidence observed 2026-12-26.",
   "allowed_statuses": [
     "READY",
@@ -689,7 +689,7 @@
   "task_registry": {
     "system_of_record": "GitHub Issues",
     "repository": "cloyboy0904360-ai/Ultron",
-    "snapshot_at": "2026-12-26T13:18:20.639Z",
+    "snapshot_at": "2026-12-26T13:21:59.125Z",
     "status": "BLOCKED",
     "open_non_pr_issue_count": 71,
     "ready_task_count": 0,
@@ -804,39 +804,39 @@
       "name": "YouTube",
       "access_status": "VERIFIED",
       "operational_status": "NOT_VERIFIED",
-      "scope": "Three active connection records. Trucks AI @trucksai-x4t is readable (0 uploads, 8 views); publishing permissions not tested. Two additional records point to @briancloy090."
+      "scope": "Three active connection records. Trucks AI @trucksai-x4t is readable (0 uploads, 8 views) and remains separate; two additional records point to @briancloy090. No AIRWISE UK YouTube channel or upload permission verified."
     },
     {
       "id": "facebook-connections",
       "type": "social_platform",
       "name": "Facebook",
-      "access_status": "NOT_VERIFIED",
-      "operational_status": "NOT_VERIFIED",
-      "scope": "Tested existing Facebook connection returned invalid/unauthorised token. New AIRWISE UK Facebook OAuth request issued; awaiting user authentication."
+      "access_status": "VERIFIED",
+      "operational_status": "BLOCKED",
+      "scope": "Facebook OAuth is active and pages_manage_posts is granted, but the only managed Page returned is Scottish recovery shop. This is a legacy brand, not AIRWISE UK; do not publish or edit."
     },
     {
       "id": "instagram-connection",
       "type": "social_platform",
       "name": "Instagram",
-      "access_status": "NOT_VERIFIED",
-      "operational_status": "NOT_VERIFIED",
-      "scope": "No active connection verified. New AIRWISE UK Instagram OAuth request issued; awaiting user authentication."
+      "access_status": "VERIFIED",
+      "operational_status": "BLOCKED",
+      "scope": "Instagram OAuth is active for the professional profile cloy.brian; this identity is not confirmed as AIRWISE UK. Do not publish until the correct brand account is selected."
     },
     {
       "id": "google-business-profile",
       "type": "social_platform",
       "name": "Google Business Profile",
-      "access_status": "NOT_VERIFIED",
-      "operational_status": "NOT_VERIFIED",
-      "scope": "No active connection verified. New AIRWISE UK Google Business Profile OAuth request issued; awaiting user authentication."
+      "access_status": "VERIFIED",
+      "operational_status": "BLOCKED",
+      "scope": "Google Business Profile OAuth is active, but the connected account exposes five legacy Scottish recovery/Scottish Pride locations and no AIRWISE UK location. Account is unverified/not vetted for the requested brand; do not edit or publish."
     },
     {
       "id": "tiktok-shop-connection",
       "type": "social_platform",
       "name": "TikTok Shop",
       "access_status": "NOT_VERIFIED",
-      "operational_status": "NOT_VERIFIED",
-      "scope": "New TikTok OAuth request issued; awaiting user authentication. TikTok Shop product-linking and affiliate attribution remain unverified."
+      "operational_status": "BLOCKED",
+      "scope": "No direct TikTok account publishing connection verified. TikHub provides read-only research routes; Buffer channel briancloy8 is locked and not verified as AIRWISE UK. TikTok Shop affiliate attribution remains unverified."
     },
     {
       "id": "trucks-ai-youtube-channel",
@@ -853,6 +853,22 @@
       "access_status": "VERIFIED",
       "operational_status": "NOT_VERIFIED",
       "scope": "Free plan verified; standard video allowance 0/3 remaining, Video Agent allowance 3/3 remaining, digital-twin allowance 1/1 remaining; no YouTube, TikTok, Instagram or Facebook social account connected in HeyGen. No generation or credits used during audit."
+    },
+    {
+      "id": "buffer-social-workspace",
+      "type": "social_publishing_platform",
+      "name": "Buffer workspace",
+      "access_status": "VERIFIED",
+      "operational_status": "BLOCKED",
+      "scope": "One connected organisation exposes SupperAI369, briancloy8, Scottishrecovery369, Scottish recovery shop and cloy.brian channels; several are locked. Buffer post read returned HTTP 403 and API credit balance is zero. No AIRWISE UK channel verified; do not use."
+    },
+    {
+      "id": "metricool-social-brand",
+      "type": "social_publishing_platform",
+      "name": "Metricool brand",
+      "access_status": "VERIFIED",
+      "operational_status": "BLOCKED",
+      "scope": "Only brand is Scottish recovery shop, with legacy Facebook, Instagram, TikTok, GBP and YouTube connections. No AIRWISE UK brand. No scheduled posts found for 26 Dec 2026–2 Jan 2027. Do not use for AIRWISE."
     }
   ],
   "workflow_registry": [
@@ -1190,5 +1206,11 @@
     "NOT_STARTED": "NOT STARTED",
     "AWAITING_APPROVAL": "AWAITING APPROVAL",
     "FAILED": "FAILED"
-  }
+  },
+  "scope_exclusions": [
+    "Shopify",
+    "Scottish Pride",
+    "Scottish Pride 369",
+    "legacy Scottish recovery shop social and Google Business Profile assets"
+  ]
 }
