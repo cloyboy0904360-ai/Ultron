@@ -37,7 +37,7 @@ def grant(queue, approval_id, login=OWNER):
     })
 
 
-def test_request_persists_exact_action_payload_and_expiry():
+def test_request_persists_exact_action_hash_and_expiry():
     queue = FakeQueue()
     store = GitHubApprovalStore(queue, OWNER)
     request = store.request_approval(42, action="contract.sign", payload=PAYLOAD,
