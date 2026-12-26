@@ -57,8 +57,12 @@ GitHub Issues does not provide a transactional lease primitive. Workers therefor
 - Only repository owners, collaborators and members can submit eligible tasks.
 - Exactly one mapped capability label and `status:ready` are required.
 - Credentials and customer secrets must not be placed in issue bodies, logs, docs or source.
-- No spend, payment, refund, supplier order, customer message, publication or production deployment is permitted by these handlers.
-- A passing checklist is not a substitute for human approval or provider verification.
+- Routine factual business communications are within delegated authority only after an approved channel and compliance checks exist; this worker currently has no live email-sending adapter.
+- Customer onboarding, scheduling, delivery and payment follow-up may occur only within exact owner-approved contract terms; this worker currently has no live contract/signature/invoice/payment adapter.
+- Contract acceptance/signature, binding variations/termination, legal attestations, guarantees, spending, payments, refunds, credit, subscriptions and settlements require fresh owner approval bound to exact action and payload.
+- Unknown actions fail closed. Approval records must be authenticated by a trusted owner-facing control; an agent cannot approve its own request.
+- A passing checklist is not a substitute for owner approval, authentication or provider verification.
+- The new ultron.authority policy library provides deterministic action decisions, lifecycle transitions and tamper-evident local audit records. It is not yet wired into this GitHub worker or an external provider.
 
 ## Verification gate
 
