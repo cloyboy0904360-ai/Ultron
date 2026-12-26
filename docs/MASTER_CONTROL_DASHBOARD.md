@@ -34,18 +34,22 @@ ULTRON is the central controller and approval authority. The existing four deter
 
 The eight owner-defined roles have instructions, permissions, prohibited actions, input contracts and output contracts. They are capability profiles mapped to four bounded workers, not eight independent always-on LLM agents. Individual role autonomy remains NOT VERIFIED until its own acceptance evidence exists.
 
-## Six income lanes
+## Six income lanes — operational register
 
-| Lane | Status | Current position |
-|---|---|---|
-| 1. AIRWISE UK — Shark NeverChange5 affiliate | NOT VERIFIED | Campaign registered; platform access, current commission terms, attribution and settled commission need reconciliation. |
-| 2. SME digital visibility services | NOT VERIFIED | Fixed-scope website visibility / sales-path audit is the provisional fastest-payment candidate; buyer demand and outreach remain unverified. |
-| 3. Business turnaround and revenue-sharing partnerships | NOT VERIFIED | Requires verified mandate, written scope and commercial authority. |
-| 4. Legitimate digital-asset recovery | BLOCKED | Exact asset class, ownership evidence and lawful service model must be defined first. |
-| 5. Original digital products and content licensing | NOT VERIFIED | Requires original-IP, rights and licence evidence. |
-| 6. Zero-upfront multi-channel e-commerce | BLOCKED | Requires verified channel, product, fulfilment, returns and unit economics. |
+The machine-readable register records project owner, assigned role, current task, task status, last successful execution, generated revenue, received revenue, recorded costs, outstanding approvals, outstanding user actions and next action for every lane.
 
-**Trucks AI is separate from these six income lanes.** It is a YouTube audience-development operation, not an AIRWISE UK sales channel.
+| Income lane | Owner | Assigned agent | Status / current task | Last successful execution | Generated / received | Costs | Outstanding approvals / next action |
+|---|---|---|---|---|---:|---:|---|
+| AIRWISE UK — Shark NeverChange5 affiliate | ULTRON programme owner | PIXEL / SEO | NOT VERIFIED — authenticate channels and verify offer/attribution | None recorded | £0 / £0 | £0 | Complete pending TikTok, Facebook, Instagram and GBP OAuth; verify YouTube upload permission. |
+| SME digital visibility services | ULTRON programme owner | NOVA | NOT STARTED — prepare one demo website visibility and sales-path audit plus a UK SME prospect shortlist | None recorded | £0 / £0 | £0 | Approval required before prospect contact or customer-specific proposal. |
+| Business turnaround / revenue-sharing partnerships | ULTRON programme owner | SALES | NOT STARTED — define qualification, mandate checks and revenue-share model | None recorded | £0 / £0 | £0 | Approval required before external approach, mandate or contract. |
+| Legitimate digital-asset recovery | ULTRON programme owner | GUARDIAN | BLOCKED — define asset classes, proof of ownership and lawful scope | None recorded | £0 / £0 | £0 | Owner must clarify asset class and approve legal/identity-verification process. |
+| Original digital products / content licensing | ULTRON programme owner | PIXEL / SEO | NOT STARTED — select one original product and verify rights/licensing | None recorded | £0 / £0 | £0 | Approval required before licence terms, paid promotion or material distribution commitments. |
+| Zero-upfront multi-channel e-commerce | ULTRON programme owner | OPS | BLOCKED — verify one channel/product, fulfilment, returns and unit economics | None recorded | £0 / £0 | £0 | Approval required before account changes, paid services or supplier/fulfilment commitments. |
+
+All six lanes currently show £0.00 verified generated revenue, £0.00 received revenue and £0.00 recorded costs. No lane-specific successful execution is recorded. SME digital visibility is the provisional fastest-payment candidate, not a validated sale.
+
+**Trucks AI is separate from these six income lanes.** It is a YouTube audience-development operation, not an AIRWISE UK sales channel. Read access to `@trucksai-x4t` is verified; publishing permission is not.
 
 ## Financial position
 
