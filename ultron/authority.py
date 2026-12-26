@@ -105,6 +105,11 @@ def authorize_action(*, action: str, payload: dict[str, Any],
                 action="contract.accept", payload=contract_payload,
                 approval=contract_approval, now=now,
             )
+            if accepted.decision is Decision.REQUIRE_OWNER_APPROVAL:
+                return Authorization(
+                    Decision.REQUIRE_OWNER_APPROVAL,
+                    "the exact contract acceptance requires owner approval",
+                )
             if accepted.decision is not Decision.ALLOW:
                 return Authorization(Decision.DENY, "contract approval is invalid or expired")
             return Authorization(
