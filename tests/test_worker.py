@@ -449,13 +449,13 @@ def test_worker_blocks_restricted_action_until_configured_owner_approves(monkeyp
     monkeypatch.setenv("ULTRON_OWNER_GITHUB_LOGIN", "cloyboy0904360-ai")
     queue = FakeQueue()
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "calculate_margin", "input": {
             "_authority_action": "payment.execute",
             "_test_only": True,
             "payment_id": "PAY-1", "amount_pence": 12500, "currency": "GBP",
             "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50,
-        }}) + "\\n" + FENCE
+        }}) + "\n" + FENCE
     )
     worker = AgentWorker("FINANCE_CONTROL", queue)
 
@@ -493,13 +493,13 @@ def test_worker_rejects_approval_comment_from_non_owner(monkeypatch):
     monkeypatch.setenv("ULTRON_OWNER_GITHUB_LOGIN", "cloyboy0904360-ai")
     queue = FakeQueue()
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "calculate_margin", "input": {
             "_authority_action": "payment.execute",
             "_test_only": True,
             "payment_id": "PAY-2", "amount_pence": 12500, "currency": "GBP",
             "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50,
-        }}) + "\\n" + FENCE
+        }}) + "\n" + FENCE
     )
     worker = AgentWorker("FINANCE_CONTROL", queue)
     result = worker.run_once(dry_run=False, issue_number=42)
@@ -526,11 +526,11 @@ def test_worker_dry_run_reports_owner_gate_without_writing(monkeypatch):
     monkeypatch.setenv("ULTRON_OWNER_GITHUB_LOGIN", "cloyboy0904360-ai")
     queue = FakeQueue()
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "calculate_margin", "input": {
             "_authority_action": "payment.execute",
             "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50,
-        }}) + "\\n" + FENCE
+        }}) + "\n" + FENCE
     )
 
     result = AgentWorker("FINANCE_CONTROL", queue).run_once(dry_run=True)
@@ -571,13 +571,13 @@ def test_worker_blocks_live_restricted_action_on_public_repository(monkeypatch):
     monkeypatch.setenv("ULTRON_OWNER_GITHUB_LOGIN", "cloyboy0904360-ai")
     queue = FakeQueue()
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "calculate_margin", "input": {
             "_authority_action": "payment.execute",
             "payment_id": "REAL-PAYMENT-DO-NOT-EXECUTE",
             "amount_pence": 12500, "currency": "GBP",
             "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50,
-        }}) + "\\n" + FENCE
+        }}) + "\n" + FENCE
     )
 
     result = AgentWorker("FINANCE_CONTROL", queue).run_once(
