@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_id": "ultron2-operating-system",
   "name": "ULTRON 2.0 Unified Operating Registry",
-  "snapshot_at": "2026-12-26T13:29:53.314Z",
+  "snapshot_at": "2026-12-26T13:31:36.949Z",
   "snapshot_type": "Live installation audit snapshot; connected-system evidence observed 2026-12-26.",
   "allowed_statuses": [
     "READY",
@@ -689,7 +689,7 @@
   "task_registry": {
     "system_of_record": "GitHub Issues",
     "repository": "cloyboy0904360-ai/Ultron",
-    "snapshot_at": "2026-12-26T13:29:53.314Z",
+    "snapshot_at": "2026-12-26T13:31:36.949Z",
     "status": "BLOCKED",
     "open_non_pr_issue_count": 71,
     "ready_task_count": 0,
@@ -893,15 +893,17 @@
       "id": "github-ci",
       "system": "GitHub Actions",
       "status": "VERIFIED",
-      "last_success_at": "2026-12-26T13:09:30Z",
-      "scope": "Post-merge CI passed: Ruff, pytest and repository validation."
+      "last_success_at": "2026-12-26T13:30:28Z",
+      "scope": "Latest main-branch CI after installation-report and dashboard updates; Ruff, pytest and repository validation passed.",
+      "last_run_id": 51954603441
     },
     {
       "id": "github-security",
       "system": "GitHub Actions",
       "status": "VERIFIED",
-      "last_success_at": "2026-12-26T13:10:29Z",
-      "scope": "Post-merge security workflow completed successfully."
+      "last_success_at": "2026-12-26T13:31:00Z",
+      "scope": "Latest main-branch security workflow after installation-report and dashboard updates; dependency audit and Gitleaks history scan passed.",
+      "last_run_id": 51954603464
     },
     {
       "id": "github-market-intelligence",
