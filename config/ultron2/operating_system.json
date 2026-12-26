@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_id": "ultron2-operating-system",
   "name": "ULTRON 2.0 Unified Operating Registry",
-  "snapshot_at": "2026-12-26T13:21:59.125Z",
+  "snapshot_at": "2026-12-26T13:24:05.893Z",
   "snapshot_type": "Live installation audit snapshot; connected-system evidence observed 2026-12-26.",
   "allowed_statuses": [
     "READY",
@@ -468,7 +468,7 @@
         "click and conversion evidence",
         "settled affiliate commission statement"
       ],
-      "next_action": "Complete AIRWISE UK channel authentication; verify current Shark offer terms, commission, approved assets, attribution and settlement reporting.",
+      "next_action": "Use the existing TikTok Studio account @briancloy8; verify the Shark affiliate product link, attribution and settlement reporting, then keep Facebook/Instagram/GBP blocked until the correct AIRWISE brand accounts are identified.",
       "project_owner": "Owner / ULTRON programme owner",
       "assigned_agent": "pixel_seo",
       "supporting_agents": [
@@ -478,7 +478,7 @@
         "finance",
         "guardian"
       ],
-      "current_task": "Complete AIRWISE UK channel authentication; verify current Shark offer terms, commission, approved assets, attribution and settlement reporting.",
+      "current_task": "Use the existing TikTok Studio account @briancloy8; verify the Shark affiliate product link, attribution and settlement reporting, then keep Facebook/Instagram/GBP blocked until the correct AIRWISE brand accounts are identified.",
       "current_task_id": null,
       "task_status": "NOT_VERIFIED",
       "status_display": "NOT VERIFIED",
@@ -488,8 +488,8 @@
       "costs_recorded_pence": 0,
       "outstanding_approvals": [],
       "outstanding_user_actions": [
-        "Complete the pending AIRWISE UK TikTok, Facebook, Instagram and Google Business Profile OAuth requests.",
-        "Verify the correct YouTube channel and upload permission before any publishing workflow."
+        "Verify the Shark affiliate link and attribution in TikTok Shop; the previous TikTok Studio audit found a placeholder link and mixed content.",
+        "Identify the correct AIRWISE UK Facebook, Instagram and Google Business Profile accounts; current connections resolve to legacy/personal profiles."
       ]
     },
     {
@@ -689,7 +689,7 @@
   "task_registry": {
     "system_of_record": "GitHub Issues",
     "repository": "cloyboy0904360-ai/Ultron",
-    "snapshot_at": "2026-12-26T13:21:59.125Z",
+    "snapshot_at": "2026-12-26T13:24:05.893Z",
     "status": "BLOCKED",
     "open_non_pr_issue_count": 71,
     "ready_task_count": 0,
@@ -835,8 +835,8 @@
       "type": "social_platform",
       "name": "TikTok Shop",
       "access_status": "NOT_VERIFIED",
-      "operational_status": "BLOCKED",
-      "scope": "No direct TikTok account publishing connection verified. TikHub provides read-only research routes; Buffer channel briancloy8 is locked and not verified as AIRWISE UK. TikTok Shop affiliate attribution remains unverified."
+      "operational_status": "NOT_VERIFIED",
+      "scope": "TikTok Shop affiliate product linking, attribution and settlement are not verified. TikTok Studio posting access exists on the existing @briancloy8 account; TikHub is read-only and Buffer's channel is locked."
     },
     {
       "id": "trucks-ai-youtube-channel",
@@ -869,6 +869,14 @@
       "access_status": "VERIFIED",
       "operational_status": "BLOCKED",
       "scope": "Only brand is Scottish recovery shop, with legacy Facebook, Instagram, TikTok, GBP and YouTube connections. No AIRWISE UK brand. No scheduled posts found for 26 Dec 2026–2 Jan 2027. Do not use for AIRWISE."
+    },
+    {
+      "id": "tiktok-studio-account",
+      "type": "social_channel",
+      "name": "TikTok Studio — @briancloy8",
+      "access_status": "VERIFIED",
+      "operational_status": "NOT_VERIFIED",
+      "scope": "Previous TikTok Studio audit on 2026-12-26 10:14 UTC confirmed publishing connected; 41 posts, 17 Shark-related and 24 unrelated, 6,381 lifetime views and 25 interactions. No posts were changed. Affiliate-link placeholder, product attribution and commission settlement remain unverified; follower/growth analytics permission remains incomplete."
     }
   ],
   "workflow_registry": [
@@ -958,6 +966,13 @@
       "run_id": 50882557919,
       "last_run_at": "2026-12-21T19:38:10Z",
       "scope": "CI failed; job logs unavailable through current connector."
+    },
+    {
+      "id": "tiktok-studio-audit",
+      "system": "TikTok Studio",
+      "status": "VERIFIED",
+      "last_audit_at": "2026-12-26T10:14:00Z",
+      "scope": "Existing @briancloy8 account; publishing connected per prior audit; 41 posts, 17 Shark-related, 24 unrelated, 6,381 lifetime views, 25 interactions. Product link placeholder and affiliate attribution remain NOT VERIFIED; no posts changed."
     }
   ],
   "trigger_registry": [
