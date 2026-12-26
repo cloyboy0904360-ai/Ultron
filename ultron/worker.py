@@ -120,11 +120,12 @@ class AgentWorker:
                 return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target author is not trusted"}
             if len(agent_labels) != 1 or agent_labels[0] not in AGENT_LABELS[self.agent]:
                 return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target must have exactly one matching agent label"}
-            if status_labels == ["status:ready"]:
-                issues = [issue]
-            elif status_labels == ["status:blocked"] and (
-                GitHubApprovalStore(self.queue).workflow_state(issue_number) == "AWAITING_APPROVAL"
-            ):
+            is_ready = status_labels == ["status:ready"]
+            is_awaiting_approval = (
+                status_labels == ["status:blocked"]
+                and GitHubApprovalStore(self.queue).workflow_state(issue_number) == "AWAITING_APPROVAL"
+            )
+            if is_ready or is_awaiting_approval:
                 issues = [issue]
             else:
                 return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target must be ready or awaiting an owner approval"}
