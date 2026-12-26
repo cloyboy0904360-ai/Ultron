@@ -13,7 +13,9 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from ultron.agents import AGENT_LABELS, AGENT_OPERATIONS, TaskResult, execute_task
+from ultron.agents import (
+    AGENT_LABELS, AGENT_OPERATIONS, OPERATION_AUTHORITY_ACTIONS, TaskResult, execute_task,
+)
 from ultron.ai_adapter import run_analysis
 from ultron.commands import parse_command
 from ultron.github_queue import GitHubAPIError, GitHubQueue
@@ -149,6 +151,11 @@ class AgentWorker:
                 not isinstance(authority_action, str) or not authority_action.strip()
             ):
                 raise ValueError("_authority_action must be a non-empty action name")
+            required_authority = OPERATION_AUTHORITY_ACTIONS.get(operation)
+            if required_authority and authority_action != required_authority:
+                raise PermissionError(
+                    f"{operation} requires exact authority action {required_authority}"
+                )
             contract_payload = task_input.pop("_contract_payload", None)
             authority_payload = dict(task_input)
             if dry_run:
