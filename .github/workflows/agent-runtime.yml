@@ -41,6 +41,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           ULTRON_AI_ENABLED: 'false'
           ULTRON_HEARTBEAT_ENABLED: 'false'
+          ULTRON_OWNER_GITHUB_LOGIN: ${{ vars.ULTRON_OWNER_GITHUB_LOGIN || github.repository_owner }}
           ULTRON_AGENT_LABEL: ${{ github.event.label.name }}
           ULTRON_ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
@@ -79,5 +80,6 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           ULTRON_AI_ENABLED: 'false'
           ULTRON_HEARTBEAT_ENABLED: 'false'
+          ULTRON_OWNER_GITHUB_LOGIN: ${{ vars.ULTRON_OWNER_GITHUB_LOGIN || github.repository_owner }}
           ULTRON_AGENT: ${{ matrix.agent }}
         run: python -m ultron.worker --agent "$ULTRON_AGENT" --execute
