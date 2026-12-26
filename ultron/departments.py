@@ -39,7 +39,7 @@ def load_department_registry() -> dict[str, Any]:
     seen: set[str] = set()
     for item in departments:
         if not isinstance(item, dict):
-            raise ValueError("each department must be an object")
+            raise TypeError("each department must be an object")
         department_id = item.get("id")
         if not isinstance(department_id, str) or not department_id or department_id in seen:
             raise ValueError("department ids must be unique non-empty strings")
@@ -53,9 +53,9 @@ def load_department_registry() -> dict[str, Any]:
             if field not in item or not item[field]:
                 raise ValueError(f"department {department_id!r} is missing {field}")
         if not isinstance(item["capabilities"], list) or not isinstance(item["permissions"], list):
-            raise ValueError(f"department {department_id!r} capabilities and permissions must be lists")
+            raise TypeError(f"department {department_id!r} capabilities and permissions must be lists")
         if not isinstance(item["prohibited_actions"], list) or not isinstance(item["acceptance_evidence"], list):
-            raise ValueError(f"department {department_id!r} controls and evidence must be lists")
+            raise TypeError(f"department {department_id!r} controls and evidence must be lists")
 
     if set(runtime_map) != EXPECTED_RUNTIME_AGENTS:
         raise ValueError("core runtime agent map is incomplete")
