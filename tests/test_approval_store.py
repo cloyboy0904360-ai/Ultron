@@ -5,7 +5,7 @@ import pytest
 from ultron.approval_store import (
     AUDIT_PREFIX, GRANT_PREFIX, GitHubApprovalStore, REQUEST_PREFIX,
 )
-from ultron.authority import OWNER_APPROVAL_ACTIONS, canonical_payload_hash
+from ultron.authority import canonical_payload_hash
 
 
 class FakeQueue:
