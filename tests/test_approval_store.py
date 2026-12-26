@@ -3,7 +3,10 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from ultron.approval_store import (
-    AUDIT_PREFIX, GRANT_PREFIX, GitHubApprovalStore, REQUEST_PREFIX,
+    AUDIT_PREFIX,
+    GRANT_PREFIX,
+    REQUEST_PREFIX,
+    GitHubApprovalStore,
 )
 from ultron.authority import canonical_payload_hash
 
