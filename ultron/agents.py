@@ -15,6 +15,26 @@ AGENT_LABELS: dict[str, tuple[str, ...]] = {
     "FINANCE_CONTROL": ("agent:finance", "agent:guardian", "agent:analytics"),
 }
 
+# Any future handler that can create an external side effect must be listed here.
+# The worker refuses to execute these operations without this exact authority tag.
+OPERATION_AUTHORITY_ACTIONS: dict[str, str] = {
+    "send_business_email": "message.send_routine",
+    "contract_accept": "contract.accept",
+    "contract_sign": "contract.sign",
+    "contract_vary": "contract.vary",
+    "contract_terminate": "contract.terminate",
+    "contract_deliver": "contract.deliver",
+    "legal_attest": "legal.attest",
+    "financial_commit": "financial.commit",
+    "payment_execute": "payment.execute",
+    "refund_issue": "refund.issue",
+    "credit_extend": "credit.extend",
+    "subscription_create": "subscription.create",
+    "spend_commit": "spend.commit",
+    "settlement_accept": "settlement.accept",
+    "guarantee_give": "guarantee.give",
+}
+
 AGENT_OPERATIONS: dict[str, frozenset[str]] = {
     "REVENUE": frozenset({
         "break_down_objective", "draft_reply", "keyword_brief",
