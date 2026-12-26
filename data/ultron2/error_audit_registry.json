@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "registry_id": "error-audit-registry-v1",
-  "updated_at": "2026-12-25T08:35:33Z",
+  "updated_at": "2026-12-26T13:13:35.460Z",
   "events": [
     {
       "event_id": "ERR-20261225-001",
@@ -47,6 +47,33 @@
       "summary": "61 open non-PR issues include no READY tasks; 16 blocked and 8 failed.",
       "evidence": "GitHub Issues API snapshot.",
       "next_action": "Reconcile duplicate and stale work orders, then create one bounded approved READY task."
+    },
+    {
+      "event_id": "ERR-20261226-001",
+      "created_at": "2026-12-26T13:13:35.460Z",
+      "component": "Ultron-2 GitHub Actions runner allocation",
+      "status": "BLOCKED",
+      "summary": "Latest scheduled Research workflow failed before job steps; runner_id 0. Error Recovery workflow also failed.",
+      "evidence": "GitHub Actions run 51950740558; run 51950760744.",
+      "next_action": "Restore runner availability and rerun the repository test suite before changing or activating Ultron-2 workflows."
+    },
+    {
+      "event_id": "ERR-20261226-002",
+      "created_at": "2026-12-26T13:13:35.460Z",
+      "component": "Composio Make toolkit",
+      "status": "BLOCKED",
+      "summary": "Composio Make API returned HTTP 401 Invalid token header; native Make connection remained usable for read-only inspection.",
+      "evidence": "Read-only Composio Make organization/tool calls; direct Make scenario listing succeeded.",
+      "next_action": "Continue through native Make integration; re-authorize Composio only if it becomes necessary."
+    },
+    {
+      "event_id": "ERR-20261226-003",
+      "created_at": "2026-12-26T13:13:35.460Z",
+      "component": "Facebook Page connection",
+      "status": "NOT_VERIFIED",
+      "summary": "Tested existing Facebook connection returned an invalid/unauthorised token.",
+      "evidence": "Read-only Facebook permissions and managed-page checks failed; new AIRWISE UK OAuth request issued.",
+      "next_action": "Complete the AIRWISE UK Facebook authentication request and verify the correct Page and publishing permissions."
     }
   ]
 }
