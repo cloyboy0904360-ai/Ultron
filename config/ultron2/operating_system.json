@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_id": "ultron2-operating-system",
   "name": "ULTRON 2.0 Unified Operating Registry",
-  "snapshot_at": "2026-12-26T13:13:35.460Z",
+  "snapshot_at": "2026-12-26T13:18:20.639Z",
   "snapshot_type": "Live installation audit snapshot; connected-system evidence observed 2026-12-26.",
   "allowed_statuses": [
     "READY",
@@ -11,7 +11,8 @@
     "BLOCKED",
     "AWAITING_APPROVAL",
     "FAILED",
-    "NOT_VERIFIED"
+    "NOT_VERIFIED",
+    "NOT_STARTED"
   ],
   "operating_sequence": [
     "DISCOVER",
@@ -467,7 +468,29 @@
         "click and conversion evidence",
         "settled affiliate commission statement"
       ],
-      "next_action": "Verify current affiliate terms, approved assets, channel access and settlement reporting before counting revenue."
+      "next_action": "Complete AIRWISE UK channel authentication; verify current Shark offer terms, commission, approved assets, attribution and settlement reporting.",
+      "project_owner": "Owner / ULTRON programme owner",
+      "assigned_agent": "pixel_seo",
+      "supporting_agents": [
+        "nova",
+        "sales",
+        "ops",
+        "finance",
+        "guardian"
+      ],
+      "current_task": "Complete AIRWISE UK channel authentication; verify current Shark offer terms, commission, approved assets, attribution and settlement reporting.",
+      "current_task_id": null,
+      "task_status": "NOT_VERIFIED",
+      "status_display": "NOT VERIFIED",
+      "last_successful_execution": null,
+      "revenue_generated_pence": 0,
+      "revenue_received_pence": 0,
+      "costs_recorded_pence": 0,
+      "outstanding_approvals": [],
+      "outstanding_user_actions": [
+        "Complete the pending AIRWISE UK TikTok, Facebook, Instagram and Google Business Profile OAuth requests.",
+        "Verify the correct YouTube channel and upload permission before any publishing workflow."
+      ]
     },
     {
       "id": "sme_digital_services",
@@ -487,7 +510,28 @@
         "completed audit deliverable",
         "customer acceptance"
       ],
-      "next_action": "Prepare one demonstration audit and a source-backed prospect shortlist; no outreach until approved."
+      "next_action": "Prepare one demonstration website visibility and sales-path audit plus an evidence-backed UK SME prospect shortlist; do not contact prospects.",
+      "project_owner": "Owner / ULTRON programme owner",
+      "assigned_agent": "nova",
+      "supporting_agents": [
+        "sales",
+        "pixel_seo",
+        "ops",
+        "finance",
+        "guardian"
+      ],
+      "current_task": "Prepare one demonstration website visibility and sales-path audit plus an evidence-backed UK SME prospect shortlist; do not contact prospects.",
+      "current_task_id": null,
+      "task_status": "NOT_STARTED",
+      "status_display": "NOT VERIFIED",
+      "last_successful_execution": null,
+      "revenue_generated_pence": 0,
+      "revenue_received_pence": 0,
+      "costs_recorded_pence": 0,
+      "outstanding_approvals": [
+        "Approval before any external prospect contact or customer-specific proposal."
+      ],
+      "outstanding_user_actions": []
     },
     {
       "id": "business_turnaround_partnerships",
@@ -504,7 +548,27 @@
         "cleared payment or settlement evidence",
         "documented delivery"
       ],
-      "next_action": "Define qualifying criteria and authority checks before approaching any business."
+      "next_action": "Define qualification criteria, mandate checks, turnaround scope and a lawful revenue-sharing model before approaching any business.",
+      "project_owner": "Owner / ULTRON programme owner",
+      "assigned_agent": "sales",
+      "supporting_agents": [
+        "nova",
+        "finance",
+        "guardian",
+        "pm"
+      ],
+      "current_task": "Define qualification criteria, mandate checks, turnaround scope and a lawful revenue-sharing model before approaching any business.",
+      "current_task_id": null,
+      "task_status": "NOT_STARTED",
+      "status_display": "NOT VERIFIED",
+      "last_successful_execution": null,
+      "revenue_generated_pence": 0,
+      "revenue_received_pence": 0,
+      "costs_recorded_pence": 0,
+      "outstanding_approvals": [
+        "Approval before external approach, accepting a mandate, or agreeing revenue-share or contractual terms."
+      ],
+      "outstanding_user_actions": []
     },
     {
       "id": "legitimate_digital_asset_recovery",
@@ -521,7 +585,28 @@
         "written fee and risk terms",
         "completed handover evidence"
       ],
-      "next_action": "Define the exact asset class and legal authority model before research or customer intake."
+      "next_action": "Define eligible asset classes, proof-of-ownership requirements, lawful recovery scope and verified provider capability.",
+      "project_owner": "Owner / ULTRON programme owner",
+      "assigned_agent": "guardian",
+      "supporting_agents": [
+        "nova",
+        "finance",
+        "pm"
+      ],
+      "current_task": "Define eligible asset classes, proof-of-ownership requirements, lawful recovery scope and verified provider capability.",
+      "current_task_id": null,
+      "task_status": "BLOCKED",
+      "status_display": "BLOCKED",
+      "last_successful_execution": null,
+      "revenue_generated_pence": 0,
+      "revenue_received_pence": 0,
+      "costs_recorded_pence": 0,
+      "outstanding_approvals": [
+        "Approval of the lawful service scope, ownership-evidence standard, and any identity-verification or legal-attestation process."
+      ],
+      "outstanding_user_actions": [
+        "Clarify the exact digital-asset classes and lawful recovery model before any intake or customer promise."
+      ]
     },
     {
       "id": "digital_products_content_licensing",
@@ -538,7 +623,27 @@
         "customer payment evidence",
         "delivery record"
       ],
-      "next_action": "Select one original product format and establish an IP and licence register."
+      "next_action": "Select one original digital product format and establish ownership, rights, licence and delivery evidence.",
+      "project_owner": "Owner / ULTRON programme owner",
+      "assigned_agent": "pixel_seo",
+      "supporting_agents": [
+        "nova",
+        "sales",
+        "finance",
+        "guardian"
+      ],
+      "current_task": "Select one original digital product format and establish ownership, rights, licence and delivery evidence.",
+      "current_task_id": null,
+      "task_status": "NOT_STARTED",
+      "status_display": "NOT VERIFIED",
+      "last_successful_execution": null,
+      "revenue_generated_pence": 0,
+      "revenue_received_pence": 0,
+      "costs_recorded_pence": 0,
+      "outstanding_approvals": [
+        "Approval before accepting licence terms, paid promotion or material distribution commitments."
+      ],
+      "outstanding_user_actions": []
     },
     {
       "id": "multi_channel_ecommerce",
@@ -555,13 +660,36 @@
         "payment and fulfilment tests",
         "settled sale and delivery evidence"
       ],
-      "next_action": "Choose one zero-upfront channel and product only after platform access and fulfilment economics are proven."
+      "next_action": "Identify one zero-upfront channel and product, then verify stock, fulfilment, returns and unit economics before listing.",
+      "project_owner": "Owner / ULTRON programme owner",
+      "assigned_agent": "ops",
+      "supporting_agents": [
+        "nova",
+        "sales",
+        "pixel_seo",
+        "finance",
+        "guardian"
+      ],
+      "current_task": "Identify one zero-upfront channel and product, then verify stock, fulfilment, returns and unit economics before listing.",
+      "current_task_id": null,
+      "task_status": "BLOCKED",
+      "status_display": "BLOCKED",
+      "last_successful_execution": null,
+      "revenue_generated_pence": 0,
+      "revenue_received_pence": 0,
+      "costs_recorded_pence": 0,
+      "outstanding_approvals": [
+        "Approval before new account changes, supplier or fulfilment contracts, paid services, or material listing commitments."
+      ],
+      "outstanding_user_actions": [
+        "Select a platform and product only after zero-upfront economics and fulfilment are evidenced."
+      ]
     }
   ],
   "task_registry": {
     "system_of_record": "GitHub Issues",
     "repository": "cloyboy0904360-ai/Ultron",
-    "snapshot_at": "2026-12-26T13:13:35.460Z",
+    "snapshot_at": "2026-12-26T13:18:20.639Z",
     "status": "BLOCKED",
     "open_non_pr_issue_count": 71,
     "ready_task_count": 0,
@@ -923,61 +1051,61 @@
   "registries": {
     "task": {
       "registry_id": "task-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "GitHub Issues in cloyboy0904360-ai/Ultron",
       "status": "VERIFIED"
     },
     "agent": {
       "registry_id": "agent-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "config/ultron2/operating_system.json#agent_registry",
       "status": "VERIFIED"
     },
     "income_opportunity": {
       "registry_id": "income-opportunity-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "config/ultron2/operating_system.json#income_opportunity_registry",
       "status": "VERIFIED"
     },
     "revenue_ledger": {
       "registry_id": "revenue-ledger-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "data/finance_ledger.json",
       "status": "VERIFIED"
     },
     "asset": {
       "registry_id": "asset-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "config/ultron2/operating_system.json#asset_registry",
       "status": "VERIFIED"
     },
     "workflow": {
       "registry_id": "workflow-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "config/ultron2/operating_system.json#workflow_registry",
       "status": "VERIFIED"
     },
     "trigger": {
       "registry_id": "trigger-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "config/ultron2/operating_system.json#trigger_registry",
       "status": "VERIFIED"
     },
     "endpoint": {
       "registry_id": "endpoint-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "config/ultron2/operating_system.json#endpoint_registry",
       "status": "VERIFIED"
     },
     "customer_delivery": {
       "registry_id": "customer-delivery-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "data/ultron2/customer_delivery_registry.json",
       "status": "VERIFIED"
     },
     "error_audit": {
       "registry_id": "error-audit-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "data/ultron2/error_audit_registry.json",
       "status": "VERIFIED"
     }
@@ -1000,7 +1128,7 @@
     "borrowing_allowed": false,
     "paid_credits_or_subscriptions_allowed": false,
     "approval_required_actions": [
-      "external_contact",
+      "external_contact_outside_standing_authorisation",
       "legally_binding_contracts",
       "payment_link_creation",
       "charges",
@@ -1010,9 +1138,12 @@
       "account_changes",
       "new_platform_connections",
       "production_deployment",
-      "material_commitments"
+      "material_commitments",
+      "identity_verification",
+      "legal_attestations",
+      "sensitive_personal_data"
     ],
-    "standing_authorisation": "Routine compliant AIRWISE UK content publishing may use existing owner authorisation on approved channels only, subject to platform rules and brand safeguards; it does not authorise spending, new accounts, paid credits, subscriptions or material commitments.",
+    "standing_authorisation": "Routine compliant AIRWISE UK content publishing and lawful routine follow-ups may use existing owner authorisation on existing verified approved channels only, within platform rules and brand safeguards; this does not authorise spending, new accounts, paid credits, subscriptions, contracts, material commitments or unapproved third-party communications.",
     "verified_revenue_pence": 0,
     "revenue_recognition": {
       "requires_cleared_receipt": true,
@@ -1049,5 +1180,15 @@
       "channel_views": 8,
       "next_action": "Prepare original audience-development content separately from AIRWISE UK; verify upload permission before publishing."
     }
-  ]
+  ],
+  "status_labels": {
+    "READY": "READY",
+    "RUNNING": "RUNNING",
+    "VERIFIED": "VERIFIED",
+    "BLOCKED": "BLOCKED",
+    "NOT_VERIFIED": "NOT VERIFIED",
+    "NOT_STARTED": "NOT STARTED",
+    "AWAITING_APPROVAL": "AWAITING APPROVAL",
+    "FAILED": "FAILED"
+  }
 }
