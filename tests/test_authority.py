@@ -28,9 +28,11 @@ def test_contract_delivery_requires_approved_terms():
     contract_payload = {"contract_id": "C-001", "scope": "five-page audit", "price_pence": 12500}
     assert authorize_action(action="contract.deliver", payload={}).decision is Decision.REQUIRE_OWNER_APPROVAL
     contract_approval = approval_for("contract.accept", contract_payload)
-    assert authorize_action(action="contract.deliver", payload={},
-                            contract_payload=contract_payload,
-                            contract_approval=contract_approval).decision is Decision.ALLOW
+    delivery = authorize_action(action="contract.deliver", payload={},
+                                 contract_payload=contract_payload,
+                                 contract_approval=contract_approval)
+    assert delivery.decision is Decision.ALLOW
+    assert delivery.approval_id == contract_approval.approval_id
 
 
 @pytest.mark.parametrize("action", [
