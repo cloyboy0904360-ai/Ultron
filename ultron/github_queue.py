@@ -67,7 +67,7 @@ class GitHubQueue:
         core_agent = agent.upper()
         if core_agent not in AGENT_LABELS:
             raise ValueError("unknown ULTRON core agent")
-        if status.lower() not in {"ready", "running"}:
+        if status.lower() not in {"ready", "running", "blocked"}:
             raise ValueError("unsupported ULTRON queue status")
         trusted = {"OWNER", "COLLABORATOR", "MEMBER"}
         eligible_by_number: dict[int, dict[str, Any]] = {}
@@ -100,7 +100,19 @@ class GitHubQueue:
         return issue
 
     def comments(self, issue_number: int) -> list[dict[str, Any]]:
-        return self._request("GET", f"/issues/{issue_number}/comments?per_page=100")
+        """Fetch the complete comment history; approval/audit checks must not truncate."""
+        comments: list[dict[str, Any]] = []
+        page = 1
+        while True:
+            batch = self._request(
+                "GET", f"/issues/{issue_number}/comments?per_page=100&page={page}"
+            )
+            if not isinstance(batch, list):
+                raise GitHubAPIError("GitHub API returned an invalid issue comment page")
+            comments.extend(batch)
+            if len(batch) < 100:
+                return comments
+            page += 1
 
     def add_comment(self, issue_number: int, body: str) -> None:
         self._request("POST", f"/issues/{issue_number}/comments", {"body": body})
