@@ -133,9 +133,9 @@ def test_issue_queue_reads_all_comment_pages_for_approval_audit():
 
     def fake_request(method, path):
         requested.append(path)
-        if "page=1" in path:
+        if path.endswith("page=1"):
             return [{"id": i} for i in range(100)]
-        if "page=2" in path:
+        if path.endswith("page=2"):
             return [{"id": 100}]
         return []
 
