@@ -17,6 +17,7 @@ from ultron.agents import (
     AGENT_LABELS,
     AGENT_OPERATIONS,
     OPERATION_AUTHORITY_ACTIONS,
+    SAFE_READONLY_OPERATIONS,
     TaskResult,
     execute_task,
     validate_authority_registry,
