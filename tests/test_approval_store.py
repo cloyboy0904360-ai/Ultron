@@ -137,6 +137,10 @@ def test_consumed_approval_cannot_be_resolved_or_replayed():
     assert approval is not None
     store.consume_approval(42, approval, actor="FINANCE_CONTROL", run_id="run-1")
     assert store.resolve_approval(42, action="payment.execute", payload=PAYLOAD) is None
+    replacement = store.request_approval(
+        42, action="payment.execute", payload=PAYLOAD, requested_by="FINANCE_CONTROL"
+    )
+    assert replacement["approval_id"] != request["approval_id"]
 
 
 def test_audit_chain_detects_deleted_middle_event():
