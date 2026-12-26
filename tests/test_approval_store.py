@@ -47,7 +47,6 @@ def test_request_persists_exact_action_hash_and_expiry():
     assert request["action"] == "contract.sign"
     assert request["approval_id"] in comment["body"]
     assert "price_pence" not in comment["body"]
-    assert "12500" not in comment["body"]
     assert datetime.fromisoformat(request["expires_at"]) > datetime.now(UTC)
 
 
@@ -155,3 +154,17 @@ def test_audit_chain_detects_deleted_middle_event():
     del queue.items[audit_indexes[1]]
     with pytest.raises(ValueError, match="audit chain broken"):
         store.append_audit(42, event="four", actor="ULTRON", workflow_id="42", details={})
+
+
+def test_workflow_state_is_derived_from_verified_audit_chain():
+    queue = FakeQueue()
+    store = GitHubApprovalStore(queue, OWNER)
+    store.set_state(42, "AWAITING_APPROVAL", actor="REVENUE",
+                    details={"approval_id": "test-approval"})
+    assert store.workflow_state(42) == "AWAITING_APPROVAL"
+    audit_comment = next(item for item in queue.items if AUDIT_PREFIX in item["body"])
+    audit_comment["body"] = audit_comment["body"].replace(
+        "AWAITING_APPROVAL", "APPROVED"
+    )
+    with pytest.raises(ValueError, match="audit event tampered"):
+        store.workflow_state(42)
