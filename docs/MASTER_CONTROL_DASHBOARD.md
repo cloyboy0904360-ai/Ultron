@@ -56,6 +56,8 @@ All six lanes currently show £0.00 verified generated revenue, £0.00 received 
 
 **Trucks AI is separate from these six income lanes.** It is a YouTube audience-development operation, not an AIRWISE UK sales channel. Read access to `@trucksai-x4t` is verified; publishing permission is not.
 
+**Excluded from active scope:** Shopify, Scottish Pride, Scottish Pride 369 and the legacy Scottish recovery social/Google Business Profile accounts. Do not publish to, edit, reactivate or route AIRWISE work through those assets. The separate North & Mind single-offer draft in Ultron-2 PR #14 is also not part of this six-lane operation.
+
 ## Financial position
 
 | Measure | Verified amount |
