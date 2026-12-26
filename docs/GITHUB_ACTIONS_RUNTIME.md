@@ -62,7 +62,7 @@ GitHub Issues does not provide a transactional lease primitive. Workers therefor
 - Contract acceptance/signature, binding variations/termination, legal attestations, guarantees, spending, payments, refunds, credit, subscriptions and settlements require fresh owner approval bound to exact action and payload.
 - Unknown actions fail closed. Approval records must be authenticated by a trusted owner-facing control; an agent cannot approve its own request.
 - A passing checklist is not a substitute for owner approval, authentication or provider verification.
-- The new ultron.authority policy library provides deterministic action decisions, lifecycle transitions and tamper-evident local audit records. It is not yet wired into this GitHub worker or an external provider.
+- The worker calls the deterministic authority policy and stores synthetic approval IDs, payload hashes, workflow states and hash-chained audit events in GitHub Issue comments. Because this repository is public, live restricted actions and all future side-effect handlers are blocked; only synthetic tests on deterministic read-only handlers may use this approval path.
 
 ## Verification gate
 
@@ -71,12 +71,10 @@ The four-agent branch must pass `ruff check .`, `pytest -q` and `python scripts/
 The handlers are deterministic operations, not general-purpose LLM agents. A fifteen-minute schedule is not proof of uninterrupted 24/7 availability. Production remains BLOCKED until every release gate is independently verified.
 
 
-## Operational owner approvals
+## Operational owner approvals and public-repository restriction
 
-The worker integrates `ultron.authority` with `ultron.approval_store.GitHubApprovalStore`. A task may include `_authority_action` in its input. The worker computes the approval hash from the remaining input, creates an approval request comment on the task Issue, sets `status:blocked` and records `AWAITING_APPROVAL` without invoking the handler. Blocked Issues with that workflow state are polled on later scheduled runs.
+The worker integrates `ultron.authority` with `ultron.approval_store.GitHubApprovalStore`. A task may include `_authority_action`; the worker hashes the remaining input and stores only the action, approval ID, expiry, requester and payload hash in its approval comment. It never copies the exact payload into the approval comment. The owner identity defaults to `github.repository_owner`; the Actions variable `ULTRON_OWNER_GITHUB_LOGIN` may override it. An owner grant must be a comment on the same Issue with the exact `ULTRON_APPROVAL_GRANTED` marker and approval ID. The worker verifies the authenticated GitHub `user.login`, exact payload hash and expiry, then consumes a successful approval once.
 
-The workflow defaults `ULTRON_OWNER_GITHUB_LOGIN` to `github.repository_owner`; a repository Actions variable may override it with the exact configured owner login. The owner grants a request by commenting on the same Issue with the exact `ULTRON_APPROVAL_GRANTED` marker and approval ID shown in the request. The worker trusts only a comment whose authenticated GitHub `user.login` matches the configured owner, and checks action, exact payload hash and expiry. Approvals are consumed after successful execution and cannot be replayed. Missing configuration, untrusted comments, changed payloads, expired approvals and unknown actions fail closed.
+**This repository is public.** The worker blocks live legal/financial commitments and all future side-effect handlers here. Only explicitly marked synthetic tests against deterministic read-only handlers may exercise the approval path. Do not put real customer, contract, legal or payment information in GitHub Issues. A private task queue and private approval interface are required before live contracts or financial commitments can be enabled.
 
-Every new handler capable of external side effects must be added to `OPERATION_AUTHORITY_ACTIONS` in `ultron/agents.py`. The worker requires that exact authority action before it can execute the handler. Routine business communication is delegated by policy; legal and financial commitments remain owner-only. Contract delivery requires the exact owner-approved contract acceptance record.
-
-The audit event stream is stored as hash-chained GitHub Issue comments and paginated in full before verification. It detects modified or missing interior events, but GitHub comments are not immutable and deletion of the final event cannot be detected. A protected external retention sink is still required for production. The current handlers remain deterministic and side-effect-free; this integration does not add live email, signature, invoice, payment or banking providers.
+The audit stream is hash-chained and full comment history is paginated before verification. This detects modified or missing interior events, but GitHub comments are not immutable; a deleted final event cannot be detected. Production requires a protected append-only audit sink. The current handlers remain deterministic and side-effect-free; no live email, signature, invoice, payment or banking provider is connected.
