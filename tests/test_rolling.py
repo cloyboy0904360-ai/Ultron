@@ -186,7 +186,7 @@ def test_continuous_worker_entrypoint_uses_existing_worker_and_ledger(tmp_path):
     )
     assert result["status"] == "NOT_VERIFIED"
     assert result["task_id"] == task.task_id
-    assert result["worker"] == "REVENUE"
+    assert result["agent"] == "REVENUE"
 
 
 def test_continuous_worker_entrypoint_reports_idle(tmp_path):
