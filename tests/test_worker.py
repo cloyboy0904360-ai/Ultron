@@ -495,6 +495,7 @@ def test_worker_rejects_approval_comment_from_non_owner(monkeypatch):
         FENCE + "ultron-task\\n"
         + json.dumps({"operation": "calculate_margin", "input": {
             "_authority_action": "payment.execute",
+            "_test_only": True,
             "payment_id": "PAY-2", "amount_pence": 12500, "currency": "GBP",
             "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50,
         }}) + "\\n" + FENCE
@@ -562,4 +563,28 @@ def test_worker_requires_exact_authority_tag_for_side_effect_handler(monkeypatch
 
     assert result["status"] == "FAILED"
     assert queue.issue_status == "failed"
+    assert not any("gross_profit_pence" in item["body"] for item in queue._comments)
+
+
+def test_worker_blocks_live_restricted_action_on_public_repository(monkeypatch):
+    monkeypatch.setenv("ULTRON_OWNER_GITHUB_LOGIN", "cloyboy0904360-ai")
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + json.dumps({"operation": "calculate_margin", "input": {
+            "_authority_action": "payment.execute",
+            "payment_id": "REAL-PAYMENT-DO-NOT-EXECUTE",
+            "amount_pence": 12500, "currency": "GBP",
+            "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50,
+        }}) + "\\n" + FENCE
+    )
+
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once(
+        dry_run=False, issue_number=42
+    )
+
+    assert result["status"] == "BLOCKED"
+    assert queue.issue_status == "blocked"
+    assert not any("ULTRON_APPROVAL_REQUEST" in item["body"] for item in queue._comments)
+    assert not any("REAL-PAYMENT-DO-NOT-EXECUTE" in item["body"] for item in queue._comments)
     assert not any("gross_profit_pence" in item["body"] for item in queue._comments)
