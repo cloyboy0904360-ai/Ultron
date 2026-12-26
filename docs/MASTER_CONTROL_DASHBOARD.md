@@ -1,7 +1,8 @@
 # ULTRON Master Control Dashboard — 26 December 2026
 
 **Current state:** CONTROLLED INTERNAL RUNTIME VERIFIED · COMMERCIAL PRODUCTION NOT VERIFIED  
-**Canonical machine-readable register:** [`config/ultron2/operating_system.json`](../config/ultron2/operating_system.json)  
+**Canonical machine-readable register:** [`config/ultron2/operating_system.json`](../config/ultron2/operating_system.json)
+**Active five-stream mission overlay:** [`docs/ACTIVE_FIVE_STREAM_PORTFOLIO.md`](ACTIVE_FIVE_STREAM_PORTFOLIO.md) — current phase scope; legacy six-lane schema remains under controlled migration.  
 **Financial ledger:** [`data/finance_ledger.json`](../data/finance_ledger.json)  
 **Installation evidence:** [`docs/INSTALLATION_REPORT_2026-12-26.md`](INSTALLATION_REPORT_2026-12-26.md)
 

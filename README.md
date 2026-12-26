@@ -31,6 +31,7 @@ python scripts/validate_repository.py
 ## Operations control documents
 
 - `docs/MASTER_CONTROL_DASHBOARD.md`
+- `docs/ACTIVE_FIVE_STREAM_PORTFOLIO.md`
 - `docs/ASSET_AUDIT.md`
 - `docs/TASK_REGISTER.md`
 - `docs/AGENT_NETWORK.md`

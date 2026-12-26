@@ -19,6 +19,20 @@ Every task follows:
 
 A code change passing CI is technical verification, not proof of a live business process or revenue.
 
+## Active five-stream mission queue
+
+The five active workstreams for the current operating phase are defined in [ACTIVE_FIVE_STREAM_PORTFOLIO.md](ACTIVE_FIVE_STREAM_PORTFOLIO.md). This portfolio overlay supersedes the earlier six opportunity lanes as the current execution focus; the legacy JSON schema remains unchanged until a separately tested migration.
+
+| Workstream | Primary role | Status | Immediate internal task | External-action boundary |
+| --- | --- | --- | --- | --- |
+| AIRWISE UK — Shark NeverChange5 affiliate | PIXEL / SEO | NOT VERIFIED | Verify product link, current commission/attribution and settlement evidence; use only brand-confirmed channels. | No publishing through mismatched Buffer/Metricool accounts. |
+| Trucks AI — UK trucking AI explainers | PIXEL / SEO | NOT VERIFIED | Verify channel identity, upload permission, source accuracy, media rights and first documentary readiness. | No upload until channel permission and content checks are verified. |
+| AIRWISE Agency — SME digital visibility and AI services | NOVA | NOT STARTED | Prepare one demonstration audit and evidence-backed UK SME prospect shortlist. | No prospect contact or customer-specific proposal without approval. |
+| BuilderFlow AI — construction-business workflows | NOVA | NOT STARTED | Prepare one working construction workflow demonstration and bounded service scope. | No client contact, contract or production deployment without approval. |
+| Remote online employment | NOVA | NOT STARTED | Research suitable roles and prepare factual, tailored application materials. | No application submission, legal attestation or identity action without approval. |
+
+These are five separate workstreams, not five verified revenue sources. Status changes require source-linked evidence. Do not count views, clicks, pending commissions, proposals or applications as received income.
+
 ## Unified four-agent queue
 
 | Task | Agent / owner | Status | Evidence target |
