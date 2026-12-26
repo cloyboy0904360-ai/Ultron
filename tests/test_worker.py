@@ -596,7 +596,7 @@ def test_worker_requires_approved_contract_before_delivery(monkeypatch):
     monkeypatch.setenv("ULTRON_OWNER_GITHUB_LOGIN", "cloyboy0904360-ai")
     queue = FakeQueue()
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "calculate_margin", "input": {
             "_authority_action": "contract.deliver",
             "_test_only": True,
@@ -605,7 +605,7 @@ def test_worker_requires_approved_contract_before_delivery(monkeypatch):
                 "price_pence": 12500, "currency": "GBP",
             },
             "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50,
-        }}) + "\\n" + FENCE
+        }}) + "\n" + FENCE
     )
 
     worker = AgentWorker("FINANCE_CONTROL", queue)
