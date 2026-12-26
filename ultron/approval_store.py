@@ -51,6 +51,8 @@ class GitHubApprovalStore:
             raise ValueError("only owner-restricted actions can request approval")
         if not requested_by.strip() or not 1 <= ttl_hours <= 168:
             raise ValueError("requester and an expiry between 1 and 168 hours are required")
+        if len(_canonical(payload).encode("utf-8")) > 10000:
+            raise ValueError("approval payload exceeds the 10 KB audit limit")
         digest = canonical_payload_hash(payload)
         comments = self.queue.comments(issue_number)
         for comment in comments:
@@ -58,6 +60,9 @@ class GitHubApprovalStore:
             if not request or request.get("action") != action or request.get("payload_sha256") != digest:
                 continue
             if datetime.fromisoformat(request["expires_at"]) > datetime.now(UTC):
+                if self.workflow_state(issue_number) != "AWAITING_APPROVAL":
+                    self.set_state(issue_number, "AWAITING_APPROVAL", actor=requested_by,
+                                    details={"approval_id": request["approval_id"]})
                 return request
         now = datetime.now(UTC)
         request = {
@@ -143,13 +148,13 @@ class GitHubApprovalStore:
 
     def set_state(self, issue_number: int, state: str, *, actor: str,
                   details: dict[str, Any] | None = None) -> None:
+        self.append_audit(issue_number, event="workflow.state_changed", actor=actor,
+                          workflow_id=str(issue_number),
+                          details={"state": state, **(details or {})})
         self.queue.add_comment(
             issue_number,
             f"{STATE_PREFIX}{_canonical({'state': state, 'actor': actor, 'at': datetime.now(UTC).isoformat(), 'details': details or {}})} -->",
         )
-        self.append_audit(issue_number, event="workflow.state_changed", actor=actor,
-                          workflow_id=str(issue_number),
-                          details={"state": state, **(details or {})})
 
     def append_audit(self, issue_number: int, *, event: str, actor: str,
                      workflow_id: str, details: dict[str, Any]) -> dict[str, Any]:
