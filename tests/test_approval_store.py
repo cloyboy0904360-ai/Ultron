@@ -122,3 +122,27 @@ def test_agents_cannot_request_approval_for_autonomous_or_unknown_action():
                                requested_by="REVENUE")
     with pytest.raises(ValueError, match="owner-restricted"):
         store.request_approval(42, action="made.up", payload={}, requested_by="REVENUE")
+
+
+def test_consumed_approval_cannot_be_resolved_or_replayed():
+    queue = FakeQueue()
+    store = GitHubApprovalStore(queue, OWNER)
+    request = store.request_approval(42, action="payment.execute", payload=PAYLOAD,
+                                     requested_by="FINANCE_CONTROL")
+    grant(queue, request["approval_id"])
+    approval = store.resolve_approval(42, action="payment.execute", payload=PAYLOAD)
+    assert approval is not None
+    store.consume_approval(42, approval, actor="FINANCE_CONTROL", run_id="run-1")
+    assert store.resolve_approval(42, action="payment.execute", payload=PAYLOAD) is None
+
+
+def test_audit_chain_detects_deleted_middle_event():
+    queue = FakeQueue()
+    store = GitHubApprovalStore(queue, OWNER)
+    store.append_audit(42, event="one", actor="ULTRON", workflow_id="42", details={})
+    store.append_audit(42, event="two", actor="ULTRON", workflow_id="42", details={})
+    store.append_audit(42, event="three", actor="ULTRON", workflow_id="42", details={})
+    audit_indexes = [i for i, item in enumerate(queue.items) if AUDIT_PREFIX in item["body"]]
+    del queue.items[audit_indexes[1]]
+    with pytest.raises(ValueError, match="audit chain broken"):
+        store.append_audit(42, event="four", actor="ULTRON", workflow_id="42", details={})
