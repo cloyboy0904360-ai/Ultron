@@ -205,7 +205,7 @@ class ExecutionLedger:
             department_id = stage.get("department_id")
             stage_objective = stage.get("objective")
             if not isinstance(department_id, str) or not isinstance(stage_objective, str):
-                raise ValueError("each stage requires department_id and objective")
+                raise TypeError("each stage requires department_id and objective strings")
             get_agent_contract(department_id)
             inputs = stage.get("inputs", {})
             evidence = stage.get("required_evidence")
@@ -360,6 +360,21 @@ class ExecutionLedger:
             output=json.loads(row["output_json"]) if row["output_json"] else None,
         )
 
+
+    def next_ready_task(self, worker: str) -> StoredTask | None:
+        """Return the oldest eligible task assigned to one existing runtime worker."""
+        worker = worker.upper()
+        if worker not in VALID_WORKERS:
+            raise ValueError("unknown ULTRON execution worker")
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT task_id FROM tasks WHERE runtime_owner=? "
+                "AND status IN ('READY','FAILED') AND attempts < max_attempts "
+                "ORDER BY created_at, task_id LIMIT 1",
+                (worker,),
+            ).fetchone()
+        return self.get(row["task_id"]) if row else None
+
     def claim(self, task_id: str, worker: str) -> StoredTask:
         worker = worker.upper()
         if worker not in VALID_WORKERS:
@@ -493,6 +508,17 @@ class ExecutionLedger:
             }
             for row in rows
         ]
+
+    def run_next(
+        self,
+        worker: str,
+        provider: Callable[..., dict[str, Any]] | None = None,
+    ) -> StoredTask | None:
+        """Let an existing bounded worker process its next eligible ledger task."""
+        task = self.ledger.next_ready_task(worker)
+        if task is None:
+            return None
+        return self.run_ai(task.task_id, provider=provider)
 
 
 class SharedExecutionLayer:
