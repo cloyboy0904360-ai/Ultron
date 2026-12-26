@@ -14,6 +14,8 @@ class FakeQueue:
     def __init__(self, issue=None, comments=None):
         self.issue = issue or {
             "number": 42,
+            "state": "open",
+            "author_association": "OWNER",
             "body": FENCE + "ultron-task\n" + '{"operation":"calculate_margin","input":{"revenue_pence":900,"cost_pence":300,"fees_pence":50}}' + "\n" + FENCE,
             "labels": [{"name": "agent:finance"}, {"name": "status:ready"}],
         }
@@ -22,6 +24,11 @@ class FakeQueue:
 
     def list_issues(self, agent, status):
         return [self.issue] if agent == "FINANCE_CONTROL" and status == self.issue_status else []
+
+    def get_issue(self, issue_number):
+        if issue_number != self.issue["number"]:
+            raise KeyError(issue_number)
+        return self.issue
 
     def comments(self, issue_number):
         return list(self._comments)
@@ -227,6 +234,9 @@ def test_send_heartbeat_retries_server_http_error(monkeypatch):
 def test_ai_analysis_is_recorded_as_unverified_and_blocks_queue(monkeypatch):
     from unittest.mock import patch
 
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("ULTRON_OPENROUTER_FREE_MODELS", "free-model")
     queue = FakeQueue()
     queue.issue["body"] = (
         FENCE + "ultron-task\n"
@@ -266,7 +276,10 @@ def test_ai_analysis_rejects_unknown_input_fields():
     assert queue.issue_status == "failed"
 
 
-def test_worker_passes_allowlisted_skill_id_to_ai_adapter():
+def test_worker_passes_allowlisted_skill_id_to_ai_adapter(monkeypatch):
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("ULTRON_OPENROUTER_FREE_MODELS", "free-model")
     queue = FakeQueue()
     queue.issue["labels"] = [{"name": "agent:nova"}, {"name": "status:ready"}]
     queue.list_issues = lambda agent, status: (
@@ -363,3 +376,69 @@ def test_controls_dry_run_cli_needs_no_github_or_external_connections(monkeypatc
     assert exit_code == 0
     assert output["status"] == "DRY_RUN"
     assert output["external_actions_performed"] is False
+
+
+def test_worker_executes_only_the_explicit_target_issue():
+    queue = FakeQueue()
+
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once(
+        dry_run=False, issue_number=42
+    )
+
+    assert result["status"] == "COMPLETED"
+    assert result["issue"] == 42
+    assert queue.issue_status == "verified"
+    assert any("ULTRON_RESULT" in item["body"] for item in queue._comments)
+
+
+def test_worker_blocks_target_issue_without_ready_label_and_makes_no_mutations():
+    queue = FakeQueue()
+    queue.issue["labels"] = [
+        {"name": "agent:finance"},
+        {"name": "status:running"},
+    ]
+
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once(
+        dry_run=False, issue_number=42
+    )
+
+    assert result["status"] == "BLOCKED"
+    assert queue.issue_status == "ready"
+    assert queue._comments == []
+
+
+def test_worker_blocks_target_issue_owned_by_another_core_worker():
+    queue = FakeQueue()
+    queue.issue["labels"] = [
+        {"name": "agent:sales"},
+        {"name": "status:ready"},
+    ]
+
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once(
+        dry_run=False, issue_number=42
+    )
+
+    assert result["status"] == "BLOCKED"
+    assert queue.issue_status == "ready"
+    assert queue._comments == []
+
+
+def test_ai_analysis_is_blocked_without_enabled_free_provider(monkeypatch):
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\n"
+        + json.dumps({"operation": "ai_analysis", "input": {
+            "profile_id": "finance", "prompt": "Research a public UK opportunity"
+        }})
+        + "\n" + FENCE
+    )
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "false")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("ULTRON_OPENROUTER_FREE_MODELS", raising=False)
+
+    with patch("ultron.worker.run_analysis") as analyse:
+        result = AgentWorker("FINANCE_CONTROL", queue).run_once(dry_run=False)
+
+    analyse.assert_not_called()
+    assert result["status"] == "BLOCKED"
+    assert queue.issue_status == "blocked"

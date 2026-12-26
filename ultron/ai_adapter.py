@@ -20,10 +20,10 @@ MAX_PROMPT_CHARS = 12_000
 MAX_RESPONSE_BYTES = 32_000
 MAX_TOKENS = 700
 ALLOWED_PROFILES_BY_AGENT = {
-    "REVENUE": frozenset({"nova", "sales"}),
-    "COMMERCE": frozenset({"ops", "pixel"}),
-    "OPERATIONS": frozenset({"forge", "ops"}),
-    "FINANCE_CONTROL": frozenset({"finance"}),
+    "REVENUE": frozenset({"nova", "sales", "seo"}),
+    "COMMERCE": frozenset({"pixel"}),
+    "OPERATIONS": frozenset({"forge", "ops", "pm"}),
+    "FINANCE_CONTROL": frozenset({"finance", "guardian"}),
 }
 ALLOWED_SKILLS_BY_AGENT = {
     "REVENUE": frozenset({"lead-research-assistant"}),

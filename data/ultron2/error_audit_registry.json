@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "registry_id": "error-audit-registry-v1",
+  "updated_at": "2026-12-25T08:35:33Z",
+  "events": [
+    {
+      "event_id": "ERR-20261225-001",
+      "created_at": "2026-12-25T08:35:33Z",
+      "component": "Composio Make integration",
+      "status": "BLOCKED",
+      "summary": "Composio Make list and execution calls returned HTTP 401 Invalid token header.",
+      "evidence": "Read-only calls for scenarios, connections, hooks and incomplete executions returned 401.",
+      "next_action": "Re-authorize the Composio Make connection; do not expose or copy tokens."
+    },
+    {
+      "event_id": "ERR-20261225-002",
+      "created_at": "2026-12-25T08:35:33Z",
+      "component": "Ultron-2 Reporting workflow",
+      "status": "FAILED",
+      "summary": "The scheduled Reporting workflow trigger job failed before downstream jobs ran.",
+      "evidence": "GitHub Actions run 51746508795; job logs unavailable through the connected API.",
+      "next_action": "Verify GitHub Actions billing/runner availability and inspect the failed run in GitHub before retry."
+    },
+    {
+      "event_id": "ERR-20261225-003",
+      "created_at": "2026-12-25T08:35:33Z",
+      "component": "OneMaster-MCP CI",
+      "status": "FAILED",
+      "summary": "The latest CI job failed; root cause could not be retrieved.",
+      "evidence": "GitHub Actions run 50882557919; job-log retrieval returned 404.",
+      "next_action": "Open the run in GitHub and repair the failing test or typecheck before integrating."
+    },
+    {
+      "event_id": "ERR-20261225-004",
+      "created_at": "2026-12-25T08:35:33Z",
+      "component": "Social platform connections",
+      "status": "BLOCKED",
+      "summary": "Instagram and Google Business Profile have no active publishing connections; TikTok Shop account/API access is not verified.",
+      "evidence": "Composio toolkit connection status audit.",
+      "next_action": "Connect only the accounts required for the approved campaign; do not purchase paid API calls."
+    },
+    {
+      "event_id": "ERR-20261225-005",
+      "created_at": "2026-12-25T08:35:33Z",
+      "component": "ULTRON task queue",
+      "status": "BLOCKED",
+      "summary": "61 open non-PR issues include no READY tasks; 16 blocked and 8 failed.",
+      "evidence": "GitHub Issues API snapshot.",
+      "next_action": "Reconcile duplicate and stale work orders, then create one bounded approved READY task."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "registry_id": "customer-delivery-registry-v1",
+  "updated_at": "2026-12-25T08:35:33Z",
+  "customers": [],
+  "deliveries": [],
+  "note": "No customer or delivery records are evidenced in this registry."
+}
