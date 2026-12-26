@@ -53,7 +53,7 @@
       "objective": "Validate a zero-upfront website and SEO audit service for UK small businesses.",
       "stages": [
         {
-          "department_id": "seo",
+          "department_id": "nova",
           "objective": "Research UK small-business website audit demand and produce a source-backed sample audit methodology.",
           "required_evidence": [
             "primary_source_url",
