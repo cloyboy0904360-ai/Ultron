@@ -24,10 +24,11 @@ ULTRON is being consolidated into four role-scoped workers coordinated by ULTRON
 
 ## Safety constraints
 
-- No customer message may be sent by an agent.
-- No listing may be published by an agent.
-- No spend, transfer, refund, supplier order or purchase is permitted.
-- No production dispatch or fulfilment action is permitted.
+- Routine factual business-development messages may be sent autonomously within approved scope and lawful channels; opt-outs must be honoured.
+- Agents may manage onboarding, scheduling, delivery and payment follow-up only within exact owner-approved contract terms.
+- Contract acceptance/signature, binding variations/termination, legal attestations, guarantees, spend, payments, refunds, credit, subscriptions and settlements require fresh owner approval bound to exact terms and amount.
+- No approval may be inferred from an agent decision, task label, draft or unverified verbal assumption.
+- Provider adapters for signature, invoice dispatch, payment and banking remain blocked until separately authenticated, tested and approved.
 - No account association or account-setting change without explicit approval.
 - No payment, sale, dispatch or delivery is VERIFIED from a mock or local test.
 - Scottish Pride Shopify is excluded; only approved Tiny Harbour/eBay scope may be evaluated.
