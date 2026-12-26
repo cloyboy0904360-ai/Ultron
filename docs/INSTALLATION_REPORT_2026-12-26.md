@@ -3,7 +3,7 @@
 **Status:** IN PROGRESS  
 **Canonical repository:** [cloyboy0904360-ai/Ultron](https://github.com/cloyboy0904360-ai/Ultron)  
 **Revenue operations repository:** [cloyboy0904360-ai/Ultron-2](https://github.com/cloyboy0904360-ai/Ultron-2)  
-**Evidence snapshot:** 2026-12-26T13:13:35.460Z
+**Evidence snapshot:** 2026-12-26T13:31:36.949Z
 
 ## Executive result
 
@@ -42,8 +42,8 @@ Commit: [0990a19441a3a99d43c94a41f638022b0a0d0409](https://github.com/cloyboy090
 
 | Check | Status | Evidence |
 |---|---|---|
-| GitHub CI | VERIFIED | [Run 51952294603](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51952294603) — Ruff, pytest and repository validation passed. |
-| Security | VERIFIED | [Run 51952294512](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51952294512) — completed successfully. |
+| GitHub CI | VERIFIED | [Run 51952294603](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51952294603) — Ruff, pytest and repository validation passed. Latest main verification: [Run 51954603441](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51954603441) — passed after final audit updates. |
+| Security | VERIFIED | [Run 51952294512](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51952294512) — completed successfully. Latest main security verification: [Run 51954603464](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51954603464) — dependency audit and Gitleaks history scan passed. |
 | Runtime | VERIFIED | [Run 51952330649](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51952330649) — all four worker jobs succeeded. |
 | FORGE synthetic task | VERIFIED | [Issue #137](https://github.com/cloyboy0904360-ai/Ultron/issues/137) — non-mutating code-review checklist completed. |
 | GUARDIAN synthetic task | VERIFIED | [Issue #138](https://github.com/cloyboy0904360-ai/Ultron/issues/138) — security gate returned PASS_FOR_REVIEW; no security approval was granted. |
