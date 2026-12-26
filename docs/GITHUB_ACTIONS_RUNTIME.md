@@ -69,3 +69,14 @@ GitHub Issues does not provide a transactional lease primitive. Workers therefor
 The four-agent branch must pass `ruff check .`, `pytest -q` and `python scripts/validate_repository.py`. Verify dry-run mode first for each core agent and confirm that issue labels and comments remain unchanged. Only after explicit approval may a separate controlled execution test be considered. Scheduled recurrence, lease recovery under contention, Make heartbeat delivery and live commerce integrations remain separate acceptance gates.
 
 The handlers are deterministic operations, not general-purpose LLM agents. A fifteen-minute schedule is not proof of uninterrupted 24/7 availability. Production remains BLOCKED until every release gate is independently verified.
+
+
+## Operational owner approvals
+
+The worker integrates `ultron.authority` with `ultron.approval_store.GitHubApprovalStore`. A task may include `_authority_action` in its input. The worker computes the approval hash from the remaining input, creates an approval request comment on the task Issue, sets `status:blocked` and records `AWAITING_APPROVAL` without invoking the handler. Blocked Issues with that workflow state are polled on later scheduled runs.
+
+Set the repository Actions variable `ULTRON_OWNER_GITHUB_LOGIN` to the exact owner GitHub login. The owner grants a request by commenting on the same Issue with the exact `ULTRON_APPROVAL_GRANTED` marker and approval ID shown in the request. The worker trusts only a comment whose authenticated GitHub `user.login` matches the configured owner, and checks action, exact payload hash and expiry. Approvals are consumed after successful execution and cannot be replayed. Missing configuration, untrusted comments, changed payloads, expired approvals and unknown actions fail closed.
+
+Every new handler capable of external side effects must be added to `OPERATION_AUTHORITY_ACTIONS` in `ultron/agents.py`. The worker requires that exact authority action before it can execute the handler. Routine business communication is delegated by policy; legal and financial commitments remain owner-only. Contract delivery requires the exact owner-approved contract acceptance record.
+
+The audit event stream is stored as hash-chained GitHub Issue comments and paginated in full before verification. It detects modified or missing interior events, but GitHub comments are not immutable and deletion of the final event cannot be detected. A protected external retention sink is still required for production. The current handlers remain deterministic and side-effect-free; this integration does not add live email, signature, invoice, payment or banking providers.
