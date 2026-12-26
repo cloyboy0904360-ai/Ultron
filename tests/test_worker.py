@@ -452,6 +452,7 @@ def test_worker_blocks_restricted_action_until_configured_owner_approves(monkeyp
         FENCE + "ultron-task\\n"
         + json.dumps({"operation": "calculate_margin", "input": {
             "_authority_action": "payment.execute",
+            "_test_only": True,
             "payment_id": "PAY-1", "amount_pence": 12500, "currency": "GBP",
             "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50,
         }}) + "\\n" + FENCE
