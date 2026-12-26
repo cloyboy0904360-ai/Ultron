@@ -33,6 +33,8 @@ def test_routine_business_operations_are_autonomous():
 def test_contract_delivery_requires_approved_terms():
     contract_payload = {"contract_id": "C-001", "scope": "five-page audit", "price_pence": 12500}
     assert authorize_action(action="contract.deliver", payload={}).decision is Decision.REQUIRE_OWNER_APPROVAL
+    assert authorize_action(action="contract.deliver", payload={},
+                            contract_payload=contract_payload).decision is Decision.REQUIRE_OWNER_APPROVAL
     contract_approval = approval_for("contract.accept", contract_payload)
     delivery = authorize_action(action="contract.deliver", payload={},
                                  contract_payload=contract_payload,
