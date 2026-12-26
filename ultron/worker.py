@@ -25,6 +25,7 @@ from ultron.ai_adapter import run_analysis
 from ultron.approval_store import GitHubApprovalStore
 from ultron.authority import (
     Decision,
+    OWNER_APPROVAL_ACTIONS,
     WorkflowState,
     authorize_action,
     canonical_payload_hash,
@@ -157,6 +158,9 @@ class AgentWorker:
             operation, task_input = parse_task(command.task)
             task_input = dict(task_input)
             authority_action = task_input.pop("_authority_action", None)
+            test_only = task_input.pop("_test_only", False)
+            if type(test_only) is not bool:
+                raise ValueError("_test_only must be a boolean")
             if authority_action is not None and (
                 not isinstance(authority_action, str) or not authority_action.strip()
             ):
@@ -213,8 +217,35 @@ class AgentWorker:
                     "queue_mutations": 0,
                 }
 
-            # Restricted actions are paused in the GitHub Issue until the configured
-            # owner grants the exact approval request. No handler runs before this gate.
+            # This repository is public. Only synthetic tests against deterministic
+            # read-only handlers may use its issue-comment approval ledger. Real
+            # legal/financial commitments and future side-effect handlers require a
+            # private approval queue before they can be executed.
+            restricted_action = (
+                authority_action in OWNER_APPROVAL_ACTIONS
+                or authority_action == "contract.deliver"
+            )
+            side_effect_handler = operation in OPERATION_AUTHORITY_ACTIONS
+            if (restricted_action or side_effect_handler) and not (
+                test_only and operation in SAFE_READONLY_OPERATIONS
+                and not side_effect_handler
+            ):
+                self.queue.set_status(issue, "blocked")
+                self.queue.add_comment(
+                    number,
+                    "ULTRON BLOCKED: this repository is public. Real customer, contract, "
+                    "legal, payment or other side-effect tasks require a private approval "
+                    "store. No handler or external action was executed. Do not place "
+                    "confidential data in this issue.",
+                )
+                return {
+                    "agent": self.agent, "status": "BLOCKED", "issue": number,
+                    "operation": operation, "processed": 0,
+                    "reason": "private approval storage is required for live restricted actions",
+                }
+
+            # Restricted synthetic test actions pause until the configured owner
+            # grants the exact payload hash. No handler runs before this gate.
             authority_store = GitHubApprovalStore(self.queue)
             action_authorization = None
             if authority_action is not None:
