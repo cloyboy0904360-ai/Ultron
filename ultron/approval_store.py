@@ -73,7 +73,9 @@ class GitHubApprovalStore:
                     or request.get("action") != action
                     or request.get("payload_sha256") != digest
                     or audited.get("action") != action
-                    or audited.get("payload_sha256") != digest):
+                    or audited.get("payload_sha256") != digest
+                    or audited.get("created_at") != request.get("created_at")
+                    or audited.get("expires_at") != request.get("expires_at")):
                 continue
             if datetime.fromisoformat(request["expires_at"]) > datetime.now(UTC):
                 if self.workflow_state(issue_number) != "AWAITING_APPROVAL":
@@ -105,7 +107,8 @@ class GitHubApprovalStore:
             issue_number, event="approval.requested", actor=requested_by,
             workflow_id=str(issue_number),
             details={"approval_id": request["approval_id"], "action": action,
-                     "payload_sha256": digest},
+                     "payload_sha256": digest, "created_at": request["created_at"],
+                     "expires_at": request["expires_at"]},
         )
         self.set_state(issue_number, "AWAITING_APPROVAL", actor=requested_by,
                        details={"approval_id": request["approval_id"]})
