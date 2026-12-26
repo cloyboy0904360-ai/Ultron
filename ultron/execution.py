@@ -11,9 +11,10 @@ import json
 import sqlite3
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from ultron.agent_runtime import AgentTask, get_agent_contract, prepare_agent_task
 from ultron.departments import EXPECTED_RUNTIME_AGENTS
@@ -84,23 +85,37 @@ class ExecutionLedger:
         connection.execute("PRAGMA journal_mode = WAL")
         return connection
 
-    def _event(self, connection: sqlite3.Connection, task_id: str,
-               event_type: str, actor: str, details: dict[str, Any]) -> None:
+    def _event(
+        self,
+        connection: sqlite3.Connection,
+        task_id: str,
+        event_type: str,
+        actor: str,
+        details: dict[str, Any],
+    ) -> None:
         connection.execute(
             "INSERT INTO task_events(task_id,event_type,actor,details_json,created_at) "
             "VALUES(?,?,?,?,?)",
             (task_id, event_type, actor, _encode(details), time.time()),
         )
 
-    def submit(self, department_id: str, objective: str,
-               inputs: dict[str, Any] | None = None, *,
-               required_evidence: list[str] | None = None,
-               external_action: bool = False,
-               max_attempts: int = DEFAULT_MAX_ATTEMPTS) -> StoredTask:
+    def submit(
+        self,
+        department_id: str,
+        objective: str,
+        inputs: dict[str, Any] | None = None,
+        *,
+        required_evidence: list[str] | None = None,
+        external_action: bool = False,
+        max_attempts: int = DEFAULT_MAX_ATTEMPTS,
+    ) -> StoredTask:
         if type(max_attempts) is not int or not 1 <= max_attempts <= 5:
             raise ValueError("max_attempts must be an integer between 1 and 5")
         prepared: AgentTask = prepare_agent_task(
-            department_id, objective, inputs, required_evidence,
+            department_id,
+            objective,
+            inputs,
+            required_evidence,
             external_action=external_action,
         )
         contract = get_agent_contract(department_id)
@@ -111,14 +126,30 @@ class ExecutionLedger:
                 "INSERT INTO tasks(task_id,department_id,runtime_owner,objective,inputs_json,"
                 "evidence_json,status,attempts,max_attempts,created_at,updated_at) "
                 "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-                (task_id, prepared.department_id, contract.runtime_owner,
-                 prepared.objective, _encode(prepared.inputs),
-                 _encode(list(prepared.required_evidence)), prepared.status,
-                 0, max_attempts, now, now),
+                (
+                    task_id,
+                    prepared.department_id,
+                    contract.runtime_owner,
+                    prepared.objective,
+                    _encode(prepared.inputs),
+                    _encode(list(prepared.required_evidence)),
+                    prepared.status,
+                    0,
+                    max_attempts,
+                    now,
+                    now,
+                ),
             )
-            self._event(connection, task_id, "task.submitted", department_id,
-                        {"runtime_owner": contract.runtime_owner,
-                         "approval_required": prepared.approval_required})
+            self._event(
+                connection,
+                task_id,
+                "task.submitted",
+                department_id,
+                {
+                    "runtime_owner": contract.runtime_owner,
+                    "approval_required": prepared.approval_required,
+                },
+            )
         return self.get(task_id)
 
     def get(self, task_id: str) -> StoredTask:
@@ -129,11 +160,14 @@ class ExecutionLedger:
         if row is None:
             raise KeyError("unknown task id")
         return StoredTask(
-            task_id=row["task_id"], department_id=row["department_id"],
-            runtime_owner=row["runtime_owner"], objective=row["objective"],
+            task_id=row["task_id"],
+            department_id=row["department_id"],
+            runtime_owner=row["runtime_owner"],
+            objective=row["objective"],
             inputs=json.loads(row["inputs_json"]),
             required_evidence=tuple(json.loads(row["evidence_json"])),
-            status=row["status"], attempts=row["attempts"],
+            status=row["status"],
+            attempts=row["attempts"],
             max_attempts=row["max_attempts"],
             output=json.loads(row["output_json"]) if row["output_json"] else None,
         )
@@ -161,14 +195,21 @@ class ExecutionLedger:
             attempt = row["attempts"] + 1
             connection.execute(
                 "UPDATE tasks SET status='RUNNING',attempts=?,updated_at=? "
-                "WHERE task_id=?", (attempt, now, task_id)
+                "WHERE task_id=?",
+                (attempt, now, task_id),
             )
-            self._event(connection, task_id, "task.claimed", worker,
-                        {"attempt": attempt, "max_attempts": row["max_attempts"]})
+            self._event(
+                connection,
+                task_id,
+                "task.claimed",
+                worker,
+                {"attempt": attempt, "max_attempts": row["max_attempts"]},
+            )
         return self.get(task_id)
 
-    def record_output(self, task_id: str, worker: str,
-                      output: dict[str, Any]) -> StoredTask:
+    def record_output(
+        self, task_id: str, worker: str, output: dict[str, Any]
+    ) -> StoredTask:
         task = self.get(task_id)
         if task.runtime_owner != worker.upper():
             raise PermissionError("only the assigned worker may record task output")
@@ -182,14 +223,21 @@ class ExecutionLedger:
         with self._connect() as connection:
             connection.execute(
                 "UPDATE tasks SET status='NOT_VERIFIED',output_json=?,updated_at=? "
-                "WHERE task_id=?", (encoded, time.time(), task_id)
+                "WHERE task_id=?",
+                (encoded, time.time(), task_id),
             )
-            self._event(connection, task_id, "task.output_recorded", worker.upper(),
-                        {"status": "NOT_VERIFIED"})
+            self._event(
+                connection,
+                task_id,
+                "task.output_recorded",
+                worker.upper(),
+                {"status": "NOT_VERIFIED"},
+            )
         return self.get(task_id)
 
-    def verify(self, task_id: str, verifier_department_id: str,
-               evidence: dict[str, Any]) -> StoredTask:
+    def verify(
+        self, task_id: str, verifier_department_id: str, evidence: dict[str, Any]
+    ) -> StoredTask:
         """Independent Auditor check: every contract evidence item must be present."""
         verifier = get_agent_contract(verifier_department_id)
         task = self.get(task_id)
@@ -202,21 +250,29 @@ class ExecutionLedger:
         if not isinstance(evidence, dict):
             raise TypeError("verification evidence must be an object")
         missing = [
-            item for item in task.required_evidence
+            item
+            for item in task.required_evidence
             if item not in evidence or evidence[item] in (None, "", [], {})
         ]
         verified = not missing
         status = "VERIFIED" if verified else "NOT_VERIFIED"
-        details = {"verifier": verifier.id, "missing_evidence": missing,
-                   "evidence_keys": sorted(evidence)}
+        details = {
+            "verifier": verifier.id,
+            "missing_evidence": missing,
+            "evidence_keys": sorted(evidence),
+        }
         with self._connect() as connection:
             connection.execute(
                 "UPDATE tasks SET status=?,updated_at=? WHERE task_id=?",
-                (status, time.time(), task_id)
+                (status, time.time(), task_id),
             )
-            self._event(connection, task_id,
-                        "task.independently_verified" if verified else "task.verification_incomplete",
-                        verifier.id, details)
+            self._event(
+                connection,
+                task_id,
+                "task.independently_verified" if verified else "task.verification_incomplete",
+                verifier.id,
+                details,
+            )
         return self.get(task_id)
 
     def fail(self, task_id: str, worker: str, reason: str) -> StoredTask:
@@ -229,21 +285,36 @@ class ExecutionLedger:
         with self._connect() as connection:
             connection.execute(
                 "UPDATE tasks SET status='FAILED',updated_at=? WHERE task_id=?",
-                (time.time(), task_id)
+                (time.time(), task_id),
             )
-            self._event(connection, task_id, "task.failed", worker.upper(),
-                        {"reason": safe_reason, "retryable": task.attempts < task.max_attempts})
+            self._event(
+                connection,
+                task_id,
+                "task.failed",
+                worker.upper(),
+                {
+                    "reason": safe_reason,
+                    "retryable": task.attempts < task.max_attempts,
+                },
+            )
         return self.get(task_id)
 
     def events(self, task_id: str) -> list[dict[str, Any]]:
         with self._connect() as connection:
             rows = connection.execute(
                 "SELECT event_type,actor,details_json,created_at FROM task_events "
-                "WHERE task_id=? ORDER BY event_id", (task_id,)
+                "WHERE task_id=? ORDER BY event_id",
+                (task_id,),
             ).fetchall()
-        return [{"event": row["event_type"], "actor": row["actor"],
-                 "details": json.loads(row["details_json"]),
-                 "created_at": row["created_at"]} for row in rows]
+        return [
+            {
+                "event": row["event_type"],
+                "actor": row["actor"],
+                "details": json.loads(row["details_json"]),
+                "created_at": row["created_at"],
+            }
+            for row in rows
+        ]
 
 
 class SharedExecutionLayer:
@@ -258,8 +329,11 @@ class SharedExecutionLayer:
             raise ValueError("department registry references an unknown worker")
         return owner
 
-    def run_ai(self, task_id: str,
-               provider: Callable[..., dict[str, Any]] | None = None) -> StoredTask:
+    def run_ai(
+        self,
+        task_id: str,
+        provider: Callable[..., dict[str, Any]] | None = None,
+    ) -> StoredTask:
         """Run opt-in read-only model analysis; the default provider remains fail-closed."""
         task = self.ledger.get(task_id)
         worker = self.route(task.department_id)
@@ -267,17 +341,23 @@ class SharedExecutionLayer:
         contract = get_agent_contract(claimed.department_id)
         if provider is None:
             from ultron.ai_adapter import run_analysis
+
             provider = run_analysis
-        prompt = _encode({
-            "department": contract.name,
-            "mandate": contract.mandate,
-            "capabilities": list(contract.capabilities),
-            "prohibited_actions": list(contract.prohibited_actions),
-            "objective": claimed.objective,
-            "inputs": claimed.inputs,
-            "required_evidence": list(claimed.required_evidence),
-            "instruction": "Analyse and draft only. Return limitations. Do not execute external actions.",
-        })
+        prompt = _encode(
+            {
+                "department": contract.name,
+                "mandate": contract.mandate,
+                "capabilities": list(contract.capabilities),
+                "prohibited_actions": list(contract.prohibited_actions),
+                "objective": claimed.objective,
+                "inputs": claimed.inputs,
+                "required_evidence": list(claimed.required_evidence),
+                "instruction": (
+                    "Analyse and draft only. Return limitations. "
+                    "Do not execute external actions."
+                ),
+            }
+        )
         try:
             result = provider(worker, contract.profile_id, prompt)
             return self.ledger.record_output(task_id, worker, result)
