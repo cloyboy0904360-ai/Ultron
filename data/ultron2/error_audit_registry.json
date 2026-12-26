@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "registry_id": "error-audit-registry-v1",
-  "updated_at": "2026-12-26T13:24:05.893Z",
+  "updated_at": "2026-12-26T13:29:53.314Z",
   "events": [
     {
       "event_id": "ERR-20261225-001",
@@ -53,9 +53,9 @@
       "created_at": "2026-12-26T13:13:35.460Z",
       "component": "Ultron-2 GitHub Actions runner allocation",
       "status": "BLOCKED",
-      "summary": "Latest scheduled Research workflow failed before job steps; runner_id 0. Error Recovery workflow also failed.",
-      "evidence": "GitHub Actions run 51950740558; run 51950760744.",
-      "next_action": "Restore runner availability and rerun the repository test suite before changing or activating Ultron-2 workflows."
+      "summary": "Ultron-2 scheduled workflows and the new pull-request CI fail before job steps; runner_id 0. The fail-closed repair PR #15 is prepared but not test-verified.",
+      "evidence": "Scheduled Research run 51950740558; Error Recovery run 51950760744; pull-request CI run 51954428327 failed with runner_id 0 and an empty steps list.",
+      "next_action": "Restore runner availability, run the full CI suite on draft PR #15, and merge only if tests and workflow validation pass."
     },
     {
       "event_id": "ERR-20261226-002",
