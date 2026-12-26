@@ -14,7 +14,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from ultron.agents import (
-    AGENT_LABELS, AGENT_OPERATIONS, OPERATION_AUTHORITY_ACTIONS, TaskResult, execute_task,
+    AGENT_LABELS, AGENT_OPERATIONS, OPERATION_AUTHORITY_ACTIONS, TaskResult,
+    execute_task, validate_authority_registry,
 )
 from ultron.ai_adapter import run_analysis
 from ultron.commands import parse_command
@@ -69,6 +70,7 @@ class AgentWorker:
         self.queue = queue
         if self.agent not in AGENT_OPERATIONS:
             raise ValueError("unknown ULTRON core agent")
+        validate_authority_registry()
 
     def _recover_stale_leases(self) -> None:
         for issue in self.queue.list_issues(self.agent, "running"):
