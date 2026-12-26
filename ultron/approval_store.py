@@ -8,7 +8,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from ultron.authority import Approval, OWNER_APPROVAL_ACTIONS, canonical_payload_hash
+from ultron.authority import OWNER_APPROVAL_ACTIONS, Approval, canonical_payload_hash
 from ultron.github_queue import GitHubQueue
 
 REQUEST_PREFIX = "<!-- ULTRON_APPROVAL_REQUEST "
