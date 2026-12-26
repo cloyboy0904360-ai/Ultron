@@ -98,7 +98,7 @@ def test_zero_upfront_and_approval_gates_are_enforced_in_registry() -> None:
     assert controls["zero_upfront_spend"] is True
     assert controls["personal_funds_allowed"] is False
     assert controls["borrowing_allowed"] is False
-    assert "external_contact" in controls["approval_required_actions"]
+    assert "external_contact_outside_standing_authorisation" in controls["approval_required_actions"]
     assert "account_changes" in controls["approval_required_actions"]
     assert "production_deployment" in controls["approval_required_actions"]
 
