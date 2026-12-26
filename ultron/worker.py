@@ -240,9 +240,21 @@ class AgentWorker:
                 if action_authorization.decision is Decision.DENY:
                     raise PermissionError(action_authorization.reason)
                 current_state = authority_store.workflow_state(number)
-                if current_state == "AWAITING_APPROVAL":
+                if current_state in {"VERIFIED", "CANCELLED"}:
+                    raise PermissionError("terminal workflows cannot be executed again; create a new task")
+                if current_state == "EXECUTING":
+                    raise PermissionError(
+                        "a previous execution may have partially completed; reconcile it before retrying"
+                    )
+                if current_state == "AWAITING_APPROVAL" or (
+                    current_state is None and action_authorization.approval_id
+                ):
+                    start_state = (
+                        WorkflowState.AWAITING_APPROVAL
+                        if current_state == "AWAITING_APPROVAL" else WorkflowState.READY
+                    )
                     transition_workflow(
-                        WorkflowState.AWAITING_APPROVAL, WorkflowState.APPROVED,
+                        start_state, WorkflowState.APPROVED,
                         authorization=action_authorization,
                     )
                     authority_store.append_audit(
@@ -261,7 +273,17 @@ class AgentWorker:
                         WorkflowState.APPROVED, WorkflowState.EXECUTING,
                         authorization=action_authorization,
                     )
-                elif current_state not in {"APPROVED", "EXECUTING"}:
+                elif current_state == "APPROVED":
+                    transition_workflow(
+                        WorkflowState.APPROVED, WorkflowState.EXECUTING,
+                        authorization=action_authorization,
+                    )
+                else:
+                    if current_state in {"BLOCKED", "FAILED"}:
+                        prior = WorkflowState.BLOCKED if current_state == "BLOCKED" else WorkflowState.FAILED
+                        transition_workflow(prior, WorkflowState.READY)
+                        authority_store.set_state(number, "READY", actor=self.agent,
+                                                  details={"retry_after": current_state})
                     transition_workflow(
                         WorkflowState.READY, WorkflowState.EXECUTING,
                         authorization=action_authorization,
