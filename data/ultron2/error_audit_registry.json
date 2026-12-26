@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "registry_id": "error-audit-registry-v1",
-  "updated_at": "2026-12-26T13:21:59.125Z",
+  "updated_at": "2026-12-26T13:24:05.893Z",
   "events": [
     {
       "event_id": "ERR-20261225-001",
@@ -97,10 +97,10 @@
       "event_id": "ERR-20261226-006",
       "created_at": "2026-12-26T13:21:59.125Z",
       "component": "TikTok publishing access",
-      "status": "BLOCKED",
-      "summary": "No direct TikTok publishing account verified. TikHub is read-only; Buffer's briancloy8 channel is locked and not verified as AIRWISE UK.",
-      "evidence": "Composio toolkit discovery and Buffer list_channels response.",
-      "next_action": "Use no TikTok publishing route until a correct AIRWISE UK account and posting permission are verified."
+      "status": "NOT_VERIFIED",
+      "summary": "Composio TikHub is read-only and Buffer's briancloy8 channel is locked, but TikTok Studio publishing is connected for the existing @briancloy8 account. Affiliate product-link attribution remains unverified.",
+      "evidence": "Prior TikTok Studio audit 2026-12-26 10:14 UTC: 41 posts, 17 Shark-related, 24 unrelated, 6,381 lifetime views, 25 interactions; no posts changed. Buffer list_channels showed briancloy8 locked; Composio exposes TikHub read-only routes.",
+      "next_action": "Use TikTok Studio as the current publishing surface; verify the Shark affiliate product link and attribution before relying on commissions."
     },
     {
       "event_id": "ERR-20261226-007",
