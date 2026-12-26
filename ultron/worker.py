@@ -149,13 +149,20 @@ class AgentWorker:
                 not isinstance(authority_action, str) or not authority_action.strip()
             ):
                 raise ValueError("_authority_action must be a non-empty action name")
+            contract_payload = task_input.pop("_contract_payload", None)
             authority_payload = dict(task_input)
             if dry_run:
                 authority_preview = None
                 if authority_action is not None:
-                    authority_preview = authorize_action(
-                        action=authority_action, payload=authority_payload
-                    )
+                    if authority_action == "contract.deliver":
+                        authority_preview = authorize_action(
+                            action=authority_action, payload=authority_payload,
+                            contract_payload=contract_payload,
+                        )
+                    else:
+                        authority_preview = authorize_action(
+                            action=authority_action, payload=authority_payload
+                        )
                 if operation == "ai_analysis":
                     required_fields = {"profile_id", "prompt"}
                     allowed_fields = required_fields | {"skill_id"}
@@ -194,15 +201,25 @@ class AgentWorker:
             authority_store = GitHubApprovalStore(self.queue)
             action_authorization = None
             if authority_action is not None:
+                approval_action = "contract.accept" if authority_action == "contract.deliver" else authority_action
+                approval_payload = contract_payload if authority_action == "contract.deliver" else authority_payload
+                if authority_action == "contract.deliver" and not isinstance(contract_payload, dict):
+                    raise ValueError("contract delivery requires _contract_payload with the exact approved terms")
                 approval = authority_store.resolve_approval(
-                    number, action=authority_action, payload=authority_payload
+                    number, action=approval_action, payload=approval_payload
                 )
-                action_authorization = authorize_action(
-                    action=authority_action, payload=authority_payload, approval=approval
-                )
+                if authority_action == "contract.deliver":
+                    action_authorization = authorize_action(
+                        action=authority_action, payload=authority_payload,
+                        contract_payload=contract_payload, contract_approval=approval,
+                    )
+                else:
+                    action_authorization = authorize_action(
+                        action=authority_action, payload=authority_payload, approval=approval
+                    )
                 if action_authorization.decision is Decision.REQUIRE_OWNER_APPROVAL:
                     authority_store.request_approval(
-                        number, action=authority_action, payload=authority_payload,
+                        number, action=approval_action, payload=approval_payload,
                         requested_by=self.agent,
                     )
                     self.queue.set_status(issue, "blocked")
@@ -219,8 +236,15 @@ class AgentWorker:
                         WorkflowState.AWAITING_APPROVAL, WorkflowState.APPROVED,
                         authorization=action_authorization,
                     )
+                    authority_store.append_audit(
+                        number, event="approval.granted",
+                        actor=approval.approved_by if approval else self.agent,
+                        workflow_id=str(number),
+                        details={"approval_id": action_authorization.approval_id,
+                                 "action": approval_action},
+                    )
                     authority_store.set_state(
-                        number, "APPROVED", actor=action_authorization.approval_id or self.agent,
+                        number, "APPROVED", actor=approval.approved_by if approval else self.agent,
                         details={"approval_id": action_authorization.approval_id,
                                  "action": authority_action},
                     )
@@ -322,10 +346,12 @@ class AgentWorker:
             if authority_action is not None:
                 if result.status == "COMPLETED":
                     if action_authorization and action_authorization.approval_id:
+                        consume_action = "contract.accept" if authority_action == "contract.deliver" else authority_action
+                        consume_payload = contract_payload if authority_action == "contract.deliver" else authority_payload
                         approval_to_consume = authority_store.resolve_approval(
-                            number, action=authority_action, payload=authority_payload
+                            number, action=consume_action, payload=consume_payload
                         )
-                        if approval_to_consume is None:
+                            if approval_to_consume is None:
                             raise PermissionError("owner approval disappeared before completion")
                         authority_store.consume_approval(
                             number, approval_to_consume, actor=self.agent, run_id=run_id
