@@ -484,7 +484,7 @@ def test_worker_blocks_restricted_action_until_configured_owner_approves(monkeyp
     assert completed["status"] == "COMPLETED"
     assert queue.issue_status == "verified"
     assert any("gross_profit_pence" in item["body"] for item in queue._comments)
-    assert any("ULTRON_APPROVAL_CONSUMED" in item["body"] for item in queue._comments)
+    assert any('"event":"approval.consumed"' in item["body"] for item in queue._comments)
     assert any('"state":"VERIFIED"' in item["body"] for item in queue._comments)
 
 
