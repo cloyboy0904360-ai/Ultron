@@ -513,18 +513,6 @@ class ExecutionLedger:
             for row in rows
         ]
 
-    def run_next(
-        self,
-        worker: str,
-        provider: Callable[..., dict[str, Any]] | None = None,
-    ) -> StoredTask | None:
-        """Let an existing bounded worker process its next eligible ledger task."""
-        task = self.ledger.next_ready_task(worker)
-        if task is None:
-            return None
-        return self.run_ai(task.task_id, provider=provider)
-
-
 class SharedExecutionLayer:
     """Routes all fourteen departments to the four existing bounded workers."""
 
@@ -536,6 +524,17 @@ class SharedExecutionLayer:
         if owner not in VALID_WORKERS:
             raise ValueError("department registry references an unknown runtime worker")
         return owner
+
+    def run_next(
+        self,
+        worker: str,
+        provider: Callable[..., dict[str, Any]] | None = None,
+    ) -> StoredTask | None:
+        """Let an existing bounded worker process its next eligible ledger task."""
+        task = self.ledger.next_ready_task(worker)
+        if task is None:
+            return None
+        return self.run_ai(task.task_id, provider=provider)
 
     def run_ai(
         self,
