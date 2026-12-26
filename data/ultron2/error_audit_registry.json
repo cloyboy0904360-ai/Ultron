@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "registry_id": "error-audit-registry-v1",
-  "updated_at": "2026-12-25T08:35:33Z",
+  "updated_at": "2026-12-26T13:24:05.893Z",
   "events": [
     {
       "event_id": "ERR-20261225-001",
@@ -47,6 +47,69 @@
       "summary": "61 open non-PR issues include no READY tasks; 16 blocked and 8 failed.",
       "evidence": "GitHub Issues API snapshot.",
       "next_action": "Reconcile duplicate and stale work orders, then create one bounded approved READY task."
+    },
+    {
+      "event_id": "ERR-20261226-001",
+      "created_at": "2026-12-26T13:13:35.460Z",
+      "component": "Ultron-2 GitHub Actions runner allocation",
+      "status": "BLOCKED",
+      "summary": "Latest scheduled Research workflow failed before job steps; runner_id 0. Error Recovery workflow also failed.",
+      "evidence": "GitHub Actions run 51950740558; run 51950760744.",
+      "next_action": "Restore runner availability and rerun the repository test suite before changing or activating Ultron-2 workflows."
+    },
+    {
+      "event_id": "ERR-20261226-002",
+      "created_at": "2026-12-26T13:13:35.460Z",
+      "component": "Composio Make toolkit",
+      "status": "BLOCKED",
+      "summary": "Composio Make API returned HTTP 401 Invalid token header; native Make connection remained usable for read-only inspection.",
+      "evidence": "Read-only Composio Make organization/tool calls; direct Make scenario listing succeeded.",
+      "next_action": "Continue through native Make integration; re-authorize Composio only if it becomes necessary."
+    },
+    {
+      "event_id": "ERR-20261226-003",
+      "created_at": "2026-12-26T13:13:35.460Z",
+      "component": "Facebook Page connection",
+      "status": "NOT_VERIFIED",
+      "summary": "Tested existing Facebook connection returned an invalid/unauthorised token.",
+      "evidence": "Read-only Facebook permissions and managed-page checks failed; new AIRWISE UK OAuth request issued.",
+      "next_action": "Complete the AIRWISE UK Facebook authentication request and verify the correct Page and publishing permissions."
+    },
+    {
+      "event_id": "ERR-20261226-004",
+      "created_at": "2026-12-26T13:21:59.125Z",
+      "component": "Facebook brand/account mapping",
+      "status": "BLOCKED",
+      "summary": "OAuth is active with posting permissions, but the only managed Page is the legacy Scottish recovery shop, not AIRWISE UK.",
+      "evidence": "FACEBOOK_LIST_MANAGED_PAGES returned Page 1265437949979622; permissions include pages_manage_posts.",
+      "next_action": "Do not publish or edit. Connect or select the correct AIRWISE UK Page only after owner confirmation."
+    },
+    {
+      "event_id": "ERR-20261226-005",
+      "created_at": "2026-12-26T13:21:59.125Z",
+      "component": "Google Business Profile brand/account mapping",
+      "status": "BLOCKED",
+      "summary": "Connected account exposes five legacy Scottish recovery/Scottish Pride locations and no AIRWISE UK location.",
+      "evidence": "GOOGLE_BUSINESS_PROFILE_LIST_LOCATIONS returned five legacy locations; account verification state UNVERIFIED and vetted state NOT_VETTED.",
+      "next_action": "Do not publish or modify listings. Connect the correct AIRWISE UK location if one exists."
+    },
+    {
+      "event_id": "ERR-20261226-006",
+      "created_at": "2026-12-26T13:21:59.125Z",
+      "component": "TikTok publishing access",
+      "status": "NOT_VERIFIED",
+      "summary": "Composio TikHub is read-only and Buffer's briancloy8 channel is locked, but TikTok Studio publishing is connected for the existing @briancloy8 account. Affiliate product-link attribution remains unverified.",
+      "evidence": "Prior TikTok Studio audit 2026-12-26 10:14 UTC: 41 posts, 17 Shark-related, 24 unrelated, 6,381 lifetime views, 25 interactions; no posts changed. Buffer list_channels showed briancloy8 locked; Composio exposes TikHub read-only routes.",
+      "next_action": "Use TikTok Studio as the current publishing surface; verify the Shark affiliate product link and attribution before relying on commissions."
+    },
+    {
+      "event_id": "ERR-20261226-007",
+      "created_at": "2026-12-26T13:21:59.125Z",
+      "component": "Buffer and Metricool brand mapping",
+      "status": "BLOCKED",
+      "summary": "Connected social tools expose only legacy Scottish recovery/SupperAI369 profiles; Buffer post read returns HTTP 403 and zero API credits; Metricool has no AIRWISE UK brand.",
+      "evidence": "Buffer get_account/list_channels/list_posts; Metricool getBrandSettings/getScheduledPosts.",
+      "next_action": "Do not post, spend credits, or reactivate legacy channels. Select a correct AIRWISE UK brand account first."
     }
   ]
 }

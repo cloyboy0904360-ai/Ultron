@@ -5,12 +5,19 @@
     "zero_upfront_preference": true,
     "require_human_approval_for": [
       "spending",
-      "external_messages",
+      "external_messages_outside_standing_authorisation",
       "registration_or_acceptance_of_terms",
-      "publishing",
+      "publishing_outside_standing_authorisation",
       "purchases",
       "account_changes",
-      "production_deployments"
+      "new_platform_connections",
+      "legally_binding_contracts",
+      "legal_attestations",
+      "identity_verification",
+      "sensitive_personal_data",
+      "financial_transactions",
+      "production_deployments",
+      "material_commitments"
     ],
     "prohibited_secret_fields": [
       "password",
@@ -27,7 +34,8 @@
       "AWAITING_APPROVAL",
       "FAILED",
       "NOT_VERIFIED"
-    ]
+    ],
+    "standing_authorisation": "Routine compliant AIRWISE UK content publishing and lawful routine follow-ups may proceed only on existing verified approved brand channels and within the exact approved scope. This does not authorise new platform connections, spending, subscriptions, paid credits, contracts, material commitments or unapproved third-party communications."
   },
   "profiles": [
     {
@@ -115,7 +123,7 @@
         "drafts awaiting approval"
       ],
       "limits": [
-        "Draft only; no sending, calls, sign-ups, claims or commitments without approval."
+        "Draft only; no sending, calls, sign-ups, claims or commitments outside existing standing authorisation or without required approval."
       ]
     },
     {
@@ -205,7 +213,8 @@
         "content packages ready"
       ],
       "limits": [
-        "Draft only; no publishing, licensing agreement, third-party copyrighted material or paid promotion without approval."
+        "Publishing only within the standing AIRWISE UK authorisation on existing verified approved channels; otherwise draft only.",
+        "No licensing agreement, third-party copyrighted material or paid promotion without approval."
       ]
     },
     {

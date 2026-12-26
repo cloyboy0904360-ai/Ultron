@@ -1,75 +1,107 @@
-# AIRWISE UK — ULTRON Master Control Dashboard
+# ULTRON Master Control Dashboard — 26 December 2026
 
-## Mission
+**Current state:** CONTROLLED INTERNAL RUNTIME VERIFIED · COMMERCIAL PRODUCTION NOT VERIFIED  
+**Canonical machine-readable register:** [`config/ultron2/operating_system.json`](../config/ultron2/operating_system.json)  
+**Financial ledger:** [`data/finance_ledger.json`](../data/finance_ledger.json)  
+**Installation evidence:** [`docs/INSTALLATION_REPORT_2026-12-26.md`](INSTALLATION_REPORT_2026-12-26.md)
 
-One integrated, zero-upfront-cost income operation. ULTRON CORE coordinates four core agents and one shared task/evidence system. The Shark NeverChange5 affiliate campaign remains one revenue lane; market research, customer acquisition, paid research and digital services are part of the same operation.
+## Executive status
 
-## Core agents
+| Component | Status | Evidence / boundary |
+|---|---|---|
+| ULTRON GitHub control plane | VERIFIED / RUNNING | PR #131 merged; six-lane register, eight role contracts, ten business registries and bounded execution installed. |
+| ULTRON CI | VERIFIED | [Run 51952294603](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51952294603) — Ruff, pytest and repository validation passed. |
+| ULTRON security | VERIFIED | [Run 51952294512](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51952294512) completed successfully. |
+| ULTRON runtime | VERIFIED | [Run 51952330649](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51952330649): four worker jobs succeeded; two synthetic internal tasks completed, two workers idle. |
+| Ultron-2 revenue operations | BLOCKED | Latest scheduled workflows failed before job steps; runner ID 0. Its job executor currently simulates completion and is not a verified external execution engine. |
+| Make direct connection | VERIFIED READ-ONLY | Scenario 9162767 heartbeat active; 9203342 command active but zero executions. |
+| Composio Make | BLOCKED | HTTP 401 invalid token header. |
+| Gmail | VERIFIED READ-ONLY | Search and thread retrieval succeeded; no messages sent. |
+| YouTube | VERIFIED READ-ONLY | Trucks AI channel `@trucksai-x4t`; 0 uploads, 8 views; publishing permission not tested. |
+| HeyGen | VERIFIED ACCOUNT / NOT VERIFIED PUBLISHING | Free workspace; 3 Video Agent allowances remain; no social account connected in HeyGen. |
+| Facebook | BLOCKED — WRONG BRAND | OAuth and pages_manage_posts are active, but the only managed Page is legacy Scottish recovery shop. |
+| Instagram | BLOCKED — BRAND UNCONFIRMED | Connected professional profile is cloy.brian, not confirmed as AIRWISE UK. |
+| TikTok | VERIFIED VIA TIKTOK STUDIO | Existing @briancloy8 account has publishing connected; prior audit found 41 posts, 17 Shark-related, 6,381 views and 25 interactions. Affiliate-link attribution remains NOT VERIFIED. |
+| Google Business Profile | BLOCKED — WRONG BRAND | Five legacy Scottish recovery/Scottish Pride locations; no AIRWISE UK location; account unverified/not vetted. |
+| Buffer | BLOCKED — LEGACY CHANNELS | Connected channels belong to SupperAI369/Scottish recovery; post read 403, zero API credits. |
+| Metricool | BLOCKED — LEGACY BRAND | Only brand is Scottish recovery shop; no AIRWISE UK brand. No scheduled posts found for next seven days. |
 
-| Agent | Responsibilities | Runtime status |
-| --- | --- | --- |
-| REVENUE | Market research, opportunity discovery, customer qualification, acquisition strategy, sales and outreach drafts | NOT VERIFIED — deterministic handlers exist; end-to-end four-agent smoke test remains required |
-| COMMERCE | Product and affiliate checks, price/commission evidence, commercial readiness and fulfilment checks | NOT VERIFIED — deterministic handlers exist; end-to-end four-agent smoke test remains required |
-| OPERATIONS | GitHub Skills, code, task orchestration, automation, integration health, tests and failure recovery | NOT VERIFIED — deterministic handlers exist; end-to-end four-agent smoke test remains required |
-| FINANCE_CONTROL | Costs, fees, margins, settlement reconciliation, KPIs and security controls | NOT VERIFIED — deterministic handlers exist; end-to-end four-agent smoke test remains required |
+## Central command and agent structure
 
-ULTRON CORE is the orchestrator and approval authority, not an additional worker. Existing handlers are deterministic Python operations; they are not proof of independent always-on LLM agents.
+ULTRON is the central controller and approval authority. The existing four deterministic runtime workers remain:
 
-## Integrated revenue lanes
+| Worker | Specialist roles mapped | Current evidence |
+|---|---|---|
+| REVENUE | NOVA, SALES | Synthetic keyword-brief task passed historically; no live customer acquisition or paid conversion verified. |
+| COMMERCE | PIXEL / SEO capabilities | Product-quality gate correctly blocks unverified product data; commercial execution not verified. |
+| OPERATIONS | PM, OPS, FORGE | Synthetic FORGE code-review checklist completed on issue #137; output is a checklist, not an independent code review. |
+| FINANCE_CONTROL | FINANCE, GUARDIAN | Synthetic GUARDIAN security gate completed on issue #138; returned PASS_FOR_REVIEW, not security approval. |
 
-| Lane | Scope | Current evidence |
-| --- | --- | --- |
-| Shark NeverChange5 affiliate | TikTok Shop affiliate offer; approved content across TikTok, YouTube, Instagram, Facebook and Google Business Profile where each platform's rules permit | User-provided product link and commission terms; live sale and payout must be verified in TikTok Shop |
-| Paid research / AI evaluation | UK-eligible, no-fee research and evaluation tasks | Research and eligibility must be checked on each provider's official terms; applications are not earnings |
-| SME digital services | Bounded workflow automation, missed-enquiry/quote recovery and admin workflow services | Commercial hypotheses only; buyer demand and pricing remain unvalidated |
-| Other zero-upfront opportunities | Legitimate referral, licensing, contributor, testing and research routes | Candidate only until eligibility, costs and payout conditions are verified |
+The eight owner-defined roles have instructions, permissions, prohibited actions, input contracts and output contracts. They are capability profiles mapped to four bounded workers, not eight independent always-on LLM agents. Individual role autonomy remains NOT VERIFIED until its own acceptance evidence exists.
 
-No Shopify work is in scope. No unrelated legacy product missions are active.
+## Six income lanes — operational register
 
-## Existing technical assets
+The machine-readable register records project owner, assigned role, current task, task status, last successful execution, generated revenue, received revenue, recorded costs, outstanding approvals, outstanding user actions and next action for every lane.
 
-| Component | Purpose | Status |
-| --- | --- | --- |
-| Market Intelligence | Public-source technology signal collection and Markdown artifact | IMPLEMENTED; schedule/run evidence must be checked independently |
-| Revenue Opportunity Lab | Ranks and documents zero-upfront revenue hypotheses | IMPLEMENTED; not a lead database or proof of demand |
-| Four-agent queue | GitHub Issues, bounded task execution, leases and evidence comments | IMPLEMENTED; runtime and recovery smoke tests remain |
-| GTM lifecycle model | Source-traceable research records, sequential stages, approval and settled-payment gates | IN DEVELOPMENT in PR #129 |\n| Finance and publishing controls | 50/50 cleared-receipt allocation, spending cap, persistent JSON audit ledger and approved-channel publishing authorisation | IN DEVELOPMENT in PR #129; CI verification pending |
-| Composio client | Integration adapter foundation | CONFIGURATION / CONNECTION NOT VERIFIED |
-| Free model provider | OpenRouter free-model adapter and explicit opt-in controls | PR #128 OPEN; AI remains disabled by default |
-| External delivery | Customer contact, publishing, account changes and deployment | DISABLED pending separate approval and end-to-end verification |
+| Income lane | Owner | Assigned agent | Status / current task | Last successful execution | Generated / received | Costs | Outstanding approvals / next action |
+|---|---|---|---|---|---:|---:|---|
+| AIRWISE UK — Shark NeverChange5 affiliate | ULTRON programme owner | PIXEL / SEO | NOT VERIFIED — authenticate channels and verify offer/attribution | None recorded | £0 / £0 | £0 | Use TikTok Studio @briancloy8 and verify the Shark affiliate link/attribution; do not use legacy Facebook/Instagram/GBP accounts; identify the correct AIRWISE profiles. |
+| SME digital visibility services | ULTRON programme owner | NOVA | NOT STARTED — prepare one demo website visibility and sales-path audit plus a UK SME prospect shortlist | None recorded | £0 / £0 | £0 | Approval required before prospect contact or customer-specific proposal. |
+| Business turnaround / revenue-sharing partnerships | ULTRON programme owner | SALES | NOT STARTED — define qualification, mandate checks and revenue-share model | None recorded | £0 / £0 | £0 | Approval required before external approach, mandate or contract. |
+| Legitimate digital-asset recovery | ULTRON programme owner | GUARDIAN | BLOCKED — define asset classes, proof of ownership and lawful scope | None recorded | £0 / £0 | £0 | Owner must clarify asset class and approve legal/identity-verification process. |
+| Original digital products / content licensing | ULTRON programme owner | PIXEL / SEO | NOT STARTED — select one original product and verify rights/licensing | None recorded | £0 / £0 | £0 | Approval required before licence terms, paid promotion or material distribution commitments. |
+| Zero-upfront multi-channel e-commerce | ULTRON programme owner | OPS | BLOCKED — verify one channel/product, fulfilment, returns and unit economics | None recorded | £0 / £0 | £0 | Approval required before account changes, paid services or supplier/fulfilment commitments. |
 
-## Engineering status
+All six lanes currently show £0.00 verified generated revenue, £0.00 received revenue and £0.00 recorded costs. No lane-specific successful execution is recorded. SME digital visibility is the provisional fastest-payment candidate, not a validated sale.
 
-| Item | Status | Evidence / next action |
-| --- | --- | --- |
-| Repository foundation and CI | VERIFIED historically on main | Existing CI/security checks have passed on prior commits; every new change must pass again |
-| Unified GTM pipeline | RUNNING | PR #129; source-traceable lifecycle model and evidence gates under review |
-| PR #129 checks | VERIFIED ON CURRENT HEAD | CI, lint, full tests, repository policy validation and security workflow succeeded for commit `daa98559d42d4327e031672ff1ca8d61a4b42316` |
-| PR #128 free model and runtime gate | OPEN | Review and verify separately; do not enable AI or external delivery implicitly |
-| Four-agent runtime | NOT VERIFIED | Run one bounded smoke task through each core agent, inspect evidence and test stale-lease recovery |
-| Market/revenue schedules | IMPLEMENTED, LIVE EXECUTION NOT VERIFIED | Inspect latest scheduled runs and artifacts |
-| Composio connections | NOT VERIFIED | Read-only connection and action discovery required before integration claims |
-| Revenue | NOT VERIFIED | No new sale or settled payment is claimed by this dashboard |
+**Trucks AI is separate from these six income lanes.** It is a YouTube audience-development operation, not an AIRWISE UK sales channel. Read access to `@trucksai-x4t` is verified; publishing permission is not.
 
-## Operating sequence
+**Excluded from active scope:** Shopify, Scottish Pride, Scottish Pride 369 and the legacy Scottish recovery social/Google Business Profile accounts. Do not publish to, edit, reactivate or route AIRWISE work through those assets. The separate North & Mind single-offer draft in Ultron-2 PR #14 is also not part of this six-lane operation.
 
-1. Complete and verify the GTM lifecycle model and evidence gates.
-2. Add tested persistence/reporting and connect approved GTM tasks to the existing REVENUE worker.
-3. Verify scheduled market and revenue research artifacts.
-4. Run dry-run smoke tests through all four agents; verify queue lease and recovery behaviour.
-5. Verify Composio and any other required integrations read-only, without changing accounts.
-6. Prioritise one opportunity at a time using the rule: **ONE REVENUE OPPORTUNITY → COMPLETE → LAUNCH → GET PAID → STABILIZE → AUTOMATE → NEXT.**
-7. Keep each external action behind its own explicit approval.
+## Financial position
 
-## Global controls
+| Measure | Verified amount |
+|---|---:|
+| Cleared revenue in ledger | £0.00 |
+| Cleared receipts | 0 |
+| Recorded spend | £0.00 |
+| Available reinvestment | £0.00 |
 
-- No upfront or personal funding. Each evidenced cleared business receipt is split 50% reinvestment / 50% retained; routine spend cannot exceed the cleared reinvestment balance. Pending/projected receipts, personal funds, borrowing, overdrafts and recurring commitments are blocked.
-- Research, analysis, code preparation and drafts may proceed autonomously when source evidence supports them. Routine compliant content publication is authorised on TikTok, YouTube, Instagram, Facebook and Google Business Profile under AIRWISE UK, subject to platform rules, affiliate disclosures and audit logging.
-- No customer messages, accepting terms, registering accounts, recurring commitments, borrowing, personal-fund spending, account changes, merge or production deployment without separate approval. Publishing is pre-authorised only within the approved channel/content safeguards; spending is pre-authorised only within the cleared 50% reinvestment pool.
-- Do not invent customers, leads, sales, payouts, conversion rates or successful runs.
-- Keep personal data minimal. Never place credentials, payment details or sensitive personal information in agent prompts, GitHub issues or logs.
-- A lead is not a customer; an invoice or payment link is not revenue; revenue is counted only after settlement is independently evidenced.
+The financial policy remains: no borrowing, no personal-fund expenditure, no subscriptions or paid credits. Once business revenue is actually cleared and evidenced, 50% may be reinvested and 50% retained. Forecasts, pending commissions, invoices and user-reported sales are not counted as cleared receipts.
 
-## Production decision
+## Task queue
 
-**NOT LIVE — controlled development and verification only.** GitHub code and scheduled workflows do not by themselves prove a continuously operating AI agency. AI-provider use, customer contact, publishing, connected-account writes and production deployment remain disabled until the relevant technical checks pass and each action is separately approved.
+71 open non-PR issues remain in the ULTRON repository:
+
+| State | Count |
+|---|---:|
+| VERIFIED | 33 |
+| BLOCKED | 16 |
+| FAILED | 8 |
+| RUNNING | 1 |
+| AWAITING APPROVAL | 1 |
+| UNLABELLED | 12 |
+| READY | 0 |
+
+The two synthetic acceptance tasks (#137 FORGE and #138 GUARDIAN) completed and moved to VERIFIED. No revenue-generating business task is currently READY. Legacy tasks remain preserved for later reconciliation; they have not been bulk-closed or deleted.
+
+## Approval and execution controls
+
+- £0 upfront; free resources only.
+- AI-provider execution remains disabled until a genuinely free provider and cost limits are verified.
+- Make heartbeat remains disabled in ULTRON.
+- Routine compliant AIRWISE publishing and lawful follow-ups are authorised only within the existing standing authorisation, on verified approved brand accounts and within platform rules.
+- New account connections, spending, paid credits, contracts, material commitments, legal attestations, identity verification, sensitive data changes and actions outside approved scope require approval.
+- No public content was published, no customer was contacted, no money was spent and no payment was received during this installation audit.
+
+## Next execution priorities
+
+1. Identify and connect the correct AIRWISE UK social accounts; current Facebook, Instagram and GBP connections resolve to legacy/personal profiles and must not be used.
+2. Keep Trucks AI separate; verify YouTube upload permission before preparing a publishing workflow.
+3. Restore Ultron-2 GitHub Actions runner availability, then replace simulated job success with fail-closed execution and test it.
+4. Reconcile the 71 open issues and create one bounded, approved business task; the current READY queue is empty.
+5. Prepare one SME demonstration audit and evidence-backed prospect shortlist; do not send outreach without the required authority.
+6. Verify Make's OpenAI module cost before any execution of scenario 9203342.
+7. Review the separate GitHub-first standard PR #144; it remains open and unmerged.
+
+**Production decision:** NOT LIVE for commercial revenue. ULTRON's bounded internal deterministic runtime is operational and verified; customer acquisition, publishing, payment collection and delivery are not yet end-to-end verified.

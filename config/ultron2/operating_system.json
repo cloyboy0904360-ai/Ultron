@@ -2,8 +2,8 @@
   "schema_version": 1,
   "registry_id": "ultron2-operating-system",
   "name": "ULTRON 2.0 Unified Operating Registry",
-  "snapshot_at": "2026-12-25T08:45:26Z",
-  "snapshot_type": "evidence-backed audit snapshot; live systems remain authoritative for their own records",
+  "snapshot_at": "2026-12-26T13:24:05.893Z",
+  "snapshot_type": "Live installation audit snapshot; connected-system evidence observed 2026-12-26.",
   "allowed_statuses": [
     "READY",
     "RUNNING",
@@ -11,7 +11,8 @@
     "BLOCKED",
     "AWAITING_APPROVAL",
     "FAILED",
-    "NOT_VERIFIED"
+    "NOT_VERIFIED",
+    "NOT_STARTED"
   ],
   "operating_sequence": [
     "DISCOVER",
@@ -27,7 +28,7 @@
   "control_plane": {
     "canonical_repository": "cloyboy0904360-ai/Ultron",
     "status": "RUNNING",
-    "authority": "Provisional source of truth for the current four-core-worker queue, GTM records and finance controls.",
+    "authority": "Canonical GitHub-first control plane; PR #131 merged on 2026-12-26. Deterministic internal execution verified; end-to-end commercial production remains unverified.",
     "runtime_architecture": "GitHub Issues plus scheduled GitHub Actions; bounded one-shot deterministic Python handlers, not an always-on API controller.",
     "production_status": "NOT_VERIFIED",
     "integration_candidates": [
@@ -412,30 +413,32 @@
     {
       "id": "OPERATIONS",
       "status": "VERIFIED",
-      "verification_scope": "One deterministic internal task-prioritisation smoke test completed; not proof of live orchestration.",
+      "verification_scope": "Post-merge synthetic FORGE-labelled code_review_checklist completed by the OPERATIONS worker; output was a non-mutating checklist, not an actual independent code review.",
       "evidence": {
-        "issue": 83,
-        "run_id": "528f79bc-74a1-421e-96f4-6537336054bb",
-        "operation": "prioritise_tasks",
-        "completed_at": "2026-12-13T16:52:29Z"
+        "issue": 137,
+        "run_id": "a545da79-aff7-401c-a7b8-8088c49e3ad3",
+        "operation": "code_review_checklist",
+        "completed_at": "2026-12-26T13:10:15Z"
       }
     },
     {
       "id": "FINANCE_CONTROL",
       "status": "VERIFIED",
-      "verification_scope": "One synthetic margin calculation completed; not proof of provider-linked settlement reconciliation.",
+      "verification_scope": "Post-merge synthetic GUARDIAN-labelled security_gate completed by the FINANCE_CONTROL worker; result PASS_FOR_REVIEW and security_approval_granted=false.",
       "evidence": {
-        "issue": 84,
-        "run_id": "29463d82-8121-447f-ac96-ca705f7cdc55",
-        "operation": "calculate_margin",
-        "completed_at": "2026-12-13T16:52:31Z"
+        "issue": 138,
+        "run_id": "52cbaf40-bc0e-495b-a357-b61f564598ad",
+        "operation": "security_gate",
+        "result": "PASS_FOR_REVIEW",
+        "security_approval_granted": false,
+        "completed_at": "2026-12-26T13:10:03Z"
       }
     }
   ],
   "latest_runtime_evidence": {
     "workflow": "ULTRON Four-Agent Runtime",
-    "run_id": 51743723765,
-    "observed_at": "2026-12-25T06:59:45Z",
+    "run_id": 51952330649,
+    "observed_at": "2026-12-26T13:09:49Z",
     "workflow_status": "VERIFIED",
     "workers": [
       "REVENUE",
@@ -443,10 +446,10 @@
       "OPERATIONS",
       "FINANCE_CONTROL"
     ],
-    "worker_result": "IDLE",
-    "processed_tasks": 0,
+    "worker_result": "OPERATIONS completed synthetic FORGE code_review_checklist; FINANCE_CONTROL completed synthetic GUARDIAN security_gate; REVENUE and COMMERCE were IDLE.",
+    "processed_tasks": 2,
     "heartbeat_delivery": "SKIPPED_DISABLED",
-    "interpretation": "Successful workflow startup and exit only; no business task was processed."
+    "interpretation": "Post-merge GitHub Actions run completed all four worker jobs successfully. Two synthetic internal tasks completed with evidence; no customer, publishing, payment, external-provider or paid-AI action occurred."
   },
   "income_opportunity_registry": [
     {
@@ -465,7 +468,29 @@
         "click and conversion evidence",
         "settled affiliate commission statement"
       ],
-      "next_action": "Verify current affiliate terms, approved assets, channel access and settlement reporting before counting revenue."
+      "next_action": "Use the existing TikTok Studio account @briancloy8; verify the Shark affiliate product link, attribution and settlement reporting, then keep Facebook/Instagram/GBP blocked until the correct AIRWISE brand accounts are identified.",
+      "project_owner": "Owner / ULTRON programme owner",
+      "assigned_agent": "pixel_seo",
+      "supporting_agents": [
+        "nova",
+        "sales",
+        "ops",
+        "finance",
+        "guardian"
+      ],
+      "current_task": "Use the existing TikTok Studio account @briancloy8; verify the Shark affiliate product link, attribution and settlement reporting, then keep Facebook/Instagram/GBP blocked until the correct AIRWISE brand accounts are identified.",
+      "current_task_id": null,
+      "task_status": "NOT_VERIFIED",
+      "status_display": "NOT VERIFIED",
+      "last_successful_execution": null,
+      "revenue_generated_pence": 0,
+      "revenue_received_pence": 0,
+      "costs_recorded_pence": 0,
+      "outstanding_approvals": [],
+      "outstanding_user_actions": [
+        "Verify the Shark affiliate link and attribution in TikTok Shop; the previous TikTok Studio audit found a placeholder link and mixed content.",
+        "Identify the correct AIRWISE UK Facebook, Instagram and Google Business Profile accounts; current connections resolve to legacy/personal profiles."
+      ]
     },
     {
       "id": "sme_digital_services",
@@ -485,7 +510,28 @@
         "completed audit deliverable",
         "customer acceptance"
       ],
-      "next_action": "Prepare one demonstration audit and a source-backed prospect shortlist; no outreach until approved."
+      "next_action": "Prepare one demonstration website visibility and sales-path audit plus an evidence-backed UK SME prospect shortlist; do not contact prospects.",
+      "project_owner": "Owner / ULTRON programme owner",
+      "assigned_agent": "nova",
+      "supporting_agents": [
+        "sales",
+        "pixel_seo",
+        "ops",
+        "finance",
+        "guardian"
+      ],
+      "current_task": "Prepare one demonstration website visibility and sales-path audit plus an evidence-backed UK SME prospect shortlist; do not contact prospects.",
+      "current_task_id": null,
+      "task_status": "NOT_STARTED",
+      "status_display": "NOT VERIFIED",
+      "last_successful_execution": null,
+      "revenue_generated_pence": 0,
+      "revenue_received_pence": 0,
+      "costs_recorded_pence": 0,
+      "outstanding_approvals": [
+        "Approval before any external prospect contact or customer-specific proposal."
+      ],
+      "outstanding_user_actions": []
     },
     {
       "id": "business_turnaround_partnerships",
@@ -502,7 +548,27 @@
         "cleared payment or settlement evidence",
         "documented delivery"
       ],
-      "next_action": "Define qualifying criteria and authority checks before approaching any business."
+      "next_action": "Define qualification criteria, mandate checks, turnaround scope and a lawful revenue-sharing model before approaching any business.",
+      "project_owner": "Owner / ULTRON programme owner",
+      "assigned_agent": "sales",
+      "supporting_agents": [
+        "nova",
+        "finance",
+        "guardian",
+        "pm"
+      ],
+      "current_task": "Define qualification criteria, mandate checks, turnaround scope and a lawful revenue-sharing model before approaching any business.",
+      "current_task_id": null,
+      "task_status": "NOT_STARTED",
+      "status_display": "NOT VERIFIED",
+      "last_successful_execution": null,
+      "revenue_generated_pence": 0,
+      "revenue_received_pence": 0,
+      "costs_recorded_pence": 0,
+      "outstanding_approvals": [
+        "Approval before external approach, accepting a mandate, or agreeing revenue-share or contractual terms."
+      ],
+      "outstanding_user_actions": []
     },
     {
       "id": "legitimate_digital_asset_recovery",
@@ -519,7 +585,28 @@
         "written fee and risk terms",
         "completed handover evidence"
       ],
-      "next_action": "Define the exact asset class and legal authority model before research or customer intake."
+      "next_action": "Define eligible asset classes, proof-of-ownership requirements, lawful recovery scope and verified provider capability.",
+      "project_owner": "Owner / ULTRON programme owner",
+      "assigned_agent": "guardian",
+      "supporting_agents": [
+        "nova",
+        "finance",
+        "pm"
+      ],
+      "current_task": "Define eligible asset classes, proof-of-ownership requirements, lawful recovery scope and verified provider capability.",
+      "current_task_id": null,
+      "task_status": "BLOCKED",
+      "status_display": "BLOCKED",
+      "last_successful_execution": null,
+      "revenue_generated_pence": 0,
+      "revenue_received_pence": 0,
+      "costs_recorded_pence": 0,
+      "outstanding_approvals": [
+        "Approval of the lawful service scope, ownership-evidence standard, and any identity-verification or legal-attestation process."
+      ],
+      "outstanding_user_actions": [
+        "Clarify the exact digital-asset classes and lawful recovery model before any intake or customer promise."
+      ]
     },
     {
       "id": "digital_products_content_licensing",
@@ -536,7 +623,27 @@
         "customer payment evidence",
         "delivery record"
       ],
-      "next_action": "Select one original product format and establish an IP and licence register."
+      "next_action": "Select one original digital product format and establish ownership, rights, licence and delivery evidence.",
+      "project_owner": "Owner / ULTRON programme owner",
+      "assigned_agent": "pixel_seo",
+      "supporting_agents": [
+        "nova",
+        "sales",
+        "finance",
+        "guardian"
+      ],
+      "current_task": "Select one original digital product format and establish ownership, rights, licence and delivery evidence.",
+      "current_task_id": null,
+      "task_status": "NOT_STARTED",
+      "status_display": "NOT VERIFIED",
+      "last_successful_execution": null,
+      "revenue_generated_pence": 0,
+      "revenue_received_pence": 0,
+      "costs_recorded_pence": 0,
+      "outstanding_approvals": [
+        "Approval before accepting licence terms, paid promotion or material distribution commitments."
+      ],
+      "outstanding_user_actions": []
     },
     {
       "id": "multi_channel_ecommerce",
@@ -553,25 +660,48 @@
         "payment and fulfilment tests",
         "settled sale and delivery evidence"
       ],
-      "next_action": "Choose one zero-upfront channel and product only after platform access and fulfilment economics are proven."
+      "next_action": "Identify one zero-upfront channel and product, then verify stock, fulfilment, returns and unit economics before listing.",
+      "project_owner": "Owner / ULTRON programme owner",
+      "assigned_agent": "ops",
+      "supporting_agents": [
+        "nova",
+        "sales",
+        "pixel_seo",
+        "finance",
+        "guardian"
+      ],
+      "current_task": "Identify one zero-upfront channel and product, then verify stock, fulfilment, returns and unit economics before listing.",
+      "current_task_id": null,
+      "task_status": "BLOCKED",
+      "status_display": "BLOCKED",
+      "last_successful_execution": null,
+      "revenue_generated_pence": 0,
+      "revenue_received_pence": 0,
+      "costs_recorded_pence": 0,
+      "outstanding_approvals": [
+        "Approval before new account changes, supplier or fulfilment contracts, paid services, or material listing commitments."
+      ],
+      "outstanding_user_actions": [
+        "Select a platform and product only after zero-upfront economics and fulfilment are evidenced."
+      ]
     }
   ],
   "task_registry": {
     "system_of_record": "GitHub Issues",
     "repository": "cloyboy0904360-ai/Ultron",
-    "snapshot_at": "2026-12-25T08:35:33Z",
+    "snapshot_at": "2026-12-26T13:24:05.893Z",
     "status": "BLOCKED",
-    "open_non_pr_issue_count": 61,
+    "open_non_pr_issue_count": 71,
     "ready_task_count": 0,
     "status_counts": {
+      "VERIFIED": 33,
       "BLOCKED": 16,
       "FAILED": 8,
-      "VERIFIED": 24,
-      "NOT_VERIFIED": 11,
       "RUNNING": 1,
-      "AWAITING_APPROVAL": 1
+      "AWAITING_APPROVAL": 1,
+      "UNLABELLED": 12
     },
-    "note": "Counts exclude pull requests. No task currently carries status:ready; the queue cannot process new business work until a task is safely prioritised and labelled."
+    "note": "71 open non-PR issues. Two synthetic internal acceptance tasks were completed and verified after merge; zero READY tasks remain. No revenue-generating business task is currently ready. Legacy/unlabelled work remains for later reconciliation."
   },
   "revenue_ledger": {
     "system_of_record": "data/finance_ledger.json",
@@ -589,16 +719,16 @@
       "access_status": "VERIFIED",
       "operational_status": "RUNNING",
       "visibility": "public",
-      "scope": "Current four-worker queue, GTM registry, finance controls and CI/security workflows."
+      "scope": "Canonical control plane. Six-lane registry and eight role contracts merged; post-merge CI, security and bounded synthetic task execution verified."
     },
     {
       "id": "repo-ultron-2",
       "type": "github_repository",
       "name": "Ultron-2",
       "access_status": "VERIFIED",
-      "operational_status": "FAILED",
+      "operational_status": "BLOCKED",
       "visibility": "private",
-      "scope": "Legacy workflow scaffold; current reporting run failed."
+      "scope": "Revenue-operations scaffold, not production-ready. Scheduled workflows fail before job steps with runner_id 0; job_executor.py reports synthetic success without real external execution; README contains malformed wrapper text and committed Python cache files."
     },
     {
       "id": "repo-ultron-dash",
@@ -642,7 +772,7 @@
       "name": "Make",
       "access_status": "VERIFIED",
       "operational_status": "RUNNING",
-      "scope": "Two direct Make accounts inspected; five scenarios across accessible teams, one shared Data Store."
+      "scope": "Direct Make API read access verified on truckworldai account. Heartbeat scenario 9162767 active; command scenario 9203342 active but zero executions. Composio Make toolkit returns HTTP 401."
     },
     {
       "id": "composio-make",
@@ -665,8 +795,8 @@
       "type": "email",
       "name": "Gmail",
       "access_status": "VERIFIED",
-      "operational_status": "NOT_VERIFIED",
-      "scope": "Three active connection records; one mailbox search verified; duplicate account purposes require reconciliation."
+      "operational_status": "VERIFIED",
+      "scope": "Gmail search and thread read verified; no messages sent or changed."
     },
     {
       "id": "youtube-connections",
@@ -674,31 +804,31 @@
       "name": "YouTube",
       "access_status": "VERIFIED",
       "operational_status": "NOT_VERIFIED",
-      "scope": "Three active channel connections; target campaign channel not selected or publication tested."
+      "scope": "Three active connection records. Trucks AI @trucksai-x4t is readable (0 uploads, 8 views) and remains separate; two additional records point to @briancloy090. No AIRWISE UK YouTube channel or upload permission verified."
     },
     {
       "id": "facebook-connections",
       "type": "social_platform",
       "name": "Facebook",
       "access_status": "VERIFIED",
-      "operational_status": "NOT_VERIFIED",
-      "scope": "Two active connections; target page and publishing permissions not confirmed."
+      "operational_status": "BLOCKED",
+      "scope": "Facebook OAuth is active and pages_manage_posts is granted, but the only managed Page returned is Scottish recovery shop. This is a legacy brand, not AIRWISE UK; do not publish or edit."
     },
     {
       "id": "instagram-connection",
       "type": "social_platform",
       "name": "Instagram",
-      "access_status": "BLOCKED",
+      "access_status": "VERIFIED",
       "operational_status": "BLOCKED",
-      "scope": "No active Instagram publishing connection found."
+      "scope": "Instagram OAuth is active for the professional profile cloy.brian; this identity is not confirmed as AIRWISE UK. Do not publish until the correct brand account is selected."
     },
     {
       "id": "google-business-profile",
       "type": "social_platform",
       "name": "Google Business Profile",
-      "access_status": "BLOCKED",
+      "access_status": "VERIFIED",
       "operational_status": "BLOCKED",
-      "scope": "No active Google Business Profile connection found."
+      "scope": "Google Business Profile OAuth is active, but the connected account exposes five legacy Scottish recovery/Scottish Pride locations and no AIRWISE UK location. Account is unverified/not vetted for the requested brand; do not edit or publish."
     },
     {
       "id": "tiktok-shop-connection",
@@ -706,32 +836,72 @@
       "name": "TikTok Shop",
       "access_status": "NOT_VERIFIED",
       "operational_status": "NOT_VERIFIED",
-      "scope": "No verified first-party publishing/account integration. Paid data-provider calls were not used under the zero-spend rule."
+      "scope": "TikTok Shop affiliate product linking, attribution and settlement are not verified. TikTok Studio posting access exists on the existing @briancloy8 account; TikHub is read-only and Buffer's channel is locked."
+    },
+    {
+      "id": "trucks-ai-youtube-channel",
+      "type": "youtube_channel",
+      "name": "Trucks AI",
+      "access_status": "VERIFIED",
+      "operational_status": "NOT_VERIFIED",
+      "scope": "Separate audience-development operation; channel @trucksai-x4t; read access verified; 0 uploaded videos and 8 views; publishing permission not tested."
+    },
+    {
+      "id": "heygen-workspace",
+      "type": "video_creation_platform",
+      "name": "HeyGen Free workspace",
+      "access_status": "VERIFIED",
+      "operational_status": "NOT_VERIFIED",
+      "scope": "Free plan verified; standard video allowance 0/3 remaining, Video Agent allowance 3/3 remaining, digital-twin allowance 1/1 remaining; no YouTube, TikTok, Instagram or Facebook social account connected in HeyGen. No generation or credits used during audit."
+    },
+    {
+      "id": "buffer-social-workspace",
+      "type": "social_publishing_platform",
+      "name": "Buffer workspace",
+      "access_status": "VERIFIED",
+      "operational_status": "BLOCKED",
+      "scope": "One connected organisation exposes SupperAI369, briancloy8, Scottishrecovery369, Scottish recovery shop and cloy.brian channels; several are locked. Buffer post read returned HTTP 403 and API credit balance is zero. No AIRWISE UK channel verified; do not use."
+    },
+    {
+      "id": "metricool-social-brand",
+      "type": "social_publishing_platform",
+      "name": "Metricool brand",
+      "access_status": "VERIFIED",
+      "operational_status": "BLOCKED",
+      "scope": "Only brand is Scottish recovery shop, with legacy Facebook, Instagram, TikTok, GBP and YouTube connections. No AIRWISE UK brand. No scheduled posts found for 26 Dec 2026–2 Jan 2027. Do not use for AIRWISE."
+    },
+    {
+      "id": "tiktok-studio-account",
+      "type": "social_channel",
+      "name": "TikTok Studio — @briancloy8",
+      "access_status": "VERIFIED",
+      "operational_status": "NOT_VERIFIED",
+      "scope": "Previous TikTok Studio audit on 2026-12-26 10:14 UTC confirmed publishing connected; 41 posts, 17 Shark-related and 24 unrelated, 6,381 lifetime views and 25 interactions. No posts were changed. Affiliate-link placeholder, product attribution and commission settlement remain unverified; follower/growth analytics permission remains incomplete."
     }
   ],
   "workflow_registry": [
     {
       "id": "github-four-agent-runtime",
       "system": "GitHub Actions",
-      "status": "RUNNING",
+      "status": "VERIFIED",
       "schedule": "*/15 * * * *",
-      "last_run_id": 51743723765,
-      "last_run_at": "2026-12-25T06:59:45Z",
-      "result": "All four workers IDLE; zero tasks processed; heartbeat disabled."
+      "last_run_id": 51952330649,
+      "last_run_at": "2026-12-26T13:09:49Z",
+      "result": "All four jobs succeeded; two synthetic internal tasks completed, two workers IDLE; Make heartbeat disabled."
     },
     {
       "id": "github-ci",
       "system": "GitHub Actions",
       "status": "VERIFIED",
-      "last_success_at": "2026-12-23T19:21:15Z",
-      "scope": "CI validation and tests on main; not proof of live operations."
+      "last_success_at": "2026-12-26T13:09:30Z",
+      "scope": "Post-merge CI passed: Ruff, pytest and repository validation."
     },
     {
       "id": "github-security",
       "system": "GitHub Actions",
       "status": "VERIFIED",
-      "last_success_at": "2026-12-23T19:21:15Z",
-      "scope": "Repository security workflow completed successfully."
+      "last_success_at": "2026-12-26T13:10:29Z",
+      "scope": "Post-merge security workflow completed successfully."
     },
     {
       "id": "github-market-intelligence",
@@ -763,7 +933,7 @@
       "records_in_shared_store": 149,
       "shared_store_size_bytes": 38996,
       "shared_store_limit_bytes": 1048576,
-      "scope": "Webhook-to-Data-Store heartbeat only; not task completion."
+      "scope": "Webhook → Make Data Store → webhook response only; no task execution. Direct Make access and scenario inspection verified; no incomplete executions."
     },
     {
       "id": "make-command-9203342",
@@ -772,15 +942,15 @@
       "scenario_id": 9203342,
       "active": true,
       "execution_count": 0,
-      "scope": "No successful execution; prompt still describes an older single-mission YouTube-only command."
+      "scope": "Active but never executed. Scenario description still describes a single Shark YouTube Shorts mission while its prompt contains the six-lane operating model. Includes a Make OpenAI module with model gpt-6-luna; no run authorised under the £0 rule until cost and availability are verified."
     },
     {
       "id": "ultron2-reporting",
       "system": "GitHub Actions",
-      "status": "FAILED",
-      "run_id": 51746508795,
-      "last_run_at": "2026-12-25T07:20:38Z",
-      "scope": "Trigger job failed before downstream jobs; logs unavailable, root cause not verified."
+      "status": "BLOCKED",
+      "run_id": 51950740558,
+      "last_run_at": "2026-12-26T12:55:36Z",
+      "scope": "Latest scheduled Research and Error Recovery runs failed before job steps; runner_id 0. No task execution. Ultron-2 job_executor.py currently simulates completion rather than performing connected business actions."
     },
     {
       "id": "ultron-dash-revenue-research",
@@ -796,6 +966,13 @@
       "run_id": 50882557919,
       "last_run_at": "2026-12-21T19:38:10Z",
       "scope": "CI failed; job logs unavailable through current connector."
+    },
+    {
+      "id": "tiktok-studio-audit",
+      "system": "TikTok Studio",
+      "status": "VERIFIED",
+      "last_audit_at": "2026-12-26T10:14:00Z",
+      "scope": "Existing @briancloy8 account; publishing connected per prior audit; 41 posts, 17 Shark-related, 24 unrelated, 6,381 lifetime views, 25 interactions. Product link placeholder and affiliate attribution remain NOT VERIFIED; no posts changed."
     }
   ],
   "trigger_registry": [
@@ -905,61 +1082,61 @@
   "registries": {
     "task": {
       "registry_id": "task-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "GitHub Issues in cloyboy0904360-ai/Ultron",
       "status": "VERIFIED"
     },
     "agent": {
       "registry_id": "agent-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "config/ultron2/operating_system.json#agent_registry",
       "status": "VERIFIED"
     },
     "income_opportunity": {
       "registry_id": "income-opportunity-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "config/ultron2/operating_system.json#income_opportunity_registry",
       "status": "VERIFIED"
     },
     "revenue_ledger": {
       "registry_id": "revenue-ledger-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "data/finance_ledger.json",
       "status": "VERIFIED"
     },
     "asset": {
       "registry_id": "asset-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "config/ultron2/operating_system.json#asset_registry",
       "status": "VERIFIED"
     },
     "workflow": {
       "registry_id": "workflow-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "config/ultron2/operating_system.json#workflow_registry",
       "status": "VERIFIED"
     },
     "trigger": {
       "registry_id": "trigger-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "config/ultron2/operating_system.json#trigger_registry",
       "status": "VERIFIED"
     },
     "endpoint": {
       "registry_id": "endpoint-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "config/ultron2/operating_system.json#endpoint_registry",
       "status": "VERIFIED"
     },
     "customer_delivery": {
       "registry_id": "customer-delivery-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "data/ultron2/customer_delivery_registry.json",
       "status": "VERIFIED"
     },
     "error_audit": {
       "registry_id": "error-audit-registry-v1",
-      "updated_at": "2026-12-25T08:45:26Z",
+      "updated_at": "2026-12-26T13:18:20.639Z",
       "system_of_record": "data/ultron2/error_audit_registry.json",
       "status": "VERIFIED"
     }
@@ -982,7 +1159,7 @@
     "borrowing_allowed": false,
     "paid_credits_or_subscriptions_allowed": false,
     "approval_required_actions": [
-      "external_contact",
+      "external_contact_outside_standing_authorisation",
       "legally_binding_contracts",
       "payment_link_creation",
       "charges",
@@ -992,9 +1169,12 @@
       "account_changes",
       "new_platform_connections",
       "production_deployment",
-      "material_commitments"
+      "material_commitments",
+      "identity_verification",
+      "legal_attestations",
+      "sensitive_personal_data"
     ],
-    "standing_authorisation": "Routine compliant AIRWISE UK content publishing may use existing owner authorisation on approved channels only, subject to platform rules and brand safeguards; it does not authorise spending, new accounts, paid credits, subscriptions or material commitments.",
+    "standing_authorisation": "Routine compliant AIRWISE UK content publishing and lawful routine follow-ups may use existing owner authorisation on existing verified approved channels only, within platform rules and brand safeguards; this does not authorise spending, new accounts, paid credits, subscriptions, contracts, material commitments or unapproved third-party communications.",
     "verified_revenue_pence": 0,
     "revenue_recognition": {
       "requires_cleared_receipt": true,
@@ -1017,5 +1197,35 @@
     "heartbeat_enabled": false,
     "external_actions_allowed": false,
     "note": "Only allowlisted deterministic handlers execute. AI analysis is BLOCKED until a free provider key and free-model allowlist are verified. The GitHub worker CLI remains dry-run unless --execute is explicitly supplied."
-  }
+  },
+  "audience_operations": [
+    {
+      "id": "trucks_ai_youtube_audience",
+      "name": "Trucks AI — separate YouTube audience-development operation",
+      "status": "NOT_VERIFIED",
+      "channel_handle": "@trucksai-x4t",
+      "channel_id": "UCYlZQa60s_z0Q1NaZJzZRSw",
+      "channel_read_access": "VERIFIED",
+      "publishing_access": "NOT_VERIFIED",
+      "uploaded_videos": 0,
+      "channel_views": 8,
+      "next_action": "Prepare original audience-development content separately from AIRWISE UK; verify upload permission before publishing."
+    }
+  ],
+  "status_labels": {
+    "READY": "READY",
+    "RUNNING": "RUNNING",
+    "VERIFIED": "VERIFIED",
+    "BLOCKED": "BLOCKED",
+    "NOT_VERIFIED": "NOT VERIFIED",
+    "NOT_STARTED": "NOT STARTED",
+    "AWAITING_APPROVAL": "AWAITING APPROVAL",
+    "FAILED": "FAILED"
+  },
+  "scope_exclusions": [
+    "Shopify",
+    "Scottish Pride",
+    "Scottish Pride 369",
+    "legacy Scottish recovery shop social and Google Business Profile assets"
+  ]
 }
