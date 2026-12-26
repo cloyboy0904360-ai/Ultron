@@ -73,8 +73,8 @@ class GitHubApprovalStore:
         now = datetime.now(UTC)
         request = {
             "approval_id": str(uuid.uuid4()), "action": action,
-            "payload": payload, "payload_sha256": digest,
-            "requested_by": requested_by, "created_at": now.isoformat(),
+            "payload_sha256": digest, "requested_by": requested_by,
+            "created_at": now.isoformat(),
             "expires_at": (now + timedelta(hours=ttl_hours)).isoformat(),
         }
         self.queue.add_comment(
