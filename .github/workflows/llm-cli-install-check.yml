@@ -1,0 +1,31 @@
+name: Optional LLM CLI Install Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install-check:
+    name: Install CLI in an ephemeral isolated environment
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Create isolated environment and install optional developer tools
+        run: |
+          python -m venv .venv-llm
+          . .venv-llm/bin/activate
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-llm-dev.txt
+      - name: Verify CLI without contacting a model provider
+        run: |
+          . .venv-llm/bin/activate
+          llm --version
+          llm plugins
