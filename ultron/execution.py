@@ -309,6 +309,10 @@ class ExecutionLedger:
             return
 
         stage = stages[next_index]
+        current_task = connection.execute(
+            "SELECT max_attempts FROM tasks WHERE task_id=?", (task_id,)
+        ).fetchone()
+        max_attempts = current_task["max_attempts"] if current_task else DEFAULT_MAX_ATTEMPTS
         next_task_id = self._insert_task(
             connection,
             stage["department_id"],
@@ -316,7 +320,7 @@ class ExecutionLedger:
             stage["inputs"],
             stage["required_evidence"],
             stage["external_action"],
-            DEFAULT_MAX_ATTEMPTS,
+            max_attempts,
         )
         next_status = "AWAITING_APPROVAL" if stage["external_action"] else "RUNNING"
         connection.execute(
