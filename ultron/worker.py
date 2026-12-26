@@ -227,6 +227,36 @@ class AgentWorker:
                         action=authority_action, payload=authority_payload, approval=approval
                     )
                 if action_authorization.decision is Decision.REQUIRE_OWNER_APPROVAL:
+                    pending_state = authority_store.workflow_state(number)
+                    if pending_state in {"VERIFIED", "CANCELLED"}:
+                        raise PermissionError("terminal workflows cannot request or execute another action")
+                    if pending_state is None:
+                        transition_workflow(
+                            WorkflowState.READY, WorkflowState.AWAITING_APPROVAL
+                        )
+                    elif pending_state == "BLOCKED":
+                        transition_workflow(
+                            WorkflowState.BLOCKED, WorkflowState.AWAITING_APPROVAL
+                        )
+                    elif pending_state == "FAILED":
+                        transition_workflow(WorkflowState.FAILED, WorkflowState.READY)
+                        transition_workflow(
+                            WorkflowState.READY, WorkflowState.AWAITING_APPROVAL
+                        )
+                    elif pending_state == "EXPIRED":
+                        transition_workflow(
+                            WorkflowState.EXPIRED, WorkflowState.AWAITING_APPROVAL
+                        )
+                    elif pending_state == "APPROVED":
+                        transition_workflow(WorkflowState.APPROVED, WorkflowState.EXPIRED)
+                        transition_workflow(
+                            WorkflowState.EXPIRED, WorkflowState.AWAITING_APPROVAL
+                        )
+                    elif pending_state == "EXECUTING":
+                        transition_workflow(WorkflowState.EXECUTING, WorkflowState.BLOCKED)
+                        transition_workflow(
+                            WorkflowState.BLOCKED, WorkflowState.AWAITING_APPROVAL
+                        )
                     authority_store.request_approval(
                         number, action=approval_action, payload=approval_payload,
                         requested_by=self.agent,
