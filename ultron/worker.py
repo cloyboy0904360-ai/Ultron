@@ -229,6 +229,7 @@ class AgentWorker:
             # read-only handlers may use its issue-comment approval ledger. Real
             # legal/financial commitments and future side-effect handlers require a
             # private approval queue before they can be executed.
+            authority_store = GitHubApprovalStore(self.queue)
             restricted_action = (
                 authority_action in OWNER_APPROVAL_ACTIONS
                 or authority_action == "contract.deliver"
@@ -238,6 +239,14 @@ class AgentWorker:
                 test_only and operation in SAFE_READONLY_OPERATIONS
                 and not side_effect_handler
             ):
+                authority_store.set_state(
+                    number, "BLOCKED", actor=self.agent,
+                    details={
+                        "reason": "public_repository_requires_private_approval_store",
+                        "operation": operation,
+                        "action": authority_action or required_authority,
+                    },
+                )
                 self.queue.set_status(issue, "blocked")
                 self.queue.add_comment(
                     number,
@@ -254,7 +263,6 @@ class AgentWorker:
 
             # Restricted synthetic test actions pause until the configured owner
             # grants the exact payload hash. No handler runs before this gate.
-            authority_store = GitHubApprovalStore(self.queue)
             action_authorization = None
             if authority_action is not None:
                 approval_action = "contract.accept" if authority_action == "contract.deliver" else authority_action
