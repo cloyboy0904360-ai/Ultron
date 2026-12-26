@@ -442,3 +442,98 @@ def test_ai_analysis_is_blocked_without_enabled_free_provider(monkeypatch):
     analyse.assert_not_called()
     assert result["status"] == "BLOCKED"
     assert queue.issue_status == "blocked"
+
+
+def test_worker_blocks_restricted_action_until_configured_owner_approves(monkeypatch):
+    from ultron.approval_store import GRANT_PREFIX
+    monkeypatch.setenv("ULTRON_OWNER_GITHUB_LOGIN", "cloyboy0904360-ai")
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + json.dumps({"operation": "calculate_margin", "input": {
+            "_authority_action": "payment.execute",
+            "payment_id": "PAY-1", "amount_pence": 12500, "currency": "GBP",
+            "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50,
+        }}) + "\\n" + FENCE
+    )
+    worker = AgentWorker("FINANCE_CONTROL", queue)
+
+    blocked = worker.run_once(dry_run=False, issue_number=42)
+
+    assert blocked["status"] == "AWAITING_APPROVAL"
+    assert queue.issue_status == "blocked"
+    assert any("ULTRON_APPROVAL_REQUEST" in item["body"] for item in queue._comments)
+    assert not any("gross_profit_pence" in item["body"] for item in queue._comments)
+
+    request_comment = next(x for x in queue._comments if "ULTRON_APPROVAL_REQUEST" in x["body"])
+    import re
+    match = re.search(r'"approval_id":"([^"]+)"', request_comment["body"])
+    assert match
+    approval_id = match.group(1)
+    queue.issue["labels"] = [{"name": "agent:finance"}, {"name": "status:blocked"}]
+    queue._comments.append({
+        "body": f'{GRANT_PREFIX}{{"approval_id":"{approval_id}"}} -->',
+        "created_at": datetime.now(tz=UTC).isoformat(),
+        "user": {"login": "cloyboy0904360-ai"},
+        "author_association": "OWNER",
+    })
+
+    completed = worker.run_once(dry_run=False, issue_number=42)
+
+    assert completed["status"] == "COMPLETED"
+    assert queue.issue_status == "verified"
+    assert any("gross_profit_pence" in item["body"] for item in queue._comments)
+    assert any("ULTRON_APPROVAL_CONSUMED" in item["body"] for item in queue._comments)
+    assert any('"state":"VERIFIED"' in item["body"] for item in queue._comments)
+
+
+def test_worker_rejects_approval_comment_from_non_owner(monkeypatch):
+    from ultron.approval_store import GRANT_PREFIX
+    monkeypatch.setenv("ULTRON_OWNER_GITHUB_LOGIN", "cloyboy0904360-ai")
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + json.dumps({"operation": "calculate_margin", "input": {
+            "_authority_action": "payment.execute",
+            "payment_id": "PAY-2", "amount_pence": 12500, "currency": "GBP",
+            "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50,
+        }}) + "\\n" + FENCE
+    )
+    worker = AgentWorker("FINANCE_CONTROL", queue)
+    result = worker.run_once(dry_run=False, issue_number=42)
+    request_comment = next(x for x in queue._comments if "ULTRON_APPROVAL_REQUEST" in x["body"])
+    import re
+    approval_id = re.search(r'"approval_id":"([^"]+)"', request_comment["body"]).group(1)
+    queue.issue["labels"] = [{"name": "agent:finance"}, {"name": "status:blocked"}]
+    queue._comments.append({
+        "body": f'{GRANT_PREFIX}{{"approval_id":"{approval_id}"}} -->',
+        "created_at": datetime.now(tz=UTC).isoformat(),
+        "user": {"login": "untrusted-user"},
+        "author_association": "CONTRIBUTOR",
+    })
+
+    resumed = worker.run_once(dry_run=False, issue_number=42)
+
+    assert result["status"] == "AWAITING_APPROVAL"
+    assert resumed["status"] == "AWAITING_APPROVAL"
+    assert queue.issue_status == "blocked"
+    assert not any("gross_profit_pence" in item["body"] for item in queue._comments)
+
+
+def test_worker_dry_run_reports_owner_gate_without_writing(monkeypatch):
+    monkeypatch.setenv("ULTRON_OWNER_GITHUB_LOGIN", "cloyboy0904360-ai")
+    queue = FakeQueue()
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + json.dumps({"operation": "calculate_margin", "input": {
+            "_authority_action": "payment.execute",
+            "revenue_pence": 900, "cost_pence": 300, "fees_pence": 50,
+        }}) + "\\n" + FENCE
+    )
+
+    result = AgentWorker("FINANCE_CONTROL", queue).run_once(dry_run=True)
+
+    assert result["status"] == "DRY_RUN"
+    assert result["authority_decision"] == "REQUIRE_OWNER_APPROVAL"
+    assert queue.issue_status == "ready"
+    assert queue._comments == []
