@@ -25,8 +25,8 @@ from ultron.agents import (
 from ultron.ai_adapter import run_analysis
 from ultron.approval_store import GitHubApprovalStore
 from ultron.authority import (
-    Decision,
     OWNER_APPROVAL_ACTIONS,
+    Decision,
     WorkflowState,
     authorize_action,
     canonical_payload_hash,
