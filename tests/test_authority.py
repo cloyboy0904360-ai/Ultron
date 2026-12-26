@@ -25,9 +25,12 @@ def test_routine_business_operations_are_autonomous():
 
 
 def test_contract_delivery_requires_approved_terms():
+    contract_payload = {"contract_id": "C-001", "scope": "five-page audit", "price_pence": 12500}
     assert authorize_action(action="contract.deliver", payload={}).decision is Decision.REQUIRE_OWNER_APPROVAL
+    contract_approval = approval_for("contract.accept", contract_payload)
     assert authorize_action(action="contract.deliver", payload={},
-                            contract_terms_approved=True).decision is Decision.ALLOW
+                            contract_payload=contract_payload,
+                            contract_approval=contract_approval).decision is Decision.ALLOW
 
 
 @pytest.mark.parametrize("action", [
@@ -79,7 +82,12 @@ def test_unknown_and_prohibited_actions_fail_closed():
 
 def test_workflow_transitions_enforce_approval_checkpoint():
     assert transition_workflow(WorkflowState.READY, WorkflowState.AWAITING_APPROVAL) is WorkflowState.AWAITING_APPROVAL
-    assert transition_workflow(WorkflowState.AWAITING_APPROVAL, WorkflowState.APPROVED) is WorkflowState.APPROVED
+    with pytest.raises(PermissionError, match="successful action authorization"):
+        transition_workflow(WorkflowState.AWAITING_APPROVAL, WorkflowState.APPROVED)
+    contract_approval = approval_for("contract.accept")
+    auth = authorize_action(action="contract.accept", payload=PAYLOAD, approval=contract_approval)
+    assert transition_workflow(WorkflowState.AWAITING_APPROVAL, WorkflowState.APPROVED,
+                               authorization=auth) is WorkflowState.APPROVED
     with pytest.raises(ValueError, match="invalid workflow transition"):
         transition_workflow(WorkflowState.DRAFT, WorkflowState.EXECUTING)
 
@@ -87,6 +95,12 @@ def test_workflow_transitions_enforce_approval_checkpoint():
 def test_verified_workflow_is_terminal():
     with pytest.raises(ValueError, match="invalid workflow transition"):
         transition_workflow(WorkflowState.VERIFIED, WorkflowState.READY)
+    auth = authorize_action(action="prospect.qualify", payload={})
+    with pytest.raises(PermissionError, match="evidence reference"):
+        transition_workflow(WorkflowState.EXECUTING, WorkflowState.VERIFIED,
+                            authorization=auth)
+    assert transition_workflow(WorkflowState.EXECUTING, WorkflowState.VERIFIED,
+                               evidence_reference="report://verified/123") is WorkflowState.VERIFIED
 
 
 def test_audit_log_appends_and_verifies_hash_chain(tmp_path):
