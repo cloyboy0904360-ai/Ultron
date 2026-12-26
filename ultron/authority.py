@@ -107,6 +107,10 @@ def authorize_action(*, action: str, payload: dict[str, Any],
             )
             if accepted.decision is not Decision.ALLOW:
                 return Authorization(Decision.DENY, "contract approval is invalid or expired")
+            return Authorization(
+                Decision.ALLOW, "delivery is within the exact owner-approved contract",
+                accepted.approval_id,
+            )
 
         return Authorization(Decision.ALLOW, "within delegated operational authority")
     if action not in OWNER_APPROVAL_ACTIONS:
