@@ -131,3 +131,50 @@ def test_registry_validator_rejects_unverified_revenue() -> None:
     errors = validate_registry(registry, root=ROOT, check_files=False)
 
     assert any("unverified lane cannot claim verified revenue" in error for error in errors)
+
+
+def test_every_income_lane_has_the_complete_operational_register_contract() -> None:
+    registry = load_registry()
+    required_fields = {
+        "project_owner",
+        "assigned_agent",
+        "supporting_agents",
+        "current_task",
+        "current_task_id",
+        "task_status",
+        "status_display",
+        "last_successful_execution",
+        "revenue_generated_pence",
+        "revenue_received_pence",
+        "costs_recorded_pence",
+        "outstanding_approvals",
+        "outstanding_user_actions",
+        "next_action",
+    }
+    role_ids = {role["id"] for role in registry["agent_registry"]}
+
+    for lane in registry["income_opportunity_registry"]:
+        assert required_fields <= set(lane), lane["id"]
+        assert lane["project_owner"]
+        assert lane["assigned_agent"] in role_ids
+        assert set(lane["supporting_agents"]) <= role_ids
+        assert lane["task_status"] in registry["allowed_statuses"]
+        assert lane["status_display"]
+        assert lane["current_task"]
+        assert lane["next_action"]
+        assert lane["last_successful_execution"] is None or isinstance(
+            lane["last_successful_execution"], str
+        )
+        for field in (
+            "revenue_generated_pence",
+            "revenue_received_pence",
+            "costs_recorded_pence",
+        ):
+            assert type(lane[field]) is int and lane[field] >= 0
+        assert isinstance(lane["outstanding_approvals"], list)
+        assert isinstance(lane["outstanding_user_actions"], list)
+
+
+def test_not_started_is_a_supported_operating_status() -> None:
+    registry = load_registry()
+    assert "NOT_STARTED" in registry["allowed_statuses"]
