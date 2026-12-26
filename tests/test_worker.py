@@ -550,8 +550,12 @@ def test_worker_fails_closed_if_allowlisted_operation_is_unclassified(monkeypatc
 
 
 def test_worker_requires_exact_authority_tag_for_side_effect_handler(monkeypatch):
-    from ultron.agents import OPERATION_AUTHORITY_ACTIONS
-    monkeypatch.setitem(OPERATION_AUTHORITY_ACTIONS, "calculate_margin", "payment.execute")
+    from ultron import agents
+    monkeypatch.setattr(
+        agents, "SAFE_READONLY_OPERATIONS",
+        agents.SAFE_READONLY_OPERATIONS - {"calculate_margin"},
+    )
+    monkeypatch.setitem(agents.OPERATION_AUTHORITY_ACTIONS, "calculate_margin", "payment.execute")
     queue = FakeQueue()
 
     result = AgentWorker("FINANCE_CONTROL", queue).run_once(dry_run=False)
