@@ -75,7 +75,7 @@ def test_three_pipelines_can_progress_independently(tmp_path):
         )
         for name, department in (
             ("lead-generation", "nova"),
-            ("website-auditing", "seo"),
+            ("website-auditing", "nova"),
             ("tender-intelligence", "scout"),
         )
     ]
