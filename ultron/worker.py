@@ -19,7 +19,8 @@ from ultron.commands import parse_command
 from ultron.github_queue import GitHubAPIError, GitHubQueue
 from ultron.approval_store import GitHubApprovalStore
 from ultron.authority import (
-    Decision, WorkflowState, authorize_action, transition_workflow,
+    Decision, WorkflowState, authorize_action, canonical_payload_hash,
+    transition_workflow,
 )
 
 FENCE = chr(96) * 3
@@ -183,9 +184,8 @@ class AgentWorker:
                     "status": "DRY_RUN",
                     "issue": number,
                     "operation": operation,
-                    "authority_decision": (
-                        authority_preview.decision.value if authority_preview else "NOT_REQUESTED"
-                    ),
+                    **({"authority_decision": authority_preview.decision.value}
+                       if authority_preview else {}),
                     "queue_mutations": 0,
                 }
 
@@ -224,6 +224,10 @@ class AgentWorker:
                         details={"approval_id": action_authorization.approval_id,
                                  "action": authority_action},
                     )
+                    transition_workflow(
+                        WorkflowState.APPROVED, WorkflowState.EXECUTING,
+                        authorization=action_authorization,
+                    )
                 elif current_state not in {"APPROVED", "EXECUTING"}:
                     transition_workflow(
                         WorkflowState.READY, WorkflowState.EXECUTING,
@@ -234,7 +238,7 @@ class AgentWorker:
                     workflow_id=str(number),
                     details={"action": authority_action,
                              "approval_id": action_authorization.approval_id,
-                             "payload_sha256": __import__("ultron.authority", fromlist=["canonical_payload_hash"]).canonical_payload_hash(authority_payload)},
+                             "payload_sha256": canonical_payload_hash(authority_payload)},
                 )
 
             lease = {
@@ -317,6 +321,15 @@ class AgentWorker:
             self.queue.set_status(issue, "verified" if result.status == "COMPLETED" else "blocked")
             if authority_action is not None:
                 if result.status == "COMPLETED":
+                    if action_authorization and action_authorization.approval_id:
+                        approval_to_consume = authority_store.resolve_approval(
+                            number, action=authority_action, payload=authority_payload
+                        )
+                        if approval_to_consume is None:
+                            raise PermissionError("owner approval disappeared before completion")
+                        authority_store.consume_approval(
+                            number, approval_to_consume, actor=self.agent, run_id=run_id
+                        )
                     transition_workflow(
                         WorkflowState.EXECUTING, WorkflowState.VERIFIED,
                         evidence_reference=f"github-issue:{number}:run:{run_id}",
@@ -349,6 +362,11 @@ class AgentWorker:
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': 'FAILED'})} -->\n"
                 f"**ULTRON {self.agent} failure report**\n\n{FENCE}json\n{json.dumps(failure, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "failed")
+            if "authority_store" in locals() and authority_action is not None:
+                authority_store.set_state(
+                    number, "FAILED", actor=self.agent,
+                    details={"run_id": run_id, "error_type": type(exc).__name__},
+                )
             return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
 
 
