@@ -125,3 +125,25 @@ def test_issue_queue_rejects_multiple_status_labels():
     issues = queue.list_issues("FINANCE_CONTROL", "ready")
 
     assert [issue["number"] for issue in issues] == [21]
+
+
+def test_issue_queue_reads_all_comment_pages_for_approval_audit():
+    queue = GitHubQueue("token", "owner/repo")
+    requested = []
+
+    def fake_request(method, path):
+        requested.append(path)
+        if "page=1" in path:
+            return [{"id": i} for i in range(100)]
+        if "page=2" in path:
+            return [{"id": 100}]
+        return []
+
+    queue._request = fake_request
+    comments = queue.comments(55)
+
+    assert len(comments) == 101
+    assert requested == [
+        "/issues/55/comments?per_page=100&page=1",
+        "/issues/55/comments?per_page=100&page=2",
+    ]
