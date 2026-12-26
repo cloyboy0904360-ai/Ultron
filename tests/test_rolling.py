@@ -194,3 +194,17 @@ def test_continuous_worker_entrypoint_reports_idle(tmp_path):
 
     result = run_ledger_once("COMMERCE", str(tmp_path / "empty.sqlite3"))
     assert result == {"agent": "COMMERCE", "status": "IDLE", "processed": 0}
+
+
+def test_revenue_pipeline_bootstrap_is_idempotent(tmp_path):
+    from scripts.bootstrap_revenue_pipelines import bootstrap
+
+    database = tmp_path / "seeded.sqlite3"
+    first = bootstrap(database)
+    second = bootstrap(database)
+    assert [item["status"] for item in first] == ["CREATED", "CREATED", "CREATED"]
+    assert [item["status"] for item in second] == ["EXISTS", "EXISTS", "EXISTS"]
+    ledger = ExecutionLedger(database)
+    assert {item["name"] for item in ledger.list_pipelines()} == {
+        "lead-generation", "website-seo-auditing", "tender-intelligence"
+    }
