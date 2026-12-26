@@ -63,3 +63,10 @@ Before calling the network operational, prove each core agent independently:
 `CORRECT -> COMPLETE -> CONNECTED -> WORKING -> LIVE -> MEASURED -> EVIDENCE CAPTURED`
 
 Any missing gate remains BLOCKED. Do not label ULTRON or its agents LIVE based on documentation, mocks, issue labels or successful unit tests alone.
+
+
+## Operational approval integration status
+
+The authority policy is now called from the GitHub Actions worker. Approval requests and hash-chained audit events are persisted on task Issues; pending approval tasks remain blocked and are reconsidered on subsequent worker runs. The owner identity is supplied through the repository Actions variable `ULTRON_OWNER_GITHUB_LOGIN`; if unset, restricted tasks remain blocked. Synthetic worker tests cover owner-only grants, rejection of other commenters, exact payload matching, approval consumption and verified workflow completion.
+
+This is not production contract execution. The existing allowlisted task handlers remain deterministic and side-effect-free. No live email, e-signature, invoicing, payment or banking adapter exists in this change. The GitHub comment audit is tamper-evident but not immutable. End-to-end tests against real GitHub Actions and protected audit retention remain required before production approval.
