@@ -35,3 +35,37 @@ A local hash chain is tamper-evident, not immutable. Production must additionall
 - Existing GitHub workers still execute only their existing deterministic allowlisted tasks. This change does not enable live email, e-signature, invoicing, payment or banking integrations.
 - issue_owner_approval assumes a trusted caller has already authenticated the owner; it is not an authentication system.
 - No production deployment, merge, customer contact, signature or financial action is performed by this change.
+
+
+## Operational approval path (GitHub Actions)
+
+The GitHub Actions worker now calls the authority policy before executing any task that supplies `_authority_action`. The approval request and audit trail are stored as structured comments on the same GitHub Issue as the task. This reuses the existing Issues-backed queue and requires no new paid service or external provider.
+
+1. Configure the repository Actions variable `ULTRON_OWNER_GITHUB_LOGIN` with the exact GitHub login of the business owner. If it is missing, owner approvals cannot be resolved and restricted work remains blocked.
+2. A task requiring a legal or financial decision includes `_authority_action` in its task input. The rest of the input is the exact approval payload; amounts should be integer pence and include currency and counterparty identifiers where relevant.
+3. The worker creates a unique approval request, records `AWAITING_APPROVAL`, changes the queue label to `status:blocked`, and does not call the task handler.
+4. The configured owner reviews the visible action and payload and comments on that same Issue using the exact approval marker printed in the request:
+   `<!-- ULTRON_APPROVAL_GRANTED {"approval_id":"<exact-id-from-request>"} -->`
+5. On the next scheduled/manual worker run, the worker verifies the authenticated GitHub comment author's login against `ULTRON_OWNER_GITHUB_LOGIN`, checks the exact action/payload hash and expiry, records `APPROVED`, and only then invokes the allowlisted handler.
+6. A successful run records evidence, consumes the approval once and records `VERIFIED`. Changed terms, expired approvals, unknown actions, missing owner configuration or an untrusted grant fail closed.
+
+The worker also supports autonomous authority actions such as `message.send_routine` and contract delivery only when an exact owner-approved `contract.accept` record exists. New side-effect handlers must be added to `OPERATION_AUTHORITY_ACTIONS` in `ultron/agents.py`; the worker refuses those handlers if their required authority tag is missing or different.
+
+Example task input for a synthetic test (the handler is still a deterministic margin calculator; this does not execute a payment):
+
+```json
+{
+  "operation": "calculate_margin",
+  "input": {
+    "_authority_action": "payment.execute",
+    "payment_id": "TEST-PAYMENT-1",
+    "amount_pence": 12500,
+    "currency": "GBP",
+    "revenue_pence": 900,
+    "cost_pence": 300,
+    "fees_pence": 50
+  }
+}
+```
+
+The GitHub comment audit is hash-chained and detects modified or missing interior events. GitHub comments are not immutable storage: repository administrators can delete comments, and a deleted final event cannot be detected from the remaining chain. Production-grade audit retention still requires a separately protected append-only external sink. The approval mechanism is operational within the GitHub worker, but no email, e-signature, invoicing, payment or banking adapter is activated by this change.
