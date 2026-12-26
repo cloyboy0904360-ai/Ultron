@@ -135,14 +135,14 @@ Ultron-2 contains a substantial workflow scaffold, but the audit found:
 - Python cache files are committed to the repository.
 - Existing draft PR #14 changes the project to a North & Mind single-offer mission and conflicts with this six-lane directive. It was not merged.
 
-No Ultron-2 code was changed because its current Actions runner cannot execute the required tests. Its simulated success path must be replaced with fail-closed, evidence-backed execution before it can be activated.
+No Ultron-2 code was merged to main. A fail-closed repair is prepared in draft PR #15, including handler gating, approval states, tests, README correction, .gitignore and a pull-request CI workflow. Its CI run 51954428327 failed before any job steps with runner_id 0, so the tests were not executed and the patch remains NOT VERIFIED. Its simulated success path must be replaced with fail-closed, evidence-backed execution before it can be activated.
 
 ## 8. Approval and access blockers
 
 1. Use the existing TikTok Studio account @briancloy8; verify the Shark affiliate product link and attribution before relying on commissions.
 2. Identify the correct AIRWISE UK Facebook, Instagram and Google Business Profile accounts. Current active connections resolve to legacy/personal profiles and must not be used.
 3. Verify the correct YouTube upload permission and target channel before publishing; keep Trucks AI separate.
-3. Restore Ultron-2 runner availability before attempting code repair or test execution.
+3. Restore Ultron-2 runner availability, then run the full CI suite on draft PR #15 and merge the fail-closed repair only if tests pass.
 4. Reconcile the 71 open ULTRON issues; no business task is currently READY.
 5. Verify Make's AI-module pricing before any execution of scenario 9203342.
 6. Confirm whether the separate GitHub-first operating-standard PR #144 should be merged. It remains open.
