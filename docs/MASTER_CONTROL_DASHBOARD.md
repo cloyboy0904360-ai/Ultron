@@ -98,7 +98,7 @@ The two synthetic acceptance tasks (#137 FORGE and #138 GUARDIAN) completed and 
 
 1. Identify and connect the correct AIRWISE UK social accounts; current Facebook, Instagram and GBP connections resolve to legacy/personal profiles and must not be used.
 2. Keep Trucks AI separate; verify YouTube upload permission before preparing a publishing workflow.
-3. Restore Ultron-2 GitHub Actions runner availability, then replace simulated job success with fail-closed execution and test it.
+3. Restore Ultron-2 GitHub Actions runner availability; then run CI on draft PR #15, review the fail-closed patch and merge only if tests pass.
 4. Reconcile the 71 open issues and create one bounded, approved business task; the current READY queue is empty.
 5. Prepare one SME demonstration audit and evidence-backed prospect shortlist; do not send outreach without the required authority.
 6. Verify Make's OpenAI module cost before any execution of scenario 9203342.
