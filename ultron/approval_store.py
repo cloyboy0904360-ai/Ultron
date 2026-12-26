@@ -136,7 +136,9 @@ class GitHubApprovalStore:
                     or request.get("action") != action
                     or request.get("payload_sha256") != digest
                     or audited.get("action") != action
-                    or audited.get("payload_sha256") != digest):
+                    or audited.get("payload_sha256") != digest
+                    or audited.get("created_at") != request.get("created_at")
+                    or audited.get("expires_at") != request.get("expires_at")):
                 continue
             expiry = datetime.fromisoformat(request["expires_at"])
             created = datetime.fromisoformat(request["created_at"])
