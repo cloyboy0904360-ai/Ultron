@@ -11,7 +11,11 @@ The existing ULTRON repository has been upgraded using the existing implementati
 
 Ultron-2 remains accessible but blocked as a production revenue engine. Its scheduled workflows fail before job steps, and its job executor currently simulates completion rather than performing the advertised external work.
 
-## 1. GitHub repository audit
+## 1. Scope exclusions
+
+Shopify, Scottish Pride, Scottish Pride 369 and the legacy Scottish recovery social/Google Business Profile accounts are excluded from active operations. The active social connections discovered during this audit point to those legacy assets and are blocked from AIRWISE publishing or editing. The separate North & Mind single-offer draft in Ultron-2 PR #14 is not part of the six-lane operating directive.
+
+## 2. GitHub repository audit
 
 | Repository | Result | Evidence / finding |
 |---|---|---|
@@ -34,7 +38,7 @@ Ultron-2 remains accessible but blocked as a production revenue engine. Its sche
 Merge: [PR #131](https://github.com/cloyboy0904360-ai/Ultron/pull/131)  
 Commit: [0990a19441a3a99d43c94a41f638022b0a0d0409](https://github.com/cloyboy0904360-ai/Ultron/commit/0990a19441a3a99d43c94a41f638022b0a0d0409)
 
-## 2. Post-merge verification
+## 3. Post-merge verification
 
 | Check | Status | Evidence |
 |---|---|---|
@@ -48,7 +52,7 @@ The runtime processed two synthetic internal tasks. REVENUE and COMMERCE were id
 
 The eight role profiles exist, but they are not eight independent AI model sessions. They are mapped to four bounded deterministic runtime workers. Role-by-role autonomous acceptance remains NOT VERIFIED.
 
-## 3. Central income register
+## 4. Central income register
 
 Six income lanes are present in `config/ultron2/operating_system.json`:
 
@@ -74,7 +78,7 @@ The separate Trucks AI YouTube audience-development operation is registered outs
 
 Pending commissions, forecasts, user-reported sales and unpaid invoices are not treated as collected revenue without provider settlement evidence.
 
-## 4. Current task queue
+## 5. Current task queue
 
 The live ULTRON repository contains 71 open non-PR issues:
 
@@ -92,7 +96,7 @@ The two synthetic acceptance tasks were moved to VERIFIED. No revenue-generating
 
 The main GTM file still contains four older paid-research records. They are not part of the six active income lanes and have not been activated.
 
-## 5. Make and connected integrations
+## 6. Make and connected integrations
 
 ### Make
 
@@ -119,7 +123,7 @@ The main GTM file still contains four older paid-research records. They are not 
 
 GitHub branch-protection settings and Actions secret metadata were not readable through the current integration; those controls remain NOT VERIFIED.
 
-## 6. Ultron-2 technical findings
+## 7. Ultron-2 technical findings
 
 Ultron-2 contains a substantial workflow scaffold, but the audit found:
 
@@ -133,7 +137,7 @@ Ultron-2 contains a substantial workflow scaffold, but the audit found:
 
 No Ultron-2 code was changed because its current Actions runner cannot execute the required tests. Its simulated success path must be replaced with fail-closed, evidence-backed execution before it can be activated.
 
-## 7. Approval and access blockers
+## 8. Approval and access blockers
 
 1. Identify the correct AIRWISE UK Facebook, Instagram, TikTok and Google Business Profile accounts. Current active connections resolve to legacy/personal profiles and must not be used.
 2. Verify the correct YouTube upload permission and target channel before publishing; keep Trucks AI separate.
@@ -142,7 +146,7 @@ No Ultron-2 code was changed because its current Actions runner cannot execute t
 5. Verify Make's AI-module pricing before any execution of scenario 9203342.
 6. Confirm whether the separate GitHub-first operating-standard PR #144 should be merged. It remains open.
 
-## 8. What is operational now
+## 9. What is operational now
 
 **VERIFIED**
 - GitHub access to both requested repositories.
