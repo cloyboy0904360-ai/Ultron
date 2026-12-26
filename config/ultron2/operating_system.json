@@ -412,23 +412,25 @@
     {
       "id": "OPERATIONS",
       "status": "VERIFIED",
-      "verification_scope": "One deterministic internal task-prioritisation smoke test completed; not proof of live orchestration.",
+      "verification_scope": "Post-merge synthetic FORGE-labelled code_review_checklist completed by the OPERATIONS worker; output was a non-mutating checklist, not an actual independent code review.",
       "evidence": {
-        "issue": 83,
-        "run_id": "528f79bc-74a1-421e-96f4-6537336054bb",
-        "operation": "prioritise_tasks",
-        "completed_at": "2026-12-13T16:52:29Z"
+        "issue": 137,
+        "run_id": "a545da79-aff7-401c-a7b8-8088c49e3ad3",
+        "operation": "code_review_checklist",
+        "completed_at": "2026-12-26T13:10:15Z"
       }
     },
     {
       "id": "FINANCE_CONTROL",
       "status": "VERIFIED",
-      "verification_scope": "One synthetic margin calculation completed; not proof of provider-linked settlement reconciliation.",
+      "verification_scope": "Post-merge synthetic GUARDIAN-labelled security_gate completed by the FINANCE_CONTROL worker; result PASS_FOR_REVIEW and security_approval_granted=false.",
       "evidence": {
-        "issue": 84,
-        "run_id": "29463d82-8121-447f-ac96-ca705f7cdc55",
-        "operation": "calculate_margin",
-        "completed_at": "2026-12-13T16:52:31Z"
+        "issue": 138,
+        "run_id": "52cbaf40-bc0e-495b-a357-b61f564598ad",
+        "operation": "security_gate",
+        "result": "PASS_FOR_REVIEW",
+        "security_approval_granted": false,
+        "completed_at": "2026-12-26T13:10:03Z"
       }
     }
   ],
