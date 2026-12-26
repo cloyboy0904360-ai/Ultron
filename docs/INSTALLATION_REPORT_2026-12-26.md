@@ -116,7 +116,7 @@ The main GTM file still contains four older paid-research records. They are not 
 | HeyGen | VERIFIED Free workspace. 3/3 Video Agent allowance remains; 0/3 standard video allowance remains; 1/1 digital-twin allowance remains. No social account connected in HeyGen. |
 | Facebook | OAuth active and posting permission granted, but the only managed Page is the legacy Scottish recovery shop; BLOCKED for AIRWISE UK. |
 | Instagram | OAuth active for cloy.brian; not confirmed as the AIRWISE UK brand account; BLOCKED for publishing. |
-| TikTok | No direct TikTok publishing connection. TikHub is read-only; Buffer's briancloy8 channel is locked and not verified as AIRWISE UK. |
+| TikTok | Existing account @briancloy8 has TikTok Studio publishing connected per the earlier 26 Dec audit: 41 posts, 17 Shark-related, 24 unrelated, 6,381 lifetime views and 25 interactions. No posts were changed. Affiliate-link placeholder and attribution remain unverified; Buffer's channel is locked and TikHub is read-only. |
 | Google Business Profile | OAuth active, but five accessible locations are legacy Scottish recovery/Scottish Pride assets; no AIRWISE UK location. Account is unverified/not vetted. BLOCKED. |
 | Buffer | Connected, but channels belong to legacy SupperAI369/Scottish recovery profiles; post read returns 403 and API credit balance is zero. BLOCKED. |
 | Metricool | Only brand is Scottish recovery shop; no AIRWISE UK brand. No scheduled posts found for the next seven days. BLOCKED. |
@@ -139,8 +139,9 @@ No Ultron-2 code was changed because its current Actions runner cannot execute t
 
 ## 8. Approval and access blockers
 
-1. Identify the correct AIRWISE UK Facebook, Instagram, TikTok and Google Business Profile accounts. Current active connections resolve to legacy/personal profiles and must not be used.
-2. Verify the correct YouTube upload permission and target channel before publishing; keep Trucks AI separate.
+1. Use the existing TikTok Studio account @briancloy8; verify the Shark affiliate product link and attribution before relying on commissions.
+2. Identify the correct AIRWISE UK Facebook, Instagram and Google Business Profile accounts. Current active connections resolve to legacy/personal profiles and must not be used.
+3. Verify the correct YouTube upload permission and target channel before publishing; keep Trucks AI separate.
 3. Restore Ultron-2 runner availability before attempting code repair or test execution.
 4. Reconcile the 71 open ULTRON issues; no business task is currently READY.
 5. Verify Make's AI-module pricing before any execution of scenario 9203342.
