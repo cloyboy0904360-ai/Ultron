@@ -46,6 +46,8 @@ def test_request_persists_exact_action_payload_and_expiry():
     assert request["payload_sha256"] == canonical_payload_hash(PAYLOAD)
     assert request["action"] == "contract.sign"
     assert request["approval_id"] in comment["body"]
+    assert "price_pence" not in comment["body"]
+    assert "12500" not in comment["body"]
     assert datetime.fromisoformat(request["expires_at"]) > datetime.now(UTC)
 
 
