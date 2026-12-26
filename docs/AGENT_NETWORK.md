@@ -24,13 +24,16 @@ ULTRON CORE is the orchestrator, approval gate and shared status authority. It i
 - Only trusted repository members' issues are eligible.
 - The four core agent allowlists in `ultron/agents.py` are the execution authority.
 
-## Safety boundaries
+## Delegated business authority and approval boundaries
 
-- REVENUE drafts only; it cannot send messages, publish campaigns or claim sales.
-- COMMERCE checks product, supplier and fulfilment evidence; it cannot publish listings, place supplier orders or dispatch goods.
-- OPERATIONS prepares technical and workflow checks; it cannot merge or deploy.
-- FINANCE_CONTROL calculates and checks controls; it cannot spend, transfer, refund or grant production approval.
-- No task can send customer messages, publish listings, spend money, process live payments, place orders or dispatch goods.
+- REVENUE may research and qualify prospects, prepare proposals/contracts, and send routine factual business communications within approved business scope and compliant channels.
+- Agents may onboard customers, schedule and deliver work within exact owner-approved contract terms, prepare invoices, send payment reminders, maintain records and quality-check delivery.
+- Owner approval is mandatory before contract acceptance/signature, binding term variations or termination, legal attestations, guarantees, spending, payments, refunds, credit, subscriptions, settlements or other financial commitments.
+- Approval must be explicit, owner-issued, time-limited and bound to the exact action and exact terms/amount/counterparty. Changed terms require fresh approval.
+- Agents may draft legal documents but do not provide legal advice or independently decide legal enforceability.
+- COMMERCE, OPERATIONS and FINANCE_CONTROL retain their separate role allowlists; no role may bypass the approval policy.
+- Credential disclosure, impersonation, disabling security controls and audit deletion/rewriting remain prohibited.
+- These permissions describe policy authority; live email, signature, invoicing and payment adapters remain disabled until separately implemented and verified.
 
 ## Runtime truth
 
