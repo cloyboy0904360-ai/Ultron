@@ -149,3 +149,27 @@ def test_pipeline_rejects_unknown_department_and_empty_stages(tmp_path):
         ledger.create_pipeline(
             "bad", "Bad stage", [{"department_id": "not-a-department", "objective": "x"}]
         )
+
+
+def test_existing_worker_can_poll_and_process_its_next_ledger_task(tmp_path):
+    ledger = ExecutionLedger(tmp_path / "worker-poll.sqlite3")
+    task = ledger.submit(
+        "forge", "Check a safe implementation", required_evidence=["test_result"]
+    )
+    layer = SharedExecutionLayer(ledger)
+    assert ledger.next_ready_task("OPERATIONS").task_id == task.task_id
+    result = layer.run_next(
+        "OPERATIONS",
+        provider=lambda worker, profile, prompt: {"summary": "checked"},
+    )
+    assert result.status == "NOT_VERIFIED"
+    assert result.runtime_owner == "OPERATIONS"
+    assert ledger.next_ready_task("OPERATIONS") is None
+
+
+def test_worker_poll_is_scoped_to_its_existing_assignment(tmp_path):
+    ledger = ExecutionLedger(tmp_path / "worker-scope.sqlite3")
+    ledger.submit("nova", "Revenue task")
+    assert ledger.next_ready_task("COMMERCE") is None
+    with pytest.raises(ValueError, match="unknown ULTRON execution worker"):
+        ledger.next_ready_task("NEW_WORKER")
