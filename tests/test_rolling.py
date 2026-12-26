@@ -173,3 +173,25 @@ def test_worker_poll_is_scoped_to_its_existing_assignment(tmp_path):
     assert ledger.next_ready_task("COMMERCE") is None
     with pytest.raises(ValueError, match="unknown ULTRON execution worker"):
         ledger.next_ready_task("NEW_WORKER")
+
+
+def test_continuous_worker_entrypoint_uses_existing_worker_and_ledger(tmp_path):
+    from ultron.rolling_worker import run_once
+
+    ledger = ExecutionLedger(tmp_path / "service.sqlite3")
+    task = ledger.submit("scout", "Find one official tender source")
+    result = run_once(
+        tmp_path / "service.sqlite3",
+        "REVENUE",
+        provider=lambda worker, profile, prompt: {"source": "https://example.gov.uk"},
+    )
+    assert result["status"] == "NOT_VERIFIED"
+    assert result["task_id"] == task.task_id
+    assert result["worker"] == "REVENUE"
+
+
+def test_continuous_worker_entrypoint_reports_idle(tmp_path):
+    from ultron.rolling_worker import run_once
+
+    result = run_once(tmp_path / "empty.sqlite3", "COMMERCE")
+    assert result == {"worker": "COMMERCE", "status": "IDLE", "processed": 0}
