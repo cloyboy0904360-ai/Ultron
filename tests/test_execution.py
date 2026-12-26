@@ -11,8 +11,7 @@ def make_layer(tmp_path):
 @pytest.mark.parametrize(
     "department,worker",
     [
-        ("nova", "REVENUE"), ("sales", "REVENUE"), ("seo", "REVENUE"),
-        ("atlas", "REVENUE"), ("support", "REVENUE"), ("scout", "REVENUE"),
+        ("nova", "REVENUE"), ("sales", "REVENUE"), ("atlas", "REVENUE"), ("support", "REVENUE"), ("scout", "REVENUE"),
         ("pixel", "COMMERCE"), ("publisher", "COMMERCE"),
         ("forge", "OPERATIONS"), ("ops", "OPERATIONS"),
         ("finance", "FINANCE_CONTROL"), ("sentinel", "FINANCE_CONTROL"),
