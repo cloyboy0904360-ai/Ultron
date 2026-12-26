@@ -15,6 +15,7 @@ REQUEST_PREFIX = "<!-- ULTRON_APPROVAL_REQUEST "
 GRANT_PREFIX = "<!-- ULTRON_APPROVAL_GRANTED "
 AUDIT_PREFIX = "<!-- ULTRON_AUDIT "
 STATE_PREFIX = "<!-- ULTRON_STATE "
+CONSUMED_PREFIX = "<!-- ULTRON_APPROVAL_CONSUMED "
 
 
 def _marker(comment: dict[str, Any], prefix: str) -> dict[str, Any] | None:
@@ -94,7 +95,13 @@ class GitHubApprovalStore:
         ]
         requests = [item for item in requests if item and item.get("action") == action
                     and item.get("payload_sha256") == digest]
+        consumed_ids = {
+            item.get("approval_id") for comment in comments
+            if (item := _marker(comment, CONSUMED_PREFIX))
+        }
         for request in reversed(requests):
+            if request.get("approval_id") in consumed_ids:
+                continue
             expiry = datetime.fromisoformat(request["expires_at"])
             if expiry.tzinfo is None or datetime.now(UTC) >= expiry:
                 continue
@@ -111,6 +118,23 @@ class GitHubApprovalStore:
                         approved_at=approved_at, expires_at=request["expires_at"],
                     )
         return None
+
+    def consume_approval(self, issue_number: int, approval: Approval, *,
+                         actor: str, run_id: str) -> None:
+        comments = self.queue.comments(issue_number)
+        for comment in comments:
+            consumed = _marker(comment, CONSUMED_PREFIX)
+            if consumed and consumed.get("approval_id") == approval.approval_id:
+                raise ValueError("owner approval has already been consumed")
+        self.queue.add_comment(
+            issue_number,
+            f"{CONSUMED_PREFIX}{_canonical({'approval_id': approval.approval_id, 'actor': actor, 'run_id': run_id, 'at': datetime.now(UTC).isoformat()})} -->",
+        )
+        self.append_audit(
+            issue_number, event="approval.consumed", actor=actor,
+            workflow_id=str(issue_number),
+            details={"approval_id": approval.approval_id, "run_id": run_id},
+        )
 
     def workflow_state(self, issue_number: int) -> str | None:
         states = [_marker(comment, STATE_PREFIX) for comment in self.queue.comments(issue_number)]
