@@ -10,8 +10,8 @@
 | Component | Status | Evidence / boundary |
 |---|---|---|
 | ULTRON GitHub control plane | VERIFIED / RUNNING | PR #131 merged; six-lane register, eight role contracts, ten business registries and bounded execution installed. |
-| ULTRON CI | VERIFIED | [Run 51952294603](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51952294603) — Ruff, pytest and repository validation passed. |
-| ULTRON security | VERIFIED | [Run 51952294512](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51952294512) completed successfully. |
+| ULTRON CI | VERIFIED | [Run 51954603441](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51954603441) — latest main CI passed after final audit updates. |
+| ULTRON security | VERIFIED | [Run 51954603464](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51954603464) — latest main dependency audit and Gitleaks scan passed. |
 | ULTRON runtime | VERIFIED | [Run 51952330649](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/51952330649): four worker jobs succeeded; two synthetic internal tasks completed, two workers idle. |
 | Ultron-2 revenue operations | BLOCKED | Latest scheduled workflows failed before job steps; runner ID 0. Its job executor currently simulates completion and is not a verified external execution engine. |
 | Make direct connection | VERIFIED READ-ONLY | Scenario 9162767 heartbeat active; 9203342 command active but zero executions. |
