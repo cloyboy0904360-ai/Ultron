@@ -17,6 +17,10 @@ from ultron.agents import AGENT_LABELS, AGENT_OPERATIONS, TaskResult, execute_ta
 from ultron.ai_adapter import run_analysis
 from ultron.commands import parse_command
 from ultron.github_queue import GitHubAPIError, GitHubQueue
+from ultron.approval_store import GitHubApprovalStore
+from ultron.authority import (
+    Decision, WorkflowState, authorize_action, transition_workflow,
+)
 
 FENCE = chr(96) * 3
 TASK_BLOCK = re.compile(re.escape(FENCE + "ultron-task") + r"\s*(\{.*?\})\s*" + re.escape(FENCE), re.DOTALL)
@@ -104,13 +108,24 @@ class AgentWorker:
                 return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target author is not trusted"}
             if len(agent_labels) != 1 or agent_labels[0] not in AGENT_LABELS[self.agent]:
                 return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target must have exactly one matching agent label"}
-            if status_labels != ["status:ready"]:
-                return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target must have exactly one status:ready label"}
-            issues = [issue]
+            if status_labels == ["status:ready"]:
+                issues = [issue]
+            elif status_labels == ["status:blocked"] and (
+                GitHubApprovalStore(self.queue).workflow_state(issue_number) == "AWAITING_APPROVAL"
+            ):
+                issues = [issue]
+            else:
+                return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target must be ready or awaiting an owner approval"}
         else:
             if not dry_run:
                 self._recover_stale_leases()
             issues = self.queue.list_issues(self.agent, "ready")
+            pending = self.queue.list_issues(self.agent, "blocked")
+            store = GitHubApprovalStore(self.queue)
+            issues.extend(
+                item for item in pending
+                if store.workflow_state(item["number"]) == "AWAITING_APPROVAL"
+            )
         if not issues:
             return {"agent": self.agent, "status": "IDLE", "processed": 0}
         issue = issues[0]
@@ -127,7 +142,19 @@ class AgentWorker:
         try:
             command = parse_command(issue.get("body", ""))
             operation, task_input = parse_task(command.task)
+            task_input = dict(task_input)
+            authority_action = task_input.pop("_authority_action", None)
+            if authority_action is not None and (
+                not isinstance(authority_action, str) or not authority_action.strip()
+            ):
+                raise ValueError("_authority_action must be a non-empty action name")
+            authority_payload = dict(task_input)
             if dry_run:
+                authority_preview = None
+                if authority_action is not None:
+                    authority_preview = authorize_action(
+                        action=authority_action, payload=authority_payload
+                    )
                 if operation == "ai_analysis":
                     required_fields = {"profile_id", "prompt"}
                     allowed_fields = required_fields | {"skill_id"}
@@ -156,8 +183,59 @@ class AgentWorker:
                     "status": "DRY_RUN",
                     "issue": number,
                     "operation": operation,
+                    "authority_decision": (
+                        authority_preview.decision.value if authority_preview else "NOT_REQUESTED"
+                    ),
                     "queue_mutations": 0,
                 }
+
+            # Restricted actions are paused in the GitHub Issue until the configured
+            # owner grants the exact approval request. No handler runs before this gate.
+            authority_store = GitHubApprovalStore(self.queue)
+            action_authorization = None
+            if authority_action is not None:
+                approval = authority_store.resolve_approval(
+                    number, action=authority_action, payload=authority_payload
+                )
+                action_authorization = authorize_action(
+                    action=authority_action, payload=authority_payload, approval=approval
+                )
+                if action_authorization.decision is Decision.REQUIRE_OWNER_APPROVAL:
+                    authority_store.request_approval(
+                        number, action=authority_action, payload=authority_payload,
+                        requested_by=self.agent,
+                    )
+                    self.queue.set_status(issue, "blocked")
+                    return {
+                        "agent": self.agent, "status": "AWAITING_APPROVAL",
+                        "issue": number, "operation": operation,
+                        "approval_required": authority_action, "processed": 0,
+                    }
+                if action_authorization.decision is Decision.DENY:
+                    raise PermissionError(action_authorization.reason)
+                current_state = authority_store.workflow_state(number)
+                if current_state == "AWAITING_APPROVAL":
+                    transition_workflow(
+                        WorkflowState.AWAITING_APPROVAL, WorkflowState.APPROVED,
+                        authorization=action_authorization,
+                    )
+                    authority_store.set_state(
+                        number, "APPROVED", actor=action_authorization.approval_id or self.agent,
+                        details={"approval_id": action_authorization.approval_id,
+                                 "action": authority_action},
+                    )
+                elif current_state not in {"APPROVED", "EXECUTING"}:
+                    transition_workflow(
+                        WorkflowState.READY, WorkflowState.EXECUTING,
+                        authorization=action_authorization,
+                    )
+                authority_store.append_audit(
+                    number, event="action.authorized", actor=self.agent,
+                    workflow_id=str(number),
+                    details={"action": authority_action,
+                             "approval_id": action_authorization.approval_id,
+                             "payload_sha256": __import__("ultron.authority", fromlist=["canonical_payload_hash"]).canonical_payload_hash(authority_payload)},
+                )
 
             lease = {
                 "agent": self.agent, "run_id": run_id, "attempt": attempt,
@@ -170,6 +248,11 @@ class AgentWorker:
                 f"<!-- ULTRON_LEASE {json.dumps(lease, separators=(',', ':'))} -->\n"
                 f"ULTRON {self.agent} acquired this task. Run: {run_id}.",
             )
+            if authority_action is not None:
+                authority_store.set_state(
+                    number, "EXECUTING", actor=self.agent,
+                    details={"action": authority_action, "run_id": run_id},
+                )
             if operation == "ai_analysis":
                 required_fields = {"profile_id", "prompt"}
                 allowed_fields = required_fields | {"skill_id"}
@@ -232,6 +315,21 @@ class AgentWorker:
                 f"<!-- ULTRON_RESULT {json.dumps({'run_id': run_id, 'status': result.status})} -->\n"
                 f"**ULTRON {self.agent} evidence**\n\n{FENCE}json\n{json.dumps(evidence, ensure_ascii=False, indent=2)}\n{FENCE}")
             self.queue.set_status(issue, "verified" if result.status == "COMPLETED" else "blocked")
+            if authority_action is not None:
+                if result.status == "COMPLETED":
+                    transition_workflow(
+                        WorkflowState.EXECUTING, WorkflowState.VERIFIED,
+                        evidence_reference=f"github-issue:{number}:run:{run_id}",
+                    )
+                    authority_store.set_state(
+                        number, "VERIFIED", actor=self.agent,
+                        details={"run_id": run_id, "evidence_reference": f"github-issue:{number}:run:{run_id}"},
+                    )
+                else:
+                    authority_store.set_state(
+                        number, "BLOCKED", actor=self.agent,
+                        details={"run_id": run_id, "result_status": result.status},
+                    )
             return {"agent": self.agent, "status": result.status, "issue": number, "run_id": run_id}
         except (ValueError, TypeError, PermissionError, RuntimeError, GitHubAPIError) as exc:
             if dry_run:
