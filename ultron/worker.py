@@ -14,17 +14,24 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from ultron.agents import (
-    AGENT_LABELS, AGENT_OPERATIONS, OPERATION_AUTHORITY_ACTIONS, TaskResult,
-    execute_task, validate_authority_registry,
+    AGENT_LABELS,
+    AGENT_OPERATIONS,
+    OPERATION_AUTHORITY_ACTIONS,
+    TaskResult,
+    execute_task,
+    validate_authority_registry,
 )
 from ultron.ai_adapter import run_analysis
-from ultron.commands import parse_command
-from ultron.github_queue import GitHubAPIError, GitHubQueue
 from ultron.approval_store import GitHubApprovalStore
 from ultron.authority import (
-    Decision, WorkflowState, authorize_action, canonical_payload_hash,
+    Decision,
+    WorkflowState,
+    authorize_action,
+    canonical_payload_hash,
     transition_workflow,
 )
+from ultron.commands import parse_command
+from ultron.github_queue import GitHubAPIError, GitHubQueue
 
 FENCE = chr(96) * 3
 TASK_BLOCK = re.compile(re.escape(FENCE + "ultron-task") + r"\s*(\{.*?\})\s*" + re.escape(FENCE), re.DOTALL)
