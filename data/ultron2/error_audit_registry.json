@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "registry_id": "error-audit-registry-v1",
-  "updated_at": "2026-12-26T13:13:35.460Z",
+  "updated_at": "2026-12-26T13:21:59.125Z",
   "events": [
     {
       "event_id": "ERR-20261225-001",
@@ -74,6 +74,42 @@
       "summary": "Tested existing Facebook connection returned an invalid/unauthorised token.",
       "evidence": "Read-only Facebook permissions and managed-page checks failed; new AIRWISE UK OAuth request issued.",
       "next_action": "Complete the AIRWISE UK Facebook authentication request and verify the correct Page and publishing permissions."
+    },
+    {
+      "event_id": "ERR-20261226-004",
+      "created_at": "2026-12-26T13:21:59.125Z",
+      "component": "Facebook brand/account mapping",
+      "status": "BLOCKED",
+      "summary": "OAuth is active with posting permissions, but the only managed Page is the legacy Scottish recovery shop, not AIRWISE UK.",
+      "evidence": "FACEBOOK_LIST_MANAGED_PAGES returned Page 1265437949979622; permissions include pages_manage_posts.",
+      "next_action": "Do not publish or edit. Connect or select the correct AIRWISE UK Page only after owner confirmation."
+    },
+    {
+      "event_id": "ERR-20261226-005",
+      "created_at": "2026-12-26T13:21:59.125Z",
+      "component": "Google Business Profile brand/account mapping",
+      "status": "BLOCKED",
+      "summary": "Connected account exposes five legacy Scottish recovery/Scottish Pride locations and no AIRWISE UK location.",
+      "evidence": "GOOGLE_BUSINESS_PROFILE_LIST_LOCATIONS returned five legacy locations; account verification state UNVERIFIED and vetted state NOT_VETTED.",
+      "next_action": "Do not publish or modify listings. Connect the correct AIRWISE UK location if one exists."
+    },
+    {
+      "event_id": "ERR-20261226-006",
+      "created_at": "2026-12-26T13:21:59.125Z",
+      "component": "TikTok publishing access",
+      "status": "BLOCKED",
+      "summary": "No direct TikTok publishing account verified. TikHub is read-only; Buffer's briancloy8 channel is locked and not verified as AIRWISE UK.",
+      "evidence": "Composio toolkit discovery and Buffer list_channels response.",
+      "next_action": "Use no TikTok publishing route until a correct AIRWISE UK account and posting permission are verified."
+    },
+    {
+      "event_id": "ERR-20261226-007",
+      "created_at": "2026-12-26T13:21:59.125Z",
+      "component": "Buffer and Metricool brand mapping",
+      "status": "BLOCKED",
+      "summary": "Connected social tools expose only legacy Scottish recovery/SupperAI369 profiles; Buffer post read returns HTTP 403 and zero API credits; Metricool has no AIRWISE UK brand.",
+      "evidence": "Buffer get_account/list_channels/list_posts; Metricool getBrandSettings/getScheduledPosts.",
+      "next_action": "Do not post, spend credits, or reactivate legacy channels. Select a correct AIRWISE UK brand account first."
     }
   ]
 }
