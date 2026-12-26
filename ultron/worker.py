@@ -171,6 +171,13 @@ class AgentWorker:
                 raise PermissionError(
                     f"{operation} requires exact authority action {required_authority}"
                 )
+            if (authority_action is not None
+                    and authority_action not in OWNER_APPROVAL_ACTIONS
+                    and authority_action != "contract.deliver"
+                    and required_authority != authority_action):
+                raise PermissionError(
+                    "autonomous authority actions must match their registered handler"
+                )
             contract_payload = task_input.pop("_contract_payload", None)
             authority_payload = dict(task_input)
             if dry_run:
