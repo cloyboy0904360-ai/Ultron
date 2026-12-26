@@ -1,0 +1,151 @@
+import pytest
+
+from ultron.execution import ExecutionLedger, SharedExecutionLayer
+
+
+def test_verified_stage_automatically_creates_next_stage_for_existing_worker(tmp_path):
+    ledger = ExecutionLedger(tmp_path / "rolling.sqlite3")
+    pipeline = ledger.create_pipeline(
+        "lead-generation",
+        "Validate a UK lead-generation offer",
+        [
+            {
+                "department_id": "nova",
+                "objective": "Research the target market",
+                "required_evidence": ["source_url"],
+            },
+            {
+                "department_id": "sales",
+                "objective": "Prepare a qualified customer shortlist",
+                "required_evidence": ["qualification_method"],
+            },
+            {
+                "department_id": "auditor",
+                "objective": "Independently audit the validation pack",
+                "required_evidence": ["audit_result"],
+            },
+        ],
+    )
+
+    first = ledger.get(pipeline["current_task_id"])
+    assert first.department_id == "nova"
+    assert first.runtime_owner == "REVENUE"
+
+    layer = SharedExecutionLayer(ledger)
+    layer.run_ai(
+        first.task_id,
+        provider=lambda worker, profile, prompt: {"summary": "Market reviewed"},
+    )
+    advanced = ledger.verify(
+        first.task_id, "auditor", {"source_url": "https://example.org/market"}
+    )
+
+    assert advanced.status == "VERIFIED"
+    snapshot = ledger.get_pipeline(pipeline["pipeline_id"])
+    assert snapshot["status"] == "RUNNING"
+    assert snapshot["current_stage_index"] == 1
+    next_task = ledger.get(snapshot["current_task_id"])
+    assert next_task.department_id == "sales"
+    assert next_task.runtime_owner == "REVENUE"
+    assert next_task.status == "READY"
+    assert any(
+        event["event"] == "pipeline.stage_triggered"
+        for event in ledger.events(first.task_id)
+    )
+
+
+def test_three_pipelines_can_progress_independently(tmp_path):
+    ledger = ExecutionLedger(tmp_path / "parallel.sqlite3")
+    pipelines = [
+        ledger.create_pipeline(
+            name,
+            f"Validate {name}",
+            [
+                {
+                    "department_id": department,
+                    "objective": f"Research {name}",
+                    "required_evidence": ["source"],
+                },
+                {
+                    "department_id": "sales",
+                    "objective": f"Prepare {name} offer",
+                    "required_evidence": ["offer"],
+                },
+            ],
+        )
+        for name, department in (
+            ("lead-generation", "nova"),
+            ("website-auditing", "seo"),
+            ("tender-intelligence", "scout"),
+        )
+    ]
+
+    assert len({item["pipeline_id"] for item in pipelines}) == 3
+    assert {ledger.get(item["current_task_id"]).runtime_owner for item in pipelines} == {
+        "REVENUE"
+    }
+    assert [ledger.get_pipeline(item["pipeline_id"])["status"] for item in pipelines] == [
+        "RUNNING",
+        "RUNNING",
+        "RUNNING",
+    ]
+
+
+def test_pipeline_does_not_advance_without_independent_verification(tmp_path):
+    ledger = ExecutionLedger(tmp_path / "gate.sqlite3")
+    pipeline = ledger.create_pipeline(
+        "guarded",
+        "Test verification gate",
+        [
+            {
+                "department_id": "nova",
+                "objective": "Research",
+                "required_evidence": ["source"],
+            },
+            {
+                "department_id": "sales",
+                "objective": "Prepare offer",
+                "required_evidence": ["offer"],
+            },
+        ],
+    )
+    task = ledger.get(pipeline["current_task_id"])
+    SharedExecutionLayer(ledger).run_ai(
+        task.task_id, provider=lambda worker, profile, prompt: {"draft": "candidate"}
+    )
+    with pytest.raises(PermissionError, match="AUDITOR"):
+        ledger.verify(task.task_id, "nova", {"source": "https://example.org"})
+    snapshot = ledger.get_pipeline(pipeline["pipeline_id"])
+    assert snapshot["current_stage_index"] == 0
+    assert snapshot["current_task_id"] == task.task_id
+
+
+def test_final_verified_stage_completes_only_its_own_pipeline(tmp_path):
+    ledger = ExecutionLedger(tmp_path / "complete.sqlite3")
+    pipeline = ledger.create_pipeline(
+        "single-stage",
+        "Complete one stage",
+        [
+            {
+                "department_id": "nova",
+                "objective": "Research",
+                "required_evidence": ["source"],
+            }
+        ],
+    )
+    task = ledger.get(pipeline["current_task_id"])
+    SharedExecutionLayer(ledger).run_ai(
+        task.task_id, provider=lambda worker, profile, prompt: {"summary": "done"}
+    )
+    ledger.verify(task.task_id, "auditor", {"source": "https://example.org"})
+    assert ledger.get_pipeline(pipeline["pipeline_id"])["status"] == "COMPLETED"
+
+
+def test_pipeline_rejects_unknown_department_and_empty_stages(tmp_path):
+    ledger = ExecutionLedger(tmp_path / "invalid.sqlite3")
+    with pytest.raises(ValueError, match="at least one stage"):
+        ledger.create_pipeline("empty", "No stages", [])
+    with pytest.raises(ValueError, match="unknown ULTRON department"):
+        ledger.create_pipeline(
+            "bad", "Bad stage", [{"department_id": "not-a-department", "objective": "x"}]
+        )
