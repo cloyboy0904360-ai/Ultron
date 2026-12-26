@@ -27,6 +27,7 @@ Ultron-2 remains accessible but blocked as a production revenue engine. Its sche
 - Bounded GitHub Issues task execution with exact-issue targeting.
 - Explicit status and financial-recognition controls.
 - Zero-upfront spending policy and approval gates.
+- Role-level approval gates aligned with the standing authorisation for routine AIRWISE publishing and lawful follow-ups on existing verified approved channels; actions outside that scope remain approval-gated.
 - Registry validator and tests.
 - AI provider and Make heartbeat disabled by default.
 
