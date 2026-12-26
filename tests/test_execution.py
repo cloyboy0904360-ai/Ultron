@@ -1,0 +1,105 @@
+import pytest
+
+from ultron.execution import ExecutionLedger, SharedExecutionLayer
+
+
+def make_layer(tmp_path):
+    ledger = ExecutionLedger(tmp_path / "ultron-ledger.sqlite3")
+    return ledger, SharedExecutionLayer(ledger)
+
+
+@pytest.mark.parametrize(
+    "department,worker",
+    [
+        ("nova", "REVENUE"), ("sales", "REVENUE"), ("atlas", "REVENUE"), ("support", "REVENUE"), ("scout", "REVENUE"),
+        ("pixel", "COMMERCE"), ("publisher", "COMMERCE"),
+        ("forge", "OPERATIONS"), ("ops", "OPERATIONS"),
+        ("finance", "FINANCE_CONTROL"), ("sentinel", "FINANCE_CONTROL"),
+        ("auditor", "FINANCE_CONTROL"), ("legal", "FINANCE_CONTROL"),
+        ("data", "FINANCE_CONTROL"),
+    ],
+)
+def test_department_routes_to_one_of_four_bounded_workers(tmp_path, department, worker):
+    _, layer = make_layer(tmp_path)
+    assert layer.route(department) == worker
+
+
+def test_task_persists_across_ledger_instances(tmp_path):
+    ledger, _ = make_layer(tmp_path)
+    task = ledger.submit("nova", "Research one UK zero-cost opportunity", {"region": "UK"})
+    reopened = ExecutionLedger(tmp_path / "ultron-ledger.sqlite3")
+    restored = reopened.get(task.task_id)
+    assert restored.department_id == "nova"
+    assert restored.runtime_owner == "REVENUE"
+    assert restored.status == "READY"
+    assert restored.inputs == {"region": "UK"}
+
+
+def test_worker_cannot_claim_another_workers_task(tmp_path):
+    ledger, _ = make_layer(tmp_path)
+    task = ledger.submit("nova", "Research an opportunity")
+    with pytest.raises(PermissionError, match="different bounded worker"):
+        ledger.claim(task.task_id, "COMMERCE")
+
+
+def test_external_action_stays_awaiting_approval(tmp_path):
+    ledger, _ = make_layer(tmp_path)
+    task = ledger.submit("publisher", "Publish approved asset", external_action=True)
+    assert task.status == "AWAITING_APPROVAL"
+    with pytest.raises(PermissionError, match="owner approval"):
+        ledger.claim(task.task_id, "COMMERCE")
+
+
+def test_ai_output_is_not_verified_until_auditor_checks_evidence(tmp_path):
+    ledger, layer = make_layer(tmp_path)
+    task = ledger.submit(
+        "nova", "Find a qualifying opportunity",
+        required_evidence=["primary_source_url", "uk_eligibility"],
+    )
+
+    def fake_provider(worker, profile_id, prompt):
+        assert worker == "REVENUE"
+        assert profile_id == "nova"
+        assert "primary_source_url" in prompt
+        return {"summary": "One candidate", "findings": [], "next_steps": [],
+                "limitations": ["Demand not confirmed"]}
+
+    result = layer.run_ai(task.task_id, provider=fake_provider)
+    assert result.status == "NOT_VERIFIED"
+    with pytest.raises(PermissionError, match="AUDITOR"):
+        ledger.verify(task.task_id, "nova", {
+            "primary_source_url": "https://example.org", "uk_eligibility": "UK"
+        })
+    incomplete = ledger.verify(task.task_id, "auditor", {
+        "primary_source_url": "https://example.org"
+    })
+    assert incomplete.status == "NOT_VERIFIED"
+    verified = ledger.verify(task.task_id, "auditor", {
+        "primary_source_url": "https://example.org",
+        "uk_eligibility": "UK eligibility confirmed from source",
+    })
+    assert verified.status == "VERIFIED"
+    assert [event["event"] for event in ledger.events(task.task_id)][-1] == (
+        "task.independently_verified"
+    )
+
+
+def test_retries_are_bounded_and_audited(tmp_path):
+    ledger, _ = make_layer(tmp_path)
+    task = ledger.submit("forge", "Run a safe code check", max_attempts=2)
+    first = ledger.claim(task.task_id, "OPERATIONS")
+    ledger.fail(task.task_id, "OPERATIONS", "synthetic failure")
+    second = ledger.claim(task.task_id, "OPERATIONS")
+    assert first.attempts == 1
+    assert second.attempts == 2
+    ledger.fail(task.task_id, "OPERATIONS", "second synthetic failure")
+    with pytest.raises(RuntimeError, match="exhausted"):
+        ledger.claim(task.task_id, "OPERATIONS")
+    assert len(ledger.events(task.task_id)) == 5
+
+
+def test_only_running_task_can_record_output(tmp_path):
+    ledger, _ = make_layer(tmp_path)
+    task = ledger.submit("sales", "Draft a response")
+    with pytest.raises(RuntimeError, match="running task"):
+        ledger.record_output(task.task_id, "REVENUE", {"draft": "Not sent"})

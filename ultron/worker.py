@@ -1,4 +1,4 @@
-"""One-shot GitHub Actions worker for one of ULTRON's four core agents."""
+"""Existing ULTRON worker entry point for the shared ledger and legacy issue queue."""
 from __future__ import annotations
 
 import argparse
@@ -16,6 +16,7 @@ from typing import Any
 from ultron.agents import AGENT_LABELS, AGENT_OPERATIONS, TaskResult, execute_task
 from ultron.ai_adapter import run_analysis
 from ultron.commands import parse_command
+from ultron.execution import ExecutionLedger, SharedExecutionLayer
 from ultron.github_queue import GitHubAPIError, GitHubQueue
 
 FENCE = chr(96) * 3
@@ -254,6 +255,33 @@ class AgentWorker:
             return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
 
 
+def run_ledger_once(
+    agent: str,
+    database: str,
+    *,
+    execute: bool = False,
+    provider: Any = None,
+) -> dict[str, Any]:
+    """Run one task from the shared ledger using one of the four existing workers."""
+    ledger = ExecutionLedger(database)
+    layer = SharedExecutionLayer(ledger)
+    task = ledger.next_ready_task(agent)
+    if task is None:
+        return {"agent": agent.upper(), "status": "IDLE", "processed": 0}
+    if not execute:
+        return {
+            "agent": agent.upper(), "status": "DRY_RUN", "processed": 0,
+            "task_id": task.task_id, "department_id": task.department_id,
+        }
+    result = layer.run_next(agent, provider=provider)
+    if result is None:
+        return {"agent": agent.upper(), "status": "IDLE", "processed": 0}
+    return {
+        "agent": agent.upper(), "status": result.status, "processed": 1,
+        "task_id": result.task_id, "department_id": result.department_id,
+    }
+
+
 def send_heartbeat(result: dict[str, Any], agent: str) -> dict[str, str]:
     """Report a run only when the Make webhook has been explicitly enabled."""
     if str(result.get("status", "")).upper() == "DRY_RUN":
@@ -313,6 +341,14 @@ def main() -> int:
         "--controls-dry-run", action="store_true",
         help="exercise finance and publishing controls with synthetic data only; no network or writes",
     )
+    parser.add_argument(
+        "--ledger-db", help="use the shared execution ledger on a persistent private host volume"
+    )
+    parser.add_argument(
+        "--continuous", action="store_true",
+        help="poll the shared ledger continuously; requires --ledger-db and --execute",
+    )
+    parser.add_argument("--poll-seconds", type=int, default=5)
     args = parser.parse_args()
     if args.controls_dry_run:
         dry_result = execute_task("FINANCE_CONTROL", "operational_controls_dry_run", {})
@@ -326,6 +362,34 @@ def main() -> int:
         parser.error("--agent is required unless --controls-dry-run is used")
     if args.issue_number is not None and args.issue_number < 1:
         parser.error("--issue-number must be a positive integer")
+    if args.continuous and not args.ledger_db:
+        parser.error("--continuous requires --ledger-db")
+    if args.ledger_db:
+        if args.issue_number is not None:
+            parser.error("--issue-number cannot be combined with --ledger-db")
+        if args.continuous and not args.execute:
+            parser.error("--continuous requires --execute")
+        if not 1 <= args.poll_seconds <= 60:
+            parser.error("--poll-seconds must be between 1 and 60")
+        while True:
+            try:
+                result = run_ledger_once(
+                    args.agent, args.ledger_db, execute=args.execute
+                )
+                print(json.dumps(result, ensure_ascii=False), flush=True)
+                if not args.continuous:
+                    return 0 if result["status"] != "FAILED" else 1
+                if result["status"] == "IDLE":
+                    time.sleep(args.poll_seconds)
+            except (OSError, RuntimeError, ValueError, TypeError, PermissionError) as exc:
+                result = {
+                    "agent": args.agent.upper(), "status": "BLOCKED",
+                    "error_type": type(exc).__name__, "error": str(exc)[:500],
+                }
+                print(json.dumps(result, ensure_ascii=False), file=sys.stderr, flush=True)
+                if not args.continuous:
+                    return 1
+                time.sleep(args.poll_seconds)
     try:
         result = AgentWorker(args.agent, GitHubQueue.from_environment()).run_once(
             dry_run=not args.execute, issue_number=args.issue_number

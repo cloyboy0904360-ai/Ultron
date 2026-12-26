@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "purpose": "Seed the three owner-selected revenue validation pipelines in ULTRON's shared execution ledger. These are research and demonstration workflows, not claims of validated demand or revenue.",
+  "pipelines": [
+    {
+      "name": "lead-generation",
+      "objective": "Validate a zero-upfront UK lead-generation service for small trade businesses.",
+      "stages": [
+        {
+          "department_id": "nova",
+          "objective": "Research UK demand, buyer pain points and competitor offers for qualified leads to trades businesses.",
+          "required_evidence": [
+            "primary_source_url",
+            "buyer_demand_evidence",
+            "competitor_comparison",
+            "uk_scope"
+          ]
+        },
+        {
+          "department_id": "finance",
+          "objective": "Model zero-upfront unit economics, lead acceptance criteria and achievable gross margin using verified inputs.",
+          "required_evidence": [
+            "cost_model",
+            "fee_check",
+            "assumptions",
+            "risk_notes"
+          ]
+        },
+        {
+          "department_id": "sales",
+          "objective": "Prepare a narrowly scoped offer and qualification rubric for a first pilot customer.",
+          "required_evidence": [
+            "target_customer_profile",
+            "offer_draft",
+            "qualification_method",
+            "pricing_basis"
+          ]
+        },
+        {
+          "department_id": "forge",
+          "objective": "Build and test a simple demonstration of lead capture, deduplication and evidence tracking without contacting real prospects.",
+          "required_evidence": [
+            "demo_location",
+            "test_result",
+            "data_minimisation_check",
+            "operating_costs"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "website-seo-auditing",
+      "objective": "Validate a zero-upfront website and SEO audit service for UK small businesses.",
+      "stages": [
+        {
+          "department_id": "nova",
+          "objective": "Research UK small-business website audit demand and produce a source-backed sample audit methodology.",
+          "required_evidence": [
+            "primary_source_url",
+            "audit_methodology",
+            "sample_findings",
+            "limitations"
+          ]
+        },
+        {
+          "department_id": "finance",
+          "objective": "Model free-tool delivery costs, time per audit and sustainable package pricing.",
+          "required_evidence": [
+            "cost_model",
+            "free_tool_evidence",
+            "time_assumptions",
+            "pricing_basis"
+          ]
+        },
+        {
+          "department_id": "forge",
+          "objective": "Build and test a repeatable website audit report demonstration using public or synthetic test sites.",
+          "required_evidence": [
+            "demo_location",
+            "test_result",
+            "source_traceability",
+            "privacy_check"
+          ]
+        },
+        {
+          "department_id": "sales",
+          "objective": "Prepare a clear pilot offer for a UK small-business website audit and follow-up service.",
+          "required_evidence": [
+            "target_customer_profile",
+            "offer_draft",
+            "deliverables",
+            "pricing_basis"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tender-intelligence",
+      "objective": "Validate a zero-upfront UK tender discovery and matching service for small suppliers.",
+      "stages": [
+        {
+          "department_id": "scout",
+          "objective": "Research official UK and Scottish procurement sources and identify supplier segments with relevant opportunities.",
+          "required_evidence": [
+            "official_source_urls",
+            "eligibility_rules",
+            "deadline_fields",
+            "supplier_segment"
+          ]
+        },
+        {
+          "department_id": "finance",
+          "objective": "Check supplier-side fees, registration requirements, delivery costs and zero-upfront feasibility.",
+          "required_evidence": [
+            "fee_check",
+            "cost_model",
+            "payment_terms",
+            "risk_notes"
+          ]
+        },
+        {
+          "department_id": "sales",
+          "objective": "Prepare a subscription or research-pilot offer for suppliers, without sending outreach.",
+          "required_evidence": [
+            "target_supplier_profile",
+            "offer_draft",
+            "value_proposition",
+            "pricing_basis"
+          ]
+        },
+        {
+          "department_id": "forge",
+          "objective": "Build and test a tender matching and deadline-alert demonstration using public opportunity data.",
+          "required_evidence": [
+            "demo_location",
+            "test_result",
+            "source_traceability",
+            "deadline_validation"
+          ]
+        }
+      ]
+    }
+  ]
+}
