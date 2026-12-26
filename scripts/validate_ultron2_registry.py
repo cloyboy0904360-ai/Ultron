@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY_PATH = ROOT / "config" / "ultron2" / "operating_system.json"
 ALLOWED_STATUSES = {
     "READY", "RUNNING", "VERIFIED", "BLOCKED",
-    "AWAITING_APPROVAL", "FAILED", "NOT_VERIFIED",
+    "AWAITING_APPROVAL", "FAILED", "NOT_VERIFIED", "NOT_STARTED",
 }
 REQUIRED_ROLES = {
     "pm", "nova", "sales", "finance", "ops", "forge", "guardian", "pixel_seo",
@@ -22,6 +22,13 @@ REQUIRED_LANES = {
     "legitimate_digital_asset_recovery",
     "digital_products_content_licensing",
     "multi_channel_ecommerce",
+}
+REQUIRED_LANE_FIELDS = {
+    "project_owner", "assigned_agent", "supporting_agents", "current_task",
+    "current_task_id", "task_status", "status_display",
+    "last_successful_execution", "revenue_generated_pence",
+    "revenue_received_pence", "costs_recorded_pence",
+    "outstanding_approvals", "outstanding_user_actions", "next_action",
 }
 REQUIRED_REGISTRIES = {
     "task", "agent", "income_opportunity", "revenue_ledger", "asset",
@@ -101,6 +108,39 @@ def validate_registry(
             continue
         if lane.get("status") not in ALLOWED_STATUSES:
             errors.append(f"{lane.get('id')}: invalid income lane status")
+        missing_fields = REQUIRED_LANE_FIELDS - set(lane)
+        if missing_fields:
+            errors.append(f"{lane.get('id')}: missing operational fields {sorted(missing_fields)}")
+            continue
+        role_ids = REQUIRED_ROLES
+        if not isinstance(lane.get("project_owner"), str) or not lane["project_owner"].strip():
+            errors.append(f"{lane.get('id')}: project_owner must be non-empty")
+        if lane.get("assigned_agent") not in role_ids:
+            errors.append(f"{lane.get('id')}: assigned_agent must be a registered role")
+        if not isinstance(lane.get("supporting_agents"), list) or not set(lane["supporting_agents"]) <= role_ids:
+            errors.append(f"{lane.get('id')}: supporting_agents must reference registered roles")
+        if lane.get("task_status") not in ALLOWED_STATUSES:
+            errors.append(f"{lane.get('id')}: invalid task_status")
+        if not isinstance(lane.get("status_display"), str) or not lane["status_display"].strip():
+            errors.append(f"{lane.get('id')}: status_display must be non-empty")
+        if not isinstance(lane.get("current_task"), str) or not lane["current_task"].strip():
+            errors.append(f"{lane.get('id')}: current_task must be non-empty")
+        if lane.get("current_task_id") is not None and not isinstance(lane.get("current_task_id"), str):
+            errors.append(f"{lane.get('id')}: current_task_id must be a string or null")
+        if lane.get("last_successful_execution") is not None and not _timestamp(lane.get("last_successful_execution")):
+            errors.append(f"{lane.get('id')}: last_successful_execution must be an ISO timestamp or null")
+        for field in ("revenue_generated_pence", "revenue_received_pence", "costs_recorded_pence"):
+            value = lane.get(field)
+            if type(value) is not int or value < 0:
+                errors.append(f"{lane.get('id')}: {field} must be non-negative integer pence")
+        if lane.get("revenue_received_pence", 0) > lane.get("revenue_generated_pence", 0):
+            errors.append(f"{lane.get('id')}: revenue received cannot exceed revenue generated")
+        if lane.get("revenue_received_pence") != lane.get("verified_revenue_pence"):
+            errors.append(f"{lane.get('id')}: received revenue must match verified cleared revenue")
+        if not isinstance(lane.get("outstanding_approvals"), list):
+            errors.append(f"{lane.get('id')}: outstanding_approvals must be a list")
+        if not isinstance(lane.get("outstanding_user_actions"), list):
+            errors.append(f"{lane.get('id')}: outstanding_user_actions must be a list")
         amount = lane.get("verified_revenue_pence")
         if type(amount) is not int or amount < 0:
             errors.append(f"{lane.get('id')}: verified_revenue_pence must be non-negative integer pence")
