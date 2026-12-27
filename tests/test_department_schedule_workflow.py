@@ -38,3 +38,18 @@ def test_department_schedule_is_separate_from_public_discovery_and_core_workers(
     assert "ULTRON_AI_ENABLED: 'false'" in department_job
     assert "ULTRON_HEARTBEAT_ENABLED: 'false'" in department_job
     assert "--execute" in department_job
+
+
+
+def test_department_schedule_requires_explicit_enablement():
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "agent-runtime.yml"
+    ).read_text(encoding="utf-8")
+
+    department_job = workflow.split("  department_workers:", 1)[1].split(
+        "  scheduled_workers:", 1
+    )[0]
+    assert "vars.ULTRON_DEPARTMENT_SCHEDULE_ENABLED == 'true'" in department_job
