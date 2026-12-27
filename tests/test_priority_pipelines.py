@@ -25,7 +25,7 @@ def test_priority_pipelines_bootstrap_idempotently_and_progress_independently(tm
     assert airwise_task.department_id == "nova"
     assert airwise_task.runtime_owner == "REVENUE"
 
-    # Exercise the real execution and independent-verification boundary.
+    # Advance AIRWISE UK through its own AI execution and Auditor verification.
     SharedExecutionLayer(ledger).run_ai(
         airwise_task.task_id,
         provider=lambda worker, profile, prompt: {"summary": "Offer evidence gathered"},
@@ -46,6 +46,41 @@ def test_priority_pipelines_bootstrap_idempotently_and_progress_independently(tm
     assert advanced_airwise["current_stage_index"] == 1
     assert unchanged_agency["current_stage_index"] == 0
     assert unchanged_agency["current_task_id"] == agency["current_task_id"]
+
+
+def test_airwise_agency_progresses_without_advancing_airwise_uk(tmp_path):
+    database = tmp_path / "agency-independent.sqlite3"
+    bootstrap(database)
+
+    ledger = ExecutionLedger(database)
+    pipelines = {item["name"]: item for item in ledger.list_pipelines()}
+    agency = pipelines["airwise-agency"]
+    airwise = pipelines["airwise-uk"]
+
+    agency_task = ledger.get(agency["current_task_id"])
+    assert agency_task.department_id == "nova"
+
+    # Independently execute and verify the agency's own first-stage evidence.
+    SharedExecutionLayer(ledger).run_ai(
+        agency_task.task_id,
+        provider=lambda worker, profile, prompt: {"summary": "SME demand research prepared"},
+    )
+    ledger.verify(
+        agency_task.task_id,
+        "auditor",
+        {
+            "primary_source_urls": ["https://example.org/source"],
+            "buyer_problem_evidence": "synthetic-test-evidence",
+            "target_customer_profile": "synthetic-test-profile",
+            "competitor_comparison": "synthetic-test-comparison",
+        },
+    )
+
+    advanced_agency = ledger.get_pipeline(agency["pipeline_id"])
+    unchanged_airwise = ledger.get_pipeline(airwise["pipeline_id"])
+    assert advanced_agency["current_stage_index"] == 1
+    assert unchanged_airwise["current_stage_index"] == 0
+    assert unchanged_airwise["current_task_id"] == airwise["current_task_id"]
 
 
 def test_concurrent_priority_bootstrap_does_not_create_duplicate_pipelines(tmp_path, monkeypatch):
