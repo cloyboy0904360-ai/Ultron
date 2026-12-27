@@ -25,8 +25,8 @@ from ultron.github_queue import GitHubQueue
 SOURCE_NAME = "GOV.UK Find a job"
 SOURCE_MARKER = "<!-- ULTRON_DISCOVERY_SOURCE: govuk-find-a-job -->"
 SEARCH_URLS = (
-    "https://www.jobs.service.gov.uk/jobs/search?search=remote",
-    "https://www.jobs.service.gov.uk/jobs/search?search=work%20from%20home",
+    "https://www.jobs.service.gov.uk/jobs/search?keywords=remote",
+    "https://www.jobs.service.gov.uk/jobs/search?keywords=work%20from%20home",
 )
 ALLOWED_HOST = "www.jobs.service.gov.uk"
 ALLOWED_HOSTS = frozenset({ALLOWED_HOST, "devitjobs.uk", "www.devitjobs.uk"})
@@ -399,18 +399,26 @@ def _xml_field(item: ET.Element, *names: str) -> str:
     return ""
 
 
-def parse_rss_feed(feed_xml: str, captured_at: str | None = None) -> list[dict[str, Any]]:
+def parse_rss_feed(
+    feed_xml: str, captured_at: str | None = None, stats: dict[str, Any] | None = None
+) -> list[dict[str, Any]]:
     """Parse a public UK jobs RSS/Atom feed into conservative screening records."""
     try:
         root = ET.fromstring(feed_xml)
     except ET.ParseError:
         return []
     records: list[dict[str, Any]] = []
-    for item in root.iter():
-        if item.tag.rsplit("}", 1)[-1].lower() not in {"item", "entry"}:
+    entries = [item for item in root.iter() if item.tag.rsplit("}", 1)[-1].lower() in {"item", "entry", "job"}]
+    if stats is not None:
+        stats["rss_entry_count"] = len(entries)
+        stats["rss_sample_titles"] = []
+    for item in entries:
+        if item.tag.rsplit("}", 1)[-1].lower() not in {"item", "entry", "job"}:
             continue
-        title = _xml_field(item, "title")
-        link = _xml_field(item, "link")
+        title = _xml_field(item, "title", "jobtitle")
+        link = _xml_field(item, "link", "url", "joburl")
+        if stats is not None and title and len(stats["rss_sample_titles"]) < 5:
+            stats["rss_sample_titles"].append(title)
         description = _plain_text(_xml_field(item, "description", "summary", "encoded", "content"))
         if not title or not description or not link:
             continue
@@ -508,7 +516,7 @@ def discover_records(
     metrics.update({"search_pages_succeeded": 0, "job_links_found": 0,
                     "detail_pages_fetched": 0, "job_postings_parsed": 0,
                     "remote_records": 0, "rss_feed_succeeded": 0,
-                    "rss_records_parsed": 0, "rss_feed_error": "",
+                    "rss_records_parsed": 0, "rss_feed_error": "", "rss_entry_count": 0, "rss_sample_titles": [],
                     "search_input_names": [], "search_form_actions": [],
                     "sample_parsed": []})
     seen: set[str] = set()
@@ -551,7 +559,7 @@ def discover_records(
         if stats is not None:
             stats["rss_feed_succeeded"] = 1
             stats["rss_records_parsed"] = 0
-        feed_records = parse_rss_feed(feed_xml)
+        feed_records = parse_rss_feed(feed_xml, stats=stats)
         records.extend(feed_records)
         if stats is not None:
             stats["rss_records_parsed"] = len(feed_records)
