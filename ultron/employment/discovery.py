@@ -29,7 +29,6 @@ SEARCH_URLS = (
 )
 ALLOWED_HOST = "www.jobs.service.gov.uk"
 MAX_RESPONSE_BYTES = 2_000_000
-MAX_FEED_BYTES = 10_000_000
 MAX_DETAIL_PAGES = 8
 MAX_NEW_ISSUES = 5
 USER_AGENT = "ULTRON-NOVA-public-job-discovery/1.0 (read-only; contact: repository owner)"
@@ -433,16 +432,10 @@ def discover_records(
 def _task_body(record: dict[str, Any]) -> str:
     task = {"operation": "screen_employment_opportunity", "input": {"record": record}}
     fence = chr(96) * 3
-    is_rss = record["platform"] == RSS_SOURCE_NAME
-    source_marker = RSS_SOURCE_MARKER if is_rss else SOURCE_MARKER
-    source_description = (
-        "Public vacancy metadata collected from the DevITjobs UK public XML feed. "
-        if is_rss else "Public vacancy metadata collected from the official GOV.UK Find a job service. "
-    )
     return (
-        source_marker + "\n"
+        SOURCE_MARKER + "\n"
         + "<!-- NOVA_OPPORTUNITY_ID: " + record["opportunity_id"] + " -->\n"
-        + source_description
+        + "Public vacancy metadata collected from the official GOV.UK Find a job service. "
         + "This is a screening record only; no application or employer contact is authorised.\n\n"
         + fence + "ultron-task\n"
         + json.dumps(task, ensure_ascii=False, separators=(",", ":"))
