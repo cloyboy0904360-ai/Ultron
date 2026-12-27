@@ -69,3 +69,4 @@ def test_missing_uk_eligibility_is_not_qualified():
     result = screen_opportunity(record(eligibility="Applicants worldwide; location details not specified."))
     assert result.status == "NOT_VERIFIED"
     assert "UK_ELIGIBILITY_UNCONFIRMED" in result.reasons
+
