@@ -32,6 +32,7 @@ class SourceContract:
     terms_url: str
     usage_notes: str
     max_requests_per_run: int = 1
+    minimum_interval_hours: int = 6
     freshness_hours: int = 72
 
 
@@ -90,6 +91,10 @@ def _connect(database: str | Path) -> sqlite3.Connection:
             updated_at TEXT NOT NULL
         )
         """
+    )
+    connection.execute(
+        "CREATE TABLE IF NOT EXISTS source_fetch_log ("
+        "source_name TEXT PRIMARY KEY,last_attempt_at TEXT NOT NULL)"
     )
     connection.execute(
         "CREATE INDEX IF NOT EXISTS opportunities_allocation_idx "
@@ -210,6 +215,35 @@ def _assess(item: dict[str, Any], source: SourceContract, now: datetime) -> dict
     }
 
 
+def _reserve_source_fetch(
+    connection: sqlite3.Connection,
+    source: SourceContract,
+    observed: datetime,
+) -> bool:
+    """Atomically enforce a six-hour per-source client request interval."""
+    connection.execute("BEGIN IMMEDIATE")
+    row = connection.execute(
+        "SELECT last_attempt_at FROM source_fetch_log WHERE source_name=?",
+        (source.name,),
+    ).fetchone()
+    if row is not None:
+        previous = datetime.fromisoformat(row["last_attempt_at"])
+        if observed - previous < timedelta(hours=source.minimum_interval_hours):
+            connection.rollback()
+            return False
+        connection.execute(
+            "UPDATE source_fetch_log SET last_attempt_at=? WHERE source_name=?",
+            (observed.isoformat(), source.name),
+        )
+    else:
+        connection.execute(
+            "INSERT INTO source_fetch_log(source_name,last_attempt_at) VALUES(?,?)",
+            (source.name, observed.isoformat()),
+        )
+    connection.commit()
+    return True
+
+
 def _read_source(
     source: SourceContract,
     body: str,
@@ -323,6 +357,12 @@ def discover_and_allocate(
         for name, source in selected.items():
             if source.max_requests_per_run != 1:
                 raise ValueError("Each source adapter must enforce one request per run")
+            if not _reserve_source_fetch(connection, source, observed):
+                result["source_errors"][name] = (
+                    f"Client rate cap: next request allowed after "
+                    f"{source.minimum_interval_hours} hours"
+                )
+                continue
             try:
                 raw = fetcher(source.url)
                 items = _read_source(source, raw)
