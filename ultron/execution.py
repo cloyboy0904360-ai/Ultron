@@ -60,6 +60,7 @@ class ExecutionLedger:
                     status TEXT NOT NULL,
                     attempts INTEGER NOT NULL DEFAULT 0,
                     max_attempts INTEGER NOT NULL,
+                    next_attempt_at REAL NOT NULL DEFAULT 0,
                     output_json TEXT,
                     created_at REAL NOT NULL,
                     updated_at REAL NOT NULL
@@ -89,6 +90,13 @@ class ExecutionLedger:
                     ON pipelines(status, updated_at);
                 """
             )
+            columns = {
+                row["name"] for row in connection.execute("PRAGMA table_info(tasks)")
+            }
+            if "next_attempt_at" not in columns:
+                connection.execute(
+                    "ALTER TABLE tasks ADD COLUMN next_attempt_at REAL NOT NULL DEFAULT 0"
+                )
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database, timeout=10)
@@ -374,8 +382,9 @@ class ExecutionLedger:
             row = connection.execute(
                 "SELECT task_id FROM tasks WHERE runtime_owner=? "
                 "AND status IN ('READY','FAILED') AND attempts < max_attempts "
+                "AND next_attempt_at <= ? "
                 "ORDER BY created_at, task_id LIMIT 1",
-                (worker,),
+                (worker, time.time()),
             ).fetchone()
         return self.get(row["task_id"]) if row else None
 
@@ -399,6 +408,8 @@ class ExecutionLedger:
                 raise RuntimeError("task is not eligible for execution")
             if row["attempts"] >= row["max_attempts"]:
                 raise RuntimeError("task exhausted its bounded retry allowance")
+            if row["next_attempt_at"] > now:
+                raise RuntimeError("task retry backoff has not elapsed")
             attempt = row["attempts"] + 1
             connection.execute(
                 "UPDATE tasks SET status='RUNNING',attempts=?,updated_at=? WHERE task_id=?",
@@ -489,20 +500,38 @@ class ExecutionLedger:
         return self.get(task_id)
 
     def fail(self, task_id: str, worker: str, reason: str) -> StoredTask:
-        task = self.get(task_id)
-        if task.runtime_owner != worker.upper():
-            raise PermissionError("only the assigned worker may fail a task")
-        if task.status != "RUNNING":
-            raise RuntimeError("only a running task may be marked failed")
+        """Atomically fail a running task and schedule bounded exponential retry backoff."""
+        normalized_worker = worker.upper()
         safe_reason = str(reason)[:1000]
+        now = time.time()
         with self._connect() as connection:
-            connection.execute(
-                "UPDATE tasks SET status='FAILED',updated_at=? WHERE task_id=?",
-                (time.time(), task_id),
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT runtime_owner,status,attempts,max_attempts FROM tasks WHERE task_id=?",
+                (task_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError("unknown task id")
+            if row["runtime_owner"] != normalized_worker:
+                raise PermissionError("only the assigned worker may fail a task")
+            if row["status"] != "RUNNING":
+                raise RuntimeError("only a running task may be marked failed")
+            retryable = row["attempts"] < row["max_attempts"]
+            retry_after = min(30 * (2 ** max(row["attempts"] - 1, 0)), 900) if retryable else 0
+            updated = connection.execute(
+                "UPDATE tasks SET status='FAILED',next_attempt_at=?,updated_at=? "
+                "WHERE task_id=? AND status='RUNNING'",
+                (now + retry_after, now, task_id),
             )
+            if updated.rowcount != 1:
+                raise RuntimeError("task state changed; reload before recording failure")
             self._event(
-                connection, task_id, "task.failed", worker.upper(),
-                {"reason": safe_reason, "retryable": task.attempts < task.max_attempts},
+                connection, task_id, "task.failed", normalized_worker,
+                {
+                    "reason": safe_reason,
+                    "retryable": retryable,
+                    "retry_after_seconds": retry_after,
+                },
             )
         return self.get(task_id)
 
