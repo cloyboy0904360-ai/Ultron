@@ -95,8 +95,8 @@ class GitHubQueue:
 
     def list_department_issues(self, profile_id: str, department: str, status: str) -> list[dict[str, Any]]:
         """Fetch one exact specialist/department queue without crossing lane boundaries."""
-        from ultron.department_lanes import DEPARTMENTS
         from ultron.ai_adapter import ALLOWED_PROFILES_BY_AGENT
+        from ultron.department_lanes import DEPARTMENTS
 
         if not isinstance(profile_id, str) or not profile_id.strip():
             raise ValueError("profile id must be a non-empty string")
