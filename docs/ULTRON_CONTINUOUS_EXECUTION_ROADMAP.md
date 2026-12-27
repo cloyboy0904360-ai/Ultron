@@ -37,6 +37,7 @@ Acceptance:
 - Task claims and state transitions are atomic under concurrent workers.
 - Failure events are durable, retries are bounded and backoff is enforced.
 - Expired worker leases can be detected and recovered without duplicating completed work.
+- Approval-held tasks can resume only with a signed HMAC receipt from a trusted owner-approval service.
 - Independent verification is required before pipeline advancement.
 - A multi-worker integration test proves two or more workers can process independent pipelines concurrently.
 - A persistent private database volume, backups, monitoring and service supervision are deployed and tested.
@@ -48,6 +49,7 @@ Current evidence:
 - Failure transition previously read state outside its write transaction and could overwrite a concurrent successful output. This was repaired on this branch using an atomic transaction and conditional update.
 - Failed tasks now receive bounded exponential retry delay (30 seconds, doubling to a 15-minute maximum) and are not redispatched before the delay expires.
 - Claimed tasks receive a five-minute lease; expired RUNNING tasks are atomically recovered to FAILED, audited and retried only after backoff.
+- Approval-held tasks now require a signed HMAC receipt before they can resume; the trusted approval service and secret provisioning are not deployed.
 - Latest head `5b89f6b9827d6a567ccec4293c04642e773bbcf8` passed CI lint, the full test suite, synthetic finance/publishing controls and repository policy validation (run `52088932952`). Security scanning is still running. Persistent production host, backup/restore and live multi-worker service remain NOT VERIFIED.
 
 ### 2. Shared AI inference and monthly budget
