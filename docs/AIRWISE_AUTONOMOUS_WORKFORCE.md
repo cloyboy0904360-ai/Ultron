@@ -1,6 +1,6 @@
 # AIRWISE UK — Autonomous Marketing Workforce Specification
 
-**Status: SPECIFICATION ONLY — NOT RUNNING, NOT PUBLISHED**
+**Status: WORKER IMPLEMENTATION ON FEATURE BRANCH — NOT ACTIVE ON MAIN, NOT PUBLISHED**
 
 ## Owner's operating instruction
 Build the workforce inside the existing ULTRON repository and its existing runtime. Do not ask the owner to connect another service, create an account, run a separate platform, buy credits, subscribe, or pay for APIs.
