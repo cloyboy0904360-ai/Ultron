@@ -23,18 +23,20 @@ PROFILE_PATH = ROOT / "config" / "agents" / "profiles.json"
 DEPARTMENTS = ("marketing", "research", "development")
 
 DEPARTMENT_OPERATIONS = {
-    "marketing": frozenset({"department_work", 
-        "draft_reply", "draft_growth_experiment", "draft_customer_response",
-        "draft_product_listing", "keyword_brief",
+    "marketing": frozenset({
+        "department_work", "draft_reply", "draft_growth_experiment",
+        "draft_customer_response", "draft_product_listing", "keyword_brief",
     }),
-    "research": frozenset({"department_work", 
-        "break_down_objective", "keyword_brief", "supplier_evidence_check",
-        "product_quality_check", "calculate_unit_economics", "calculate_margin",
-        "summarise_kpis", "screen_employment_opportunity",
+    "research": frozenset({
+        "department_work", "break_down_objective", "keyword_brief",
+        "supplier_evidence_check", "product_quality_check",
+        "calculate_unit_economics", "calculate_margin", "summarise_kpis",
+        "screen_employment_opportunity",
     }),
-    "development": frozenset({"department_work", 
-        "code_review_checklist", "prioritise_tasks", "workflow_readiness_check",
-        "security_gate", "operational_controls_dry_run",
+    "development": frozenset({
+        "department_work", "code_review_checklist", "prioritise_tasks",
+        "workflow_readiness_check", "security_gate",
+        "operational_controls_dry_run",
     }),
 }
 
@@ -117,7 +119,9 @@ class DepartmentWorker:
         self.queue = queue
 
     def run_once(self, dry_run: bool = True) -> dict[str, Any]:
-        for issue in self.queue.list_department_issues(\n            self.lane.profile_id, self.lane.department, "ready"\n        ):
+        for issue in self.queue.list_department_issues(
+            self.lane.profile_id, self.lane.department, "ready"
+        ):
             labels = [
                 item.get("name", "")
                 for item in issue.get("labels", [])
