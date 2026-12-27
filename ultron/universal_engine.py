@@ -94,7 +94,7 @@ class BrowserAgentGateway:
             }
         try:
             connected = self._adapter.healthcheck()
-        except Exception:
+        except (OSError, TimeoutError, ConnectionError, RuntimeError):
             connected = False
         if not connected:
             return {"status": "BLOCKED", "reason": "browser_session_healthcheck_failed"}
