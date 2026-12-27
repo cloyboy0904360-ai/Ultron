@@ -14,8 +14,8 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
-from decimal import Decimal, InvalidOperation
 from collections.abc import Callable
+from decimal import Decimal, InvalidOperation
 from html.parser import HTMLParser
 from typing import Any
 
