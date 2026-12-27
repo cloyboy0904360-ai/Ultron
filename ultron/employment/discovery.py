@@ -116,6 +116,7 @@ def extract_job_links(page_html: str, page_url: str) -> list[str]:
             or parsed.hostname != ALLOWED_HOST
             or parsed.username
             or parsed.password
+            or parsed.path.rstrip("/") == "/jobs/search"
             or not re.fullmatch(r"/jobs/[A-Za-z0-9-]+/?", parsed.path)
         ):
             continue
