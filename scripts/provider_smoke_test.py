@@ -49,7 +49,7 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except Exception as exc:
+    except (RuntimeError, ValueError, PermissionError, TypeError, KeyError) as exc:
         # Print a safe error category/message only; never print request headers or keys.
         print(f"Groq smoke test blocked or failed: {type(exc).__name__}: {exc}", file=sys.stderr)
         raise SystemExit(1)
