@@ -129,3 +129,58 @@ def test_engine_collects_stream_queues_then_executes_only_one_selected_task(monk
         ("COMMERCE", "ready"),
         ("REVENUE", "ready"),
     ]
+
+
+
+def test_engine_routes_each_of_the_five_streams_to_its_own_allowed_worker(monkeypatch):
+    from ultron.universal_engine import UniversalTaskEngine
+
+    routes = {
+        "airwise_uk": ("COMMERCE", "agent:product"),
+        "trucks_ai": ("COMMERCE", "agent:pixel"),
+        "airwise_agency": ("REVENUE", "agent:sales"),
+        "builderflow_ai": ("REVENUE", "agent:sales"),
+        "remote_employment": ("REVENUE", "agent:nova"),
+    }
+
+    for number, (stream, (expected_worker, agent)) in enumerate(routes.items(), start=100):
+        class Queue:
+            def list_issues(self, worker, status):
+                if worker == expected_worker and status == "ready":
+                    return [issue(number, stream, "P1", agent)]
+                return []
+
+        calls = []
+
+        class Worker:
+            def __init__(self, worker, queue):
+                self.worker = worker
+
+            def run_once(self, dry_run, issue_number):
+                calls.append((self.worker, dry_run, issue_number))
+                return {"status": "DRY_RUN", "processed": 0}
+
+        monkeypatch.setattr("ultron.worker.AgentWorker", Worker)
+        result = UniversalTaskEngine(Queue()).run_once(dry_run=True)
+
+        assert result["stream"] == stream
+        assert calls == [(expected_worker, True, number)]
+
+
+def test_browser_gateway_blocks_unhealthy_or_failed_session_healthchecks():
+    class UnhealthySession:
+        def healthcheck(self):
+            return False
+
+    class FailedSession:
+        def healthcheck(self):
+            raise ConnectionError("session unavailable")
+
+    assert BrowserAgentGateway(UnhealthySession()).status() == {
+        "status": "BLOCKED",
+        "reason": "browser_session_healthcheck_failed",
+    }
+    assert BrowserAgentGateway(FailedSession()).status() == {
+        "status": "BLOCKED",
+        "reason": "browser_session_healthcheck_failed",
+    }
