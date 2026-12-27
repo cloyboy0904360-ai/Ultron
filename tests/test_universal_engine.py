@@ -143,28 +143,33 @@ def test_engine_routes_each_of_the_five_streams_to_its_own_allowed_worker(monkey
         "remote_employment": ("REVENUE", "agent:nova"),
     }
 
+    class Queue:
+        def __init__(self, expected_worker, task):
+            self.expected_worker = expected_worker
+            self.task = task
+            self.calls = []
+
+        def list_issues(self, worker, status):
+            if worker == self.expected_worker and status == "ready":
+                return [self.task]
+            return []
+
+    class Worker:
+        def __init__(self, worker, queue):
+            self.worker = worker
+            self.queue = queue
+
+        def run_once(self, dry_run, issue_number):
+            self.queue.calls.append((self.worker, dry_run, issue_number))
+            return {"status": "DRY_RUN", "processed": 0}
+
+    monkeypatch.setattr("ultron.worker.AgentWorker", Worker)
     for number, (stream, (expected_worker, agent)) in enumerate(routes.items(), start=100):
-        class Queue:
-            def list_issues(self, worker, status):
-                if worker == expected_worker and status == "ready":
-                    return [issue(number, stream, "P1", agent)]
-                return []
-
-        calls = []
-
-        class Worker:
-            def __init__(self, worker, queue):
-                self.worker = worker
-
-            def run_once(self, dry_run, issue_number):
-                calls.append((self.worker, dry_run, issue_number))
-                return {"status": "DRY_RUN", "processed": 0}
-
-        monkeypatch.setattr("ultron.worker.AgentWorker", Worker)
-        result = UniversalTaskEngine(Queue()).run_once(dry_run=True)
+        queue = Queue(expected_worker, issue(number, stream, "P1", agent))
+        result = UniversalTaskEngine(queue).run_once(dry_run=True)
 
         assert result["stream"] == stream
-        assert calls == [(expected_worker, True, number)]
+        assert queue.calls == [(expected_worker, True, number)]
 
 
 def test_browser_gateway_blocks_unhealthy_or_failed_session_healthchecks():
