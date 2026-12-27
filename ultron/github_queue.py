@@ -140,6 +140,56 @@ class GitHubQueue:
             eligible.append(item)
         return eligible
 
+    def ensure_labels(self, labels: list[str]) -> None:
+        """Create missing queue labels once; existing labels are left unchanged."""
+        if not hasattr(self, "_ensured_labels"):
+            self._ensured_labels: set[str] = set()
+        for label in labels:
+            if label in self._ensured_labels:
+                continue
+            path = f"/labels/{urllib.parse.quote(label, safe='')}"
+            try:
+                self._request("GET", path)
+            except GitHubAPIError as exc:
+                if "returned 404" not in str(exc):
+                    raise
+                self._request("POST", "/labels", {
+                    "name": label,
+                    "color": "1D76DB",
+                    "description": "ULTRON specialist department queue",
+                })
+            self._ensured_labels.add(label)
+
+    def create_department_issue(
+        self, profile_id: str, department: str, title: str, body: str
+    ) -> dict[str, Any]:
+        """Create one durable task in an exact specialist/department queue."""
+        from ultron.ai_adapter import ALLOWED_PROFILES_BY_AGENT
+        from ultron.department_lanes import DEPARTMENTS
+
+        known_profiles = {
+            profile for profiles in ALLOWED_PROFILES_BY_AGENT.values() for profile in profiles
+        }
+        if profile_id not in known_profiles:
+            raise ValueError("unknown specialist profile")
+        if department not in DEPARTMENTS:
+            raise ValueError("unknown ULTRON department")
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError("department task title must be non-empty")
+        if not isinstance(body, str) or not body.strip():
+            raise ValueError("department task body must be non-empty")
+        payload = {
+            "title": title.strip()[:200],
+            "body": body,
+            "labels": [
+                f"agent:{profile_id}", f"department:{department}", "status:ready"
+            ],
+        }
+        issue = self._request("POST", "/issues", payload)
+        if not isinstance(issue, dict) or not isinstance(issue.get("number"), int):
+            raise GitHubAPIError("GitHub API did not return a created department task")
+        return issue
+
     def get_issue(self, issue_number: int) -> dict[str, Any]:
         if not isinstance(issue_number, int) or issue_number < 1:
             raise ValueError("issue number must be a positive integer")
