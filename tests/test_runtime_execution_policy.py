@@ -36,3 +36,27 @@ def test_all_specialist_profiles_are_allowlisted_for_their_core_worker() -> None
     assert {"pixel"} <= ALLOWED_PROFILES_BY_AGENT["COMMERCE"]
     assert {"forge", "ops", "pm"} <= ALLOWED_PROFILES_BY_AGENT["OPERATIONS"]
     assert {"finance", "guardian"} <= ALLOWED_PROFILES_BY_AGENT["FINANCE_CONTROL"]
+
+
+def test_issue_and_scheduled_workers_share_the_same_core_agent_lock() -> None:
+    workflow = WORKFLOW.read_text(encoding="utf-8")
+    issue_worker = workflow.split("  issue_worker:", 1)[1].split(
+        "  nova_public_discovery:", 1
+    )[0]
+    scheduled_workers = workflow.split("  scheduled_workers:", 1)[1]
+
+    # Label-triggered and scheduled runs must contend on the same core-worker
+    # lock; issue-number-only locking leaves a race between the two workflows.
+    assert "group: >-" in issue_worker
+    assert "ultron-agent-${{" in issue_worker
+    assert "group: ultron-agent-${{ matrix.agent }}" in scheduled_workers
+
+    for agent, labels in {
+        "REVENUE": ["agent:nova", "agent:sales", "agent:seo", "agent:growth", "agent:customer"],
+        "COMMERCE": ["agent:product", "agent:sourcing", "agent:pricing", "agent:pixel"],
+        "OPERATIONS": ["agent:forge", "agent:pm", "agent:automation", "agent:ops"],
+        "FINANCE_CONTROL": ["agent:finance", "agent:guardian", "agent:analytics"],
+    }.items():
+        assert f"&& '{agent}') ||" in issue_worker
+        for label in labels:
+            assert label in issue_worker
