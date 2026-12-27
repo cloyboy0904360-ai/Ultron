@@ -1,5 +1,7 @@
 # ULTRON Four-Agent Operating Network
 
+**Shared operating authority:** Every role in this network inherits the canonical [ULTRON Core Operating Protocol](GLOBAL_AGENT_OPERATING_STANDARD.md) v1.1.0 through the root `AGENTS.md`, shared worker loader and LLM system-prompt loader. This applies to REVENUE, COMMERCE, OPERATIONS, FINANCE_CONTROL and future roles; no role or workflow may create a weaker local policy.
+
 ULTRON CORE coordinates four active worker identities. The sixteen existing capabilities are retained as operations inside these four agents; legacy worker identities are no longer accepted by the runtime.
 
 ## Core agents and capability ownership
