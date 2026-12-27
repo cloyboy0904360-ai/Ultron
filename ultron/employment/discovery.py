@@ -19,6 +19,7 @@ from decimal import Decimal, InvalidOperation
 from html.parser import HTMLParser
 from typing import Any
 
+from ultron.core_protocol import load_core_protocol
 from ultron.github_queue import GitHubQueue
 
 SOURCE_NAME = "GOV.UK Find a job"
@@ -506,6 +507,7 @@ def queue_and_screen(records: list[dict[str, Any]], queue: GitHubQueue, limit: i
 
 
 def main() -> int:
+    load_core_protocol()
     parser = argparse.ArgumentParser(description="Discover and screen free public UK vacancies.")
     modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument("--execute", action="store_true", help="create dashboard issues and screen them")
