@@ -626,7 +626,7 @@ class ExecutionLedger:
         if len(secret.encode("utf-8")) < 32:
             raise RuntimeError("trusted auditor signing secret is not configured")
         evidence_digest = hashlib.sha256(_encode(evidence).encode("utf-8")).hexdigest()
-        message = f"{task_id}\\nauditor\\n{evidence_digest}".encode("utf-8")
+        message = f"{task_id}\\nauditor\\n{evidence_digest}".encode()
         expected_signature = hmac.new(
             secret.encode("utf-8"), message, hashlib.sha256
         ).hexdigest()
