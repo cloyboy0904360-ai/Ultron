@@ -19,6 +19,11 @@ _FEE_TERMS = ("application fee", "registration fee", "training fee", "pay to app
               "buy a kit", "purchase equipment", "deposit required", "pre-fund",
               "send money", "money transfer", "money forwarding")
 _PROHIBITED_AI_TERMS = ("ai tools prohibited", "no ai assistance", "generative ai prohibited")
+_SUITABILITY_CONFIRMATION_FLAGS = frozenset({
+    "DEVICE_OVERLAY_PERMISSION_TO_CONFIRM",
+    "GAMING_INTEREST_NOT_CONFIRMED",
+    "SCREEN_AUDIO_CONSENT_NOT_CONFIRMED",
+})
 
 
 def screen_opportunity(record: OpportunityRecord) -> ScreeningResult:
@@ -41,6 +46,8 @@ def screen_opportunity(record: OpportunityRecord) -> ScreeningResult:
     unknown = []
     if record.verification_status != "VERIFIED":
         unknown.append("SOURCE_NOT_FULLY_VERIFIED")
+    if _SUITABILITY_CONFIRMATION_FLAGS.intersection(risks):
+        unknown.append("CANDIDATE_SUITABILITY_CONFIRMATION_REQUIRED")
     if not any(term in record.eligibility.lower() for term in ("united kingdom", "uk applicants", "uk residents")):
         unknown.append("UK_ELIGIBILITY_UNCONFIRMED")
     if record.remote_status not in {"remote", "fully remote", "remote-only"}:
