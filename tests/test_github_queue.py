@@ -170,7 +170,7 @@ def test_department_queue_selects_only_exact_profile_department_and_status():
     queue._request = fake_request
     issues = queue.list_department_issues("nova", "research", "ready")
     assert [issue["number"] for issue in issues] == [31]
-    assert "agent%3Anova%2Cdepartment%3Aresearch%2Cstatus%3Aready" in requested[0]
+    assert "agent%3Anova,department%3Aresearch,status%3Aready" in requested[0]
 
 
 def test_core_queue_does_not_consume_department_owned_tasks():
