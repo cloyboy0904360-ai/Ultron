@@ -219,3 +219,18 @@ def test_finance_controls_dry_run_exercises_policy_without_external_actions():
     assert result.output["actual_spend"] is False
     assert result.output["actual_publication"] is False
     assert result.output["external_actions_performed"] is False
+
+
+@pytest.mark.parametrize("agent", ["REVENUE", "COMMERCE", "OPERATIONS", "FINANCE_CONTROL"])
+@pytest.mark.parametrize("department", ["marketing", "research", "development"])
+def test_every_core_worker_can_execute_a_bounded_department_work_item(agent, department):
+    result = execute_task(agent, "department_work", {
+        "department": department,
+        "objective": "Advance the AIRWISE UK Shark affiliate campaign",
+        "context": ["Use only verified product facts"],
+        "constraints": ["zero spend", "draft only"],
+    })
+    assert result.status == "COMPLETED"
+    assert result.output["department"] == department
+    assert result.output["external_actions_performed"] is False
+    assert result.output["spend_pence"] == 0
