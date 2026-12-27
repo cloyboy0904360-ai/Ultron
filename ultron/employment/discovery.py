@@ -76,6 +76,56 @@ class _JsonLdParser(HTMLParser):
             self._parts = []
 
 
+class _JobPageParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.skip_depth = 0
+        self.capture: str | None = None
+        self.h1_parts: list[str] = []
+        self.title_parts: list[str] = []
+        self.paragraphs: list[str] = []
+        self._current: list[str] = []
+        self.text_parts: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        tag = tag.lower()
+        if tag in {"script", "style", "nav", "header", "footer", "noscript"}:
+            self.skip_depth += 1
+        if self.skip_depth:
+            return
+        if tag in {"h1", "title", "p", "li"}:
+            self.capture = tag
+            self._current = []
+
+    def handle_data(self, data: str) -> None:
+        if self.skip_depth:
+            return
+        value = " ".join(data.split())
+        if not value:
+            return
+        self.text_parts.append(value)
+        if self.capture:
+            self._current.append(value)
+
+    def handle_endtag(self, tag: str) -> None:
+        tag = tag.lower()
+        if tag in {"script", "style", "nav", "header", "footer", "noscript"} and self.skip_depth:
+            self.skip_depth -= 1
+            return
+        if self.skip_depth:
+            return
+        if tag == self.capture:
+            value = " ".join(self._current).strip()
+            if value and tag == "h1":
+                self.h1_parts.append(value)
+            elif value and tag == "title":
+                self.title_parts.append(value)
+            elif value and tag == "p":
+                self.paragraphs.append(value)
+            self.capture = None
+            self._current = []
+
+
 class _TextParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -176,6 +226,70 @@ def _salary(posting: dict[str, Any]) -> tuple[str, int | None, int | None, str]:
     return currency, minimum, maximum, basis
 
 
+def _parse_visible_job_page(
+    page_html: str, source_url: str, captured_at: str | None
+) -> dict[str, Any] | None:
+    parser = _JobPageParser()
+    parser.feed(page_html)
+    title = (parser.h1_parts or parser.title_parts or [""])[0]
+    description = " ".join(parser.paragraphs or parser.text_parts)[:12000]
+    if not title or not description:
+        return None
+    employer = "Employer not stated"
+    for paragraph in parser.paragraphs:
+        match = re.search(r"(?:employer|organisation|organization|company)\\s*[:\\-]\\s*(.{2,100})", paragraph, re.IGNORECASE)
+        if match:
+            employer = match.group(1).strip(" .")
+            break
+    full_text = f"{title} {description}".lower()
+    if any(term in full_text for term in ("fully remote", "work from home", "home based", "home-based", "remote working", "remote role", "remote position")):
+        remote_status = "remote"
+    elif any(term in full_text for term in ("office based", "on-site", "onsite", "must work at")):
+        remote_status = "onsite"
+    else:
+        remote_status = "unknown"
+    if "uk applicants" in full_text or "united kingdom" in full_text:
+        eligibility = "UK applicants may apply; verify exact eligibility in the advert"
+    else:
+        eligibility = "Not stated in the public advert"
+    amounts = re.findall(r"£\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)", description)
+    pay_values = [_money_minor(value.replace(",", "")) for value in amounts[:2]]
+    pay_values = [value for value in pay_values if value is not None]
+    pay_min = min(pay_values) if pay_values else None
+    pay_max = max(pay_values) if pay_values else None
+    lower_text = description.lower()
+    pay_basis = "HOUR" if "per hour" in lower_text or "hourly" in lower_text else (
+        "YEAR" if "per year" in lower_text or "annual" in lower_text else "Not stated"
+    )
+    identity = hashlib.sha256(source_url.encode("utf-8")).hexdigest()[:20]
+    risks = ["PHONE_COMPATIBILITY_NOT_STATED", "PAYOUT_TIMING_NOT_STATED"]
+    if not pay_values:
+        risks.append("PAY_NOT_STATED")
+    if eligibility.startswith("Not stated"):
+        risks.append("UK_ELIGIBILITY_NOT_STATED")
+    return {
+        "opportunity_id": f"govuk-find-a-job-{identity}",
+        "source_url": source_url,
+        "captured_at": captured_at or dt.datetime.now(dt.UTC).isoformat(),
+        "platform": SOURCE_NAME,
+        "employer": employer,
+        "title": title,
+        "description": description,
+        "eligibility": eligibility,
+        "remote_status": remote_status,
+        "device_requirements": "Smartphone compatibility not stated in the public advert; confirm before applying.",
+        "pay_currency": "GBP",
+        "pay_min_minor": pay_min,
+        "pay_max_minor": pay_max,
+        "pay_basis": pay_basis,
+        "payout_timing": "Not stated in the public advert; confirm before applying",
+        "deadline": "Not stated",
+        "evidence_excerpt": description[:600],
+        "verification_status": "PARTIAL",
+        "risk_flags": risks,
+    }
+
+
 def parse_job_posting(
     page_html: str,
     source_url: str,
@@ -201,7 +315,7 @@ def parse_job_posting(
         if posting is not None:
             break
     if posting is None:
-        return None
+        return _parse_visible_job_page(page_html, source_url, captured_at)
 
     title = _as_text(posting.get("title"))
     organisation = _as_text(posting.get("hiringOrganization"))
