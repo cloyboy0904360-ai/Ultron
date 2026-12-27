@@ -146,6 +146,69 @@ Current evidence:
 - Stage 6: NOT VERIFIED — no live platform permission or publishing receipt evidence.
 - Stage 7: NOT COMPLETE — requires all preceding acceptance gates.
 
+## 80% engineering-readiness milestone
+
+**Purpose:** reach a defensible 80% engineering-readiness checkpoint across all five income streams without misrepresenting unfinished live operations. This is not a claim that the business is earning, publishing live, or fully autonomous. Live operation remains a separate acceptance gate.
+
+### Measurement rule
+
+Score five workstreams equally at 20 points each. Each workstream has four evidence-backed controls worth five points apiece (20 controls total). A control earns points only when its acceptance evidence is present in the repository, automated test output, or independently inspectable provider/runtime evidence. Planned work, code presence without tests, synthetic tests presented as live evidence, and operator assertions earn zero.
+
+The 80% checkpoint requires:
+- At least 16 of 20 controls verified (80/100 points).
+- At least 3 of 4 controls verified in **each** of the five workstreams.
+- All critical safety controls passed: no paid fallback, no spend without approval, no external action without its required approval, no duplicate task/post/customer/payment record on retry, and no inference request allowed to exceed the configured budget.
+- Every unpassed control has a named owner, exact blocker, next action and status. No status may be promoted without evidence.
+
+### Controls required for the checkpoint
+
+#### Workstream 1 — Agent network and shared state (20 points)
+1. Atomic task claim/state transitions proven under concurrent workers.
+2. Retry/backoff and expired-lease recovery proven by tests without duplicate completion.
+3. Verified stage completion atomically enqueues the next eligible stage; failed verification does not advance.
+4. Multi-worker restart/recovery integration test passes against a persistent database volume, with backup/restore evidence.
+
+#### Workstream 2 — Shared inference and 7,000-credit budget (20 points)
+1. Provider, exact credit unit, allowance period and reset timezone are explicitly configured from authoritative provider documentation/account evidence.
+2. Shared atomic reservation prevents concurrent overspend.
+3. Actual usage is reconciled from provider-reported usage; unused reservations are released.
+4. Fail-closed tests prove the system denies calls at/over cap and on missing, stale or unavailable usage data; no paid fallback or top-up path exists.
+
+**Hard dependency:** do not invent a credit-to-token conversion. Until the user confirms the provider and its definition of one credit, this workstream cannot pass its first control and inference must remain disabled or safely restricted to a separately approved zero-cost test mode.
+
+#### Workstream 3 — Opportunity discovery and allocation (20 points)
+1. At least two permitted no-cost source adapters document terms, rate limits and freshness.
+2. Opportunities persist source URL, observed time, evidence, eligibility, confidence, effort, risk and owning stream.
+3. Deduplication, deterministic scoring and idempotent allocation pass repeat/retry tests.
+4. A controlled end-to-end run discovers, validates, scores and queues opportunities across the five streams; failures are visible and recoverable.
+
+#### Workstream 4 — Revenue lifecycle and payment evidence (20 points)
+1. Prospect, qualification, customer, proposal, approval, delivery, invoice and payment states have durable schemas and transition rules.
+2. Unique external IDs and idempotency tests prevent duplicate customer, invoice and payment records.
+3. Synthetic tests cover partial payment, failed payment, refund and chargeback states without marking an assertion as a receipt.
+4. At least one approved sandbox or read-only provider reconciliation test proves payment status is derived from authoritative provider evidence; no live charge or payment action is permitted without explicit approval.
+
+#### Workstream 5 — Publishing integrations (20 points)
+1. Account identity, scopes, permissions and token-expiry checks are implemented for each platform targeted in the approved scope.
+2. Media/caption/link/disclosure validation and approval holds pass tests before submission.
+3. Draft/private-mode or provider test-mode submission returns a traceable receipt; no public post is made during this milestone without explicit approval.
+4. Idempotency, bounded retries, expired-token and unknown-outcome handling prevent duplicate publication and surface failures.
+
+### Execution order to reach 80%
+
+1. **Re-baseline first:** inspect the current branch, open PR, CI/security runs, existing issues, all five stream configs, tests and runtime prerequisites. Update this roadmap with current SHAs and evidence; do not assume prior run statuses are still current.
+2. **Close the agent-core gate:** finish missing atomic progression, concurrency, persistent-volume, restart, backup/restore and multi-worker tests. Keep existing workflows intact.
+3. **Resolve and implement the budget gate:** obtain the provider and exact credit-unit definition from the owner; inspect authoritative usage APIs; implement atomic reservation/reconciliation and hard-deny behavior. If the provider detail is unavailable, record BLOCKED and continue only on independent workstreams.
+4. **Build opportunity flow:** implement permitted no-cost source adapters, evidence-backed scoring, deduplication, allocation and recovery; run a controlled discovery-to-queue test.
+5. **Complete revenue evidence flow:** finish durable lifecycle transitions, idempotency and synthetic edge cases; add an approved sandbox/read-only reconciliation path. Do not initiate charges or payments.
+6. **Complete publishing preparation:** implement account permission checks, validation, approval holds, draft/private test path, receipt capture, retry and reconciliation. Do not publish publicly without explicit approval.
+7. **Run cross-stream acceptance:** run independent pipelines concurrently through shared workers; inject worker crash, provider timeout, stale token, duplicate event, budget exhaustion and verification failure; prove recovery and no unsafe side effects.
+8. **Score the checkpoint:** attach a control-by-control evidence table, CI/security links, commit SHAs and runtime observations. Claim 80% only when the 16/20 threshold, 3/4 minimum per stream and all critical safety controls pass. Otherwise report the actual score and blockers.
+
+### Required completion report
+
+For each of the 20 controls record: `control_id`, `workstream`, `status` (READY/RUNNING/VERIFIED/BLOCKED/NOT VERIFIED), evidence URL or test name, commit SHA, last verified timestamp, blocker and next action. Report both the weighted score and the count of controls passed. Keep engineering readiness separate from live-revenue, live-publishing and production-autonomy status.
+
 ## Required status vocabulary
 
 - **READY:** prerequisites and permissions are present; work can start.
