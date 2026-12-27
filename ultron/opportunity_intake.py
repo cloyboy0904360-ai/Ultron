@@ -15,8 +15,8 @@ from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 from ultron.execution import ExecutionLedger
@@ -42,7 +42,7 @@ SOURCE_CONTRACTS = {
         url="https://news.ycombinator.com/rss",
         terms_url="https://news.ycombinator.com/newsguidelines",
         usage_notes=(
-            "Public RSS feed. ULTRON client cap: one GET per run, one run per hour, "
+            "Public RSS feed. ULTRON client cap: one GET per run, one run per six hours, "
             "20-second timeout, no feed mirroring or bulk crawling. Hacker News does "
             "not publish a numeric RSS rate limit; this is a conservative client cap."
         ),
