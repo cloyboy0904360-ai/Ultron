@@ -147,3 +147,41 @@ def test_issue_queue_reads_all_comment_pages_for_approval_audit():
         "/issues/55/comments?per_page=100&page=1",
         "/issues/55/comments?per_page=100&page=2",
     ]
+
+
+def test_department_queue_selects_only_exact_profile_department_and_status():
+    queue = GitHubQueue("token", "owner/repo")
+    requested = []
+
+    def fake_request(method, path):
+        requested.append(path)
+        return [
+            {"number": 31, "author_association": "OWNER", "labels": [
+                {"name": "agent:nova"}, {"name": "department:research"}, {"name": "status:ready"}
+            ]},
+            {"number": 32, "author_association": "OWNER", "labels": [
+                {"name": "agent:nova"}, {"name": "department:marketing"}, {"name": "status:ready"}
+            ]},
+            {"number": 33, "author_association": "OWNER", "labels": [
+                {"name": "agent:sales"}, {"name": "department:research"}, {"name": "status:ready"}
+            ]},
+        ]
+
+    queue._request = fake_request
+    issues = queue.list_department_issues("nova", "research", "ready")
+    assert [issue["number"] for issue in issues] == [31]
+    assert "agent%3Anova%2Cdepartment%3Aresearch%2Cstatus%3Aready" in requested[0]
+
+
+def test_core_queue_does_not_consume_department_owned_tasks():
+    queue = GitHubQueue("token", "owner/repo")
+    queue._request = lambda method, path: [
+        {"number": 41, "author_association": "OWNER", "labels": [
+            {"name": "agent:nova"}, {"name": "department:marketing"}, {"name": "status:ready"}
+        ]},
+        {"number": 42, "author_association": "OWNER", "labels": [
+            {"name": "agent:nova"}, {"name": "status:ready"}
+        ]},
+    ]
+    issues = queue.list_issues("REVENUE", "ready")
+    assert [issue["number"] for issue in issues] == [42]
