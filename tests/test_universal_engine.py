@@ -22,35 +22,35 @@ def issue(number, stream, priority="P2", agent="agent:ops", status="status:ready
 
 def test_all_five_income_streams_have_independent_worker_routes():
     assert set(INCOME_STREAMS) == {
-        "business_turnaround_deals",
-        "digital_asset_recovery",
-        "quick_service_revenue",
-        "ecommerce_sales",
-        "digital_products_content",
+        "airwise_agency",
+        "remote_employment",
+        "builderflow_ai",
+        "airwise_uk",
+        "trucks_ai",
     }
     assert all(INCOME_STREAMS.values())
 
 
 def test_global_selector_picks_highest_priority_ready_task_across_streams():
     tasks = [
-        issue(1, "ecommerce_sales", "P2", "agent:product"),
-        issue(2, "business_turnaround_deals", "P0", "agent:sales"),
-        issue(3, "digital_asset_recovery", "P1", "agent:ops"),
+        issue(1, "airwise_uk", "P2", "agent:product"),
+        issue(2, "airwise_agency", "P0", "agent:sales"),
+        issue(3, "remote_employment", "P1", "agent:nova"),
     ]
     selected = select_next_task(tasks)
     assert selected["number"] == 2
-    assert selected["stream"] == "business_turnaround_deals"
+    assert selected["stream"] == "airwise_agency"
 
 
 def test_global_selector_skips_untrusted_blocked_or_unmapped_tasks():
     tasks = [
-        issue(1, "ecommerce_sales", "P0", "agent:product", "status:blocked"),
+        issue(1, "airwise_uk", "P0", "agent:product", "status:blocked"),
         issue(2, "not-a-stream", "P0", "agent:ops"),
         {
-            **issue(3, "quick_service_revenue", "P1", "agent:sales"),
+            **issue(3, "builderflow_ai", "P1", "agent:sales"),
             "author_association": "CONTRIBUTOR",
         },
-        issue(4, "digital_products_content", "P2", "agent:pixel"),
+        issue(4, "trucks_ai", "P2", "agent:pixel"),
     ]
     selected = select_next_task(tasks)
     assert selected["number"] == 4
@@ -68,11 +68,11 @@ def test_browser_gateway_fails_closed_without_authorized_session():
 
 def test_each_income_stream_selects_its_own_queue_identity():
     stream_agents = {
-        "business_turnaround_deals": "agent:sales",
-        "digital_asset_recovery": "agent:ops",
-        "quick_service_revenue": "agent:growth",
-        "ecommerce_sales": "agent:product",
-        "digital_products_content": "agent:pixel",
+        "airwise_uk": "agent:product",
+        "trucks_ai": "agent:pixel",
+        "airwise_agency": "agent:sales",
+        "builderflow_ai": "agent:sales",
+        "remote_employment": "agent:nova",
     }
     for number, (stream, agent) in enumerate(stream_agents.items(), start=10):
         selected = select_next_task([issue(number, stream, "P1", agent)])
@@ -103,11 +103,11 @@ def test_engine_collects_stream_queues_then_executes_only_one_selected_task(monk
         def list_issues(self, worker, status):
             self.queried.append((worker, status))
             if worker == "REVENUE":
-                return [issue(50, "quick_service_revenue", "P0", "agent:growth")]
+                return [issue(50, "builderflow_ai", "P0", "agent:sales")]
             if worker == "OPERATIONS":
-                return [issue(51, "digital_asset_recovery", "P1", "agent:ops")]
+                return []
             if worker == "COMMERCE":
-                return [issue(52, "ecommerce_sales", "P2", "agent:product")]
+                return [issue(52, "airwise_uk", "P2", "agent:product")]
             return []
 
     calls = []
@@ -124,7 +124,7 @@ def test_engine_collects_stream_queues_then_executes_only_one_selected_task(monk
     queue = Queue()
     result = UniversalTaskEngine(queue).run_once(dry_run=True)
 
-    assert result["stream"] == "quick_service_revenue"
+    assert result["stream"] == "builderflow_ai"
     assert calls == [("REVENUE", True, 50)]
     assert queue.queried == [
         ("COMMERCE", "ready"),
