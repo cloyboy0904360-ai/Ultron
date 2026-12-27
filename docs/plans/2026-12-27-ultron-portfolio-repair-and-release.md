@@ -281,19 +281,33 @@ PR #173 passed its CI, security and approval-control checks and was squash-merge
 To avoid forcing a merge of the diverged PR #4 branch, a fresh integration branch was created from secured main (commit ad4b4f4149a37564bcb7832506d1aaf0b8829fb1). The 27 workforce files were overlaid onto that current main tree, the README was manually reconciled to preserve the main-branch free-revenue research documentation, and the fail-closed API security fix was retained. This was opened as [PR #6](https://github.com/cloyboy0904360-ai/ULTRON-/pull/6), passed its own complete CI run [52165751387](https://github.com/cloyboy0904360-ai/ULTRON-/actions/runs/52165751387) (compile, tests, pip-audit, Compose validation, Docker build and SQLite persistence smoke test), and was squash-merged to main as commit `1735fb9166a8681ca0a742336bca93e224e66474`. The older diverged PR #4 was closed as superseded; its commits remain in history. Post-merge main CI run [52165907027](https://github.com/cloyboy0904360-ai/ULTRON-/actions/runs/52165907027) is running and must complete before declaring the merge commit fully verified.
 
 
-## Progress checkpoint — 2026-12-27 20:20 UTC
+## Progress checkpoint — 2026-12-27 21:15 UTC
 
-These are conservative estimates of repository-level implementation and verification progress, not revenue or production readiness.
+This checkpoint supersedes the 20:20 UTC estimates. Percentages describe repository-level engineering implementation and verification, not revenue, production readiness or live automation.
 
-| Workstream / repository | Estimated progress | Evidence and remaining gate |
-|---|---:|---|
-| AIRWISE workforce scheduling | 85% | 27-lane schedule integrated into PR #171 feature branch; all integrated-head CI, approval-control, CLI, lint/test and security runs passed. PR #171 remains draft and unmerged to main. |
-| ULTRON- workforce/API foundation | 60% | Fail-closed auth fix and workforce integration merged to main. PR #6 pre-merge CI passed full tests, pip-audit, Compose, Docker build and persistence smoke test. Post-merge CI passed on main. No production deployment or external credentials. |
-| Ultron-2 executor | 40% | Fail-closed execution and generic external-action approval protections implemented with regression tests. CI fails before steps with runner ID 0; tests NOT VERIFIED. |
-| CortexPrism-Cloud | 35% | Read-only gateway boundary tests added; security architecture and fixed allowlist reviewed. CI fails before steps with runner ID 0; OAuth, host and runtime remain NOT VERIFIED. |
-| OneMaster-MCP | 45% | Atomic approval decisions and 1 MiB MCP request cap implemented with regression tests. CI fails before steps with runner ID 0; OAuth and live marketplace adapters remain unimplemented. |
+| Workstream / repository | Estimate | Current evidence | Remaining gate |
+|---|---:|---|---|
+| AIRWISE workforce scheduling | 85% | 27-lane schedule integrated into PR #171 feature branch. Integrated-head lint, full tests, security, approval controls and CLI checks passed. | PR #171 remains draft and unmerged to main; no repeated scheduled production cycles or verified AIRWISE channel permissions. |
+| ULTRON- workforce/API foundation | 80% | Fail-closed authentication and seven-role workforce foundation merged to main. Post-merge CI passed: compile, full tests, pip-audit, Compose validation, Docker build and SQLite persistence smoke test. | Production host, off-host backups, provider credentials/OAuth and deployment remain NOT VERIFIED. |
+| Ultron-2 executor | 55% | Synthetic success removed; only registered handlers can close jobs. Missing permissions block. Unknown job types now default to human approval; generic external actions remain approval-gated. New regression tests cover unknown handlers and routine publishing. | Latest run [52172129660](https://github.com/cloyboy0904360-ai/Ultron-2/actions/runs/52172129660) failed before steps (runner ID 0); test suite NOT RUN. |
+| CortexPrism-Cloud | 60% | Fixed gateway binding: Caddy can reach the gateway on its private Docker network; gateway has no host-published port. Added static deployment checks and runtime tests for auth, origin, read-only proxy and upstream allowlisting. | Latest run [52171999005](https://github.com/cloyboy0904360-ai/CortexPrism-Cloud/actions/runs/52171999005) failed before steps (runner ID 0); Node tests, Deno check and shell validation NOT RUN. |
+| OneMaster-MCP | 65% | Atomic approval decisions; MCP and REST approval bodies bounded to 1 MiB; approval fields and payload types validated before database writes. Added regression tests for races, malformed requests and oversized bodies. | Latest run [52172209905](https://github.com/cloyboy0904360-ai/OneMaster-MCP/actions/runs/52172209905) failed before steps (runner ID 0); Vitest and TypeScript checks NOT RUN. |
 
-**Portfolio estimate: approximately 45%**, up from the previous 35% estimate. The 60% target has been reached for the ULTRON- technical foundation only; it has not been reached across all remaining low-progress repositories. Do not inflate the other figures while their tests cannot execute.
+**Portfolio estimate: 69%** across these five workstreams. The 80% target is reached for AIRWISE and ULTRON- only. The other three have improved implementation, but cannot honestly be promoted to 80% without executing their test suites and verifying their runtime boundaries.
 
-### Shared runner action required
-Ultron-2, CortexPrism-Cloud and OneMaster-MCP all fail before any job step, with runner ID 0, even after pinning to ubuntu-24.04. Inspect account Actions minutes/usage and each repository's Settings → Actions → General policy. Keep the £0 constraint: do not upgrade, buy minutes or select paid runners. If free minutes are exhausted, wait for reset or use an already available free owner-controlled runner; do not expose private repositories publicly to obtain free CI.
+### Fresh cross-repository runner diagnosis
+
+The latest runs on the current PR heads in Ultron-2, CortexPrism-Cloud and OneMaster-MCP each report `runner_id: 0` and `steps: 0`. Repeated commits and retries reproduce the same pre-step allocation failure. The source code and tests were not executed; this is a shared Actions runner provisioning/account-policy blocker, not a test failure. No workflow change can safely manufacture a hosted runner.
+
+Required owner-side action remains: inspect GitHub account Actions usage/billing and each repository's Settings → Actions → General policy; if policy and free minutes appear valid, contact GitHub Support with the three latest run IDs. Do not upgrade, buy minutes, expose private repositories, weaken permissions or use paid runners.
+
+### Latest code review findings and changes
+
+- **Ultron-2 PR #15:** Unknown job types could previously inherit autonomous execution if a handler was registered. The executor now uses a small reviewed autonomous allowlist (monitoring, lead processing and Salesforce ingestion); unknown types default to human approval. Routine AIRWISE publishing remains approval-gated until a real handler and channel permissions are verified.
+- **CortexPrism-Cloud PR #1:** Found a real deployment defect: the gateway defaulted to loopback inside its container while Caddy called it over the Docker network. Compose now explicitly binds the gateway to the container interfaces behind Caddy, while preserving no direct gateway host port. Added runtime behavior tests as well as static deployment checks.
+- **OneMaster-MCP PR #1:** Found that MCP approval tool schemas were not enforced by the server itself; missing fields could be stringified as `undefined`. Server-side validation now rejects malformed MCP requests before writes. The REST approval endpoints now share the streaming body limit and validate required fields and payload types before database writes.
+- All three PRs remain draft and mergeable, not merged. Their latest workflows failed before steps; changes are NOT VERIFIED by execution yet.
+
+### Release and safety boundary
+
+No production deployment, OAuth setup, credential entry, publishing, customer communication, payment, purchase, marketplace write or account change was performed. No paid service or runner was selected. The 80% target remains a measured engineering objective, not authority to bypass missing verification.
