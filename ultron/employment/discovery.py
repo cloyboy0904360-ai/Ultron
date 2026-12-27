@@ -301,7 +301,7 @@ def parse_rss_feed(feed_xml: str, captured_at: str | None = None) -> list[dict[s
             continue
         employer = _xml_field(item, "company", "hiringOrganization", "employer") or "Employer not stated"
         salary = _xml_field(item, "salary", "baseSalary")
-        amounts = re.findall(r"£\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)", salary)
+        amounts = re.findall(r"£\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)", salary)
         pay_values = [_money_minor(value.replace(",", "")) for value in amounts[:2]]
         pay_values = [value for value in pay_values if value is not None]
         pay_min = min(pay_values) if pay_values else None
@@ -408,8 +408,10 @@ def discover_records(
             if record and record["remote_status"] == "remote":
                 records.append(record)
                 metrics["remote_records"] += 1
+    rss_success = False
     try:
         feed_xml = fetcher(RSS_FEED_URL)
+        rss_success = True
         if stats is not None:
             stats["rss_feed_succeeded"] = 1
             stats["rss_records_parsed"] = 0
@@ -422,7 +424,7 @@ def discover_records(
         if stats is not None:
             stats["rss_feed_succeeded"] = 0
             stats["rss_records_parsed"] = 0
-    if successful_searches == 0 and not (stats and stats.get("rss_feed_succeeded")):
+    if successful_searches == 0 and not rss_success:
         raise RuntimeError("all configured public job sources failed; discovery did not run")
     unique: dict[str, dict[str, Any]] = {}
     for record in records:
