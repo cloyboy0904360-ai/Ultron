@@ -68,3 +68,15 @@ def test_missing_uk_eligibility_is_not_qualified():
     assert result.status == "NOT_VERIFIED"
     assert "UK_ELIGIBILITY_UNCONFIRMED" in result.reasons
 
+
+def test_unresolved_candidate_suitability_flags_are_not_qualified():
+    result = screen_opportunity(record(
+        verification_status="VERIFIED",
+        risk_flags=[
+            "DEVICE_OVERLAY_PERMISSION_TO_CONFIRM",
+            "GAMING_INTEREST_NOT_CONFIRMED",
+            "SCREEN_AUDIO_CONSENT_NOT_CONFIRMED",
+        ],
+    ))
+    assert result.status == "NOT_VERIFIED"
+    assert "CANDIDATE_SUITABILITY_CONFIRMATION_REQUIRED" in result.reasons
