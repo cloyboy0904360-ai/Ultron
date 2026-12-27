@@ -14,6 +14,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from decimal import Decimal, InvalidOperation
 from html.parser import HTMLParser
@@ -28,6 +29,10 @@ SEARCH_URLS = (
     "https://www.jobs.service.gov.uk/jobs/search?search=work%20from%20home",
 )
 ALLOWED_HOST = "www.jobs.service.gov.uk"
+ALLOWED_HOSTS = frozenset({ALLOWED_HOST, "devitjobs.uk", "www.devitjobs.uk"})
+RSS_FEED_URL = "https://devitjobs.uk/job_feed.xml"
+RSS_SOURCE_NAME = "DevITjobs UK public feed"
+RSS_SOURCE_MARKER = "<!-- ULTRON_DISCOVERY_SOURCE: devitjobs-uk -->"
 MAX_RESPONSE_BYTES = 2_000_000
 MAX_DETAIL_PAGES = 8
 MAX_NEW_ISSUES = 5
@@ -260,15 +265,96 @@ def parse_job_posting(
     }
 
 
+
+def _xml_field(item: ET.Element, *names: str) -> str:
+    wanted = {name.lower() for name in names}
+    for element in item.iter():
+        local = element.tag.rsplit("}", 1)[-1].lower()
+        if local in wanted:
+            value = (element.attrib.get("href") or " ".join("".join(element.itertext()).split())).strip()
+            if value:
+                return value
+    return ""
+
+
+def parse_rss_feed(feed_xml: str, captured_at: str | None = None) -> list[dict[str, Any]]:
+    """Parse a public UK jobs RSS/Atom feed into conservative screening records."""
+    try:
+        root = ET.fromstring(feed_xml)
+    except ET.ParseError:
+        return []
+    records: list[dict[str, Any]] = []
+    for item in root.iter():
+        if item.tag.rsplit("}", 1)[-1].lower() not in {"item", "entry"}:
+            continue
+        title = _xml_field(item, "title")
+        link = _xml_field(item, "link")
+        description = _plain_text(_xml_field(item, "description", "summary", "encoded", "content"))
+        if not title or not description or not link:
+            continue
+        parsed = urllib.parse.urlsplit(link)
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            continue
+        source_url = urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
+        full_text = f"{title} {description}".lower()
+        if not any(term in full_text for term in ("remote", "work from home", "home based", "home-based")):
+            continue
+        employer = _xml_field(item, "company", "hiringOrganization", "employer") or "Employer not stated"
+        salary = _xml_field(item, "salary", "baseSalary")
+        amounts = re.findall(r"£\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)", salary)
+        pay_values = [_money_minor(value.replace(",", "")) for value in amounts[:2]]
+        pay_values = [value for value in pay_values if value is not None]
+        pay_min = min(pay_values) if pay_values else None
+        pay_max = max(pay_values) if pay_values else None
+        basis_text = f"{salary} {description}".lower()
+        pay_basis = "HOUR" if "per hour" in basis_text or "hourly" in basis_text else (
+            "YEAR" if "per year" in basis_text or "annual" in basis_text else "Not stated"
+        )
+        uk_mentioned = any(term in full_text for term in (" united kingdom", " uk ", "uk-based", "uk based"))
+        eligibility = (
+            "UK applicants may be eligible; confirm the advertised restrictions"
+            if uk_mentioned else "Not stated in the public feed"
+        )
+        identity = _xml_field(item, "guid", "id") or source_url
+        digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:20]
+        records.append({
+            "opportunity_id": f"devitjobs-uk-{digest}",
+            "source_url": source_url,
+            "captured_at": captured_at or dt.datetime.now(dt.UTC).isoformat(),
+            "platform": RSS_SOURCE_NAME,
+            "employer": employer,
+            "title": title,
+            "description": description[:12000],
+            "eligibility": eligibility,
+            "remote_status": "remote",
+            "device_requirements": "Smartphone compatibility not stated in the public feed; confirm before applying.",
+            "pay_currency": "GBP",
+            "pay_min_minor": pay_min,
+            "pay_max_minor": pay_max,
+            "pay_basis": pay_basis,
+            "payout_timing": "Not stated in the public feed; confirm before applying",
+            "deadline": _xml_field(item, "validThrough", "deadline") or "Not stated",
+            "evidence_excerpt": description[:600],
+            "verification_status": "PARTIAL",
+            "risk_flags": [
+                "PHONE_COMPATIBILITY_NOT_STATED",
+                "PAYOUT_TIMING_NOT_STATED",
+                "SOURCE_IS_THIRD_PARTY_AGGREGATOR",
+            ] + ([] if pay_values else ["PAY_NOT_STATED"])
+              + ([] if uk_mentioned else ["UK_ELIGIBILITY_NOT_STATED"]),
+        })
+    return records
+
+
 def fetch_public_page(url: str) -> str:
     parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme != "https" or parsed.hostname not in {ALLOWED_HOST}:
+    if parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS:
         raise ValueError("public source URL is outside the allowlisted host")
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
     class SameHostRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, req, fp, code, msg, headers, newurl):
             target = urllib.parse.urlsplit(newurl)
-            if target.scheme != "https" or target.hostname != ALLOWED_HOST:
+            if target.scheme != "https" or target.hostname != parsed.hostname:
                 raise urllib.error.HTTPError(newurl, code, "redirect outside allowlisted source", headers, fp)
             return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -322,9 +408,26 @@ def discover_records(
             if record and record["remote_status"] == "remote":
                 records.append(record)
                 metrics["remote_records"] += 1
-    if successful_searches == 0:
-        raise RuntimeError("all GOV.UK public search pages failed; discovery did not run")
-    return records
+    try:
+        feed_xml = fetcher(RSS_FEED_URL)
+        if stats is not None:
+            stats["rss_feed_succeeded"] = 1
+            stats["rss_records_parsed"] = 0
+        feed_records = parse_rss_feed(feed_xml)
+        records.extend(feed_records)
+        if stats is not None:
+            stats["rss_records_parsed"] = len(feed_records)
+            stats["remote_records"] += len(feed_records)
+    except (OSError, RuntimeError, ValueError):
+        if stats is not None:
+            stats["rss_feed_succeeded"] = 0
+            stats["rss_records_parsed"] = 0
+    if successful_searches == 0 and not (stats and stats.get("rss_feed_succeeded")):
+        raise RuntimeError("all configured public job sources failed; discovery did not run")
+    unique: dict[str, dict[str, Any]] = {}
+    for record in records:
+        unique.setdefault(record["opportunity_id"], record)
+    return list(unique.values())
 
 
 def _task_body(record: dict[str, Any]) -> str:
@@ -381,7 +484,7 @@ def main() -> int:
         metrics: dict[str, int] = {}
         records = discover_records(stats=metrics)
         if args.dry_run:
-            print(json.dumps({"status": "DRY_RUN", "source": SOURCE_NAME,
+            print(json.dumps({"status": "DRY_RUN", "source": "GOV.UK Find a job + DevITjobs UK public feed",
                               "discovered": len(records), **metrics,
                               "sample_titles": [item["title"] for item in records[:5]]}, ensure_ascii=False))
             return 0
