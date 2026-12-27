@@ -1,4 +1,4 @@
-from ultron.employment.discovery import extract_job_links, parse_job_posting
+from ultron.employment.discovery import discover_records, extract_job_links, parse_job_posting
 
 
 def test_extract_job_links_only_accepts_canonical_gov_job_detail_urls():
@@ -122,3 +122,49 @@ def test_remote_in_job_title_is_detected_but_hybrid_is_not_promoted():
         captured_at="2026-12-27T16:00:00+00:00",
     )
     assert hybrid["remote_status"] == "unknown"
+
+
+
+def test_discovery_queues_only_explicitly_remote_govuk_vacancies_and_reports_counts():
+    search = '<a href="/jobs/remote-1">Remote</a><a href="/jobs/office-1">Office</a>'
+    remote = """
+    <script type="application/ld+json">
+    {"@type":"JobPosting","title":"Remote Support Adviser",
+     "description":"Work from home in the UK.",
+     "hiringOrganization":{"name":"Example"},
+     "jobLocationType":"TELECOMMUTE",
+     "applicantLocationRequirements":{"@type":"Country","name":"United Kingdom"}}
+    </script>
+    """
+    office = """
+    <script type="application/ld+json">
+    {"@type":"JobPosting","title":"Office Clerk",
+     "description":"Office based role.",
+     "hiringOrganization":{"name":"Example"}}
+    </script>
+    """
+    pages = {
+        "https://www.jobs.service.gov.uk/jobs/search?keywords=remote": search,
+        "https://www.jobs.service.gov.uk/jobs/search?keywords=work%20from%20home": search,
+        "https://www.jobs.service.gov.uk/jobs/remote-1": remote,
+        "https://www.jobs.service.gov.uk/jobs/office-1": office,
+    }
+    metrics = {}
+    records = discover_records(fetcher=lambda url: pages[url], stats=metrics)
+    assert len(records) == 1
+    assert records[0]["title"] == "Remote Support Adviser"
+    assert metrics["search_pages_succeeded"] == 2
+    assert metrics["job_links_found"] == 4
+    assert metrics["detail_pages_fetched"] == 2
+    assert metrics["job_postings_parsed"] == 2
+    assert metrics["remote_records"] == 1
+
+
+def test_discovery_fails_closed_when_all_govuk_search_pages_fail():
+    def unavailable(_url):
+        raise RuntimeError("source unavailable")
+
+    import pytest
+
+    with pytest.raises(RuntimeError, match="all GOV.UK public search pages failed"):
+        discover_records(fetcher=unavailable)
