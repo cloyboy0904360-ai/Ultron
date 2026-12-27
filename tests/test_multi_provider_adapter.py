@@ -9,7 +9,7 @@ def test_multi_provider_adapter_uses_only_configured_provider_and_model(monkeypa
     monkeypatch.setenv("ULTRON_LLM_PROVIDER", "groq")
     monkeypatch.setenv("ULTRON_LLM_MODEL", "openai/gpt-oss-20b")
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
-    monkeypatch.setenv("ULTRON_LLM_ZERO_COST_CONFIRMED", "true")
+    monkeypatch.setenv("ULTRON_LLM_ZERO_COST_CONFIRMED_GROQ", "true")
     response = {
         "choices": [{
             "message": {
@@ -42,7 +42,7 @@ def test_multi_provider_adapter_rejects_missing_cost_confirmation_before_request
     monkeypatch.setenv("ULTRON_LLM_PROVIDER", "groq")
     monkeypatch.setenv("ULTRON_LLM_MODEL", "openai/gpt-oss-20b")
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
-    monkeypatch.delenv("ULTRON_LLM_ZERO_COST_CONFIRMED", raising=False)
+    monkeypatch.delenv("ULTRON_LLM_ZERO_COST_CONFIRMED_GROQ", raising=False)
 
     with patch("ultron.multi_provider_adapter._post_chat_completion") as send:
         try:
@@ -60,7 +60,7 @@ def test_multi_provider_adapter_rejects_profile_outside_agent_scope_before_reque
     monkeypatch.setenv("ULTRON_LLM_PROVIDER", "groq")
     monkeypatch.setenv("ULTRON_LLM_MODEL", "openai/gpt-oss-20b")
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
-    monkeypatch.setenv("ULTRON_LLM_ZERO_COST_CONFIRMED", "true")
+    monkeypatch.setenv("ULTRON_LLM_ZERO_COST_CONFIRMED_GROQ", "true")
 
     with patch("ultron.multi_provider_adapter._post_chat_completion") as send:
         try:
