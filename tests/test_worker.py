@@ -732,6 +732,8 @@ def test_worker_rejects_unmarked_bot_issue():
 def test_worker_fails_closed_when_shared_core_protocol_is_unavailable():
     from unittest.mock import patch
 
-    with patch("ultron.worker.load_core_protocol", side_effect=RuntimeError("protocol unavailable")):
-        with pytest.raises(RuntimeError, match="protocol unavailable"):
-            AgentWorker("FINANCE_CONTROL", FakeQueue())
+    with (
+        patch("ultron.worker.load_core_protocol", side_effect=RuntimeError("protocol unavailable")),
+        pytest.raises(RuntimeError, match="protocol unavailable"),
+    ):
+        AgentWorker("FINANCE_CONTROL", FakeQueue())
