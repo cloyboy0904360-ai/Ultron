@@ -32,9 +32,11 @@ def main() -> int:
         f"- Internal research pipelines allocated/recovered: {result['allocated']}",
         f"- Total stored: {result['stored_opportunities']}",
         "",
-        "This run uses public-source evidence and deterministic rules only. "
-        "It does not contact prospects, submit applications, publish, spend money "
-        "or establish customer demand or revenue.",
+        (
+            "This run uses public-source evidence and deterministic rules only. "
+            "It does not contact prospects, submit applications, publish, spend money "
+            "or establish customer demand or revenue."
+        ),
         "",
         "## Source errors",
         "",
