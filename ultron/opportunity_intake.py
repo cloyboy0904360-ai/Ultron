@@ -8,8 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
-import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -242,41 +241,51 @@ def _allocate(ledger: ExecutionLedger, record: dict[str, Any]) -> str:
     )
     if existing:
         return str(existing["pipeline_id"])
-    pipeline = ledger.create_pipeline(
-        pipeline_name,
-        (
-            f"Research opportunity for {record['owner_stream']}: "
-            f"{record['title']}. Validate source evidence and relevance only."
-        ),
-        [
-            {
-                "department_id": "nova",
-                "objective": (
-                    f"Independently validate opportunity for {record['owner_stream']}: "
-                    f"{record['title']}. Do not contact anyone or make commitments."
-                ),
-                "inputs": {
-                    "owner_stream": record["owner_stream"],
-                    "source_url": record["source_url"],
-                    "source_name": record["source_name"],
-                    "evidence": record["evidence"],
-                    "eligibility": record["eligibility"],
-                    "confidence": record["confidence"],
-                    "estimated_effort": record["estimated_effort"],
-                    "risk": record["risk"],
-                    "score": record["score"],
-                },
-                "required_evidence": [
-                    "source_url_verified",
-                    "relevance_assessment",
-                    "eligibility_decision",
-                    "risk_review",
-                ],
-                "external_action": False,
-            }
-        ],
-    )
-    return str(pipeline["pipeline_id"])
+    try:
+        pipeline = ledger.create_pipeline(
+            pipeline_name,
+            (
+                f"Research opportunity for {record['owner_stream']}: "
+                f"{record['title']}. Validate source evidence and relevance only."
+            ),
+            [
+                {
+                    "department_id": "nova",
+                    "objective": (
+                        f"Independently validate opportunity for {record['owner_stream']}: "
+                        f"{record['title']}. Do not contact anyone or make commitments."
+                    ),
+                    "inputs": {
+                        "owner_stream": record["owner_stream"],
+                        "source_url": record["source_url"],
+                        "source_name": record["source_name"],
+                        "evidence": record["evidence"],
+                        "eligibility": record["eligibility"],
+                        "confidence": record["confidence"],
+                        "estimated_effort": record["estimated_effort"],
+                        "risk": record["risk"],
+                        "score": record["score"],
+                    },
+                    "required_evidence": [
+                        "source_url_verified",
+                        "relevance_assessment",
+                        "eligibility_decision",
+                        "risk_review",
+                    ],
+                    "external_action": False,
+                }
+            ],
+        )
+        return str(pipeline["pipeline_id"])
+    except sqlite3.IntegrityError:
+        # A concurrent intake run may have won the unique pipeline-name insert.
+        existing = next(
+            (item for item in ledger.list_pipelines() if item["name"] == pipeline_name),
+            None,
+        )
+        if existing is None:
+            raise
+        return str(existing["pipeline_id"])
 
 
 def discover_and_allocate(
