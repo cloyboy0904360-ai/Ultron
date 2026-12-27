@@ -96,7 +96,7 @@ def test_parse_job_posting_falls_back_to_visible_public_job_page_when_jsonld_is_
     assert record["pay_min_minor"] == 1250
     assert record["verification_status"] == "PARTIAL"
 
-def test_remote_in_job_title_is_detected_but_hybrid_is_not_promoted():
+def test_remote_in_title_without_explicit_remote_details_is_not_promoted():
     remote_html = """
     <script type="application/ld+json">
     {"@type":"JobPosting","title":"Finance Assistant (Remote)",
@@ -108,7 +108,7 @@ def test_remote_in_job_title_is_detected_but_hybrid_is_not_promoted():
         remote_html, "https://www.jobs.service.gov.uk/jobs/remote-finance",
         captured_at="2026-12-27T16:00:00+00:00",
     )
-    assert remote["remote_status"] == "remote"
+    assert remote["remote_status"] == "unknown"
 
     hybrid_html = """
     <script type="application/ld+json">
