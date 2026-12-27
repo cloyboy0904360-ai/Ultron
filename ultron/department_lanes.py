@@ -111,14 +111,89 @@ def validate_lane_labels(
     )
 
 
+class _DepartmentQueueView:
+    """Expose one department queue through the core worker's queue interface."""
+
+    def __init__(self, queue: GitHubQueue, lane: DepartmentLane):
+        self.queue = queue
+        self.lane = lane
+
+    def list_issues(self, agent: str, status: str) -> list[dict[str, Any]]:
+        if agent.upper() != self.lane.core_worker:
+            return []
+        return self.queue.list_department_issues(
+            self.lane.profile_id, self.lane.department, status
+        )
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.queue, name)
+
+
 class DepartmentWorker:
-    """Run one task from exactly one profile/department queue."""
+    """Seed and execute one task from exactly one profile/department queue."""
 
     def __init__(self, lane: DepartmentLane, queue: GitHubQueue):
         self.lane = lane
         self.queue = queue
+        self.lane_queue = _DepartmentQueueView(queue, lane)
+        self.worker = AgentWorker(lane.core_worker, self.lane_queue)
+
+    def _seed_if_idle(self) -> None:
+        labels = [
+            *self.lane.labels,
+            "status:ready", "status:running", "status:blocked",
+            "status:verified", "status:failed",
+        ]
+        self.queue.ensure_labels(labels)
+        for status in ("ready", "running", "blocked"):
+            if self.queue.list_department_issues(
+                self.lane.profile_id, self.lane.department, status
+            ):
+                return
+
+        task = {
+            "operation": "department_work",
+            "input": {
+                "department": self.lane.department,
+                "objective": (
+                    "Advance AIRWISE UK promotion of the Shark NeverChange5 Air Purifier "
+                    "using the canonical TikTok Shop product destination."
+                ),
+                "context": [
+                    "Brand: AIRWISE UK; keep public identity anonymous.",
+                    "Product: Shark NeverChange5 Air Purifier.",
+                    "Canonical affiliate destination: "
+                    "https://www.tiktok.com/view/product/1729468961013927739",
+                    "Owner-supplied commission is £4 per sale; verify current terms.",
+                    "Owner-supplied displayed price was £89.99; recheck live listing before use.",
+                ],
+                "constraints": [
+                    "£0 spend; no paid services, APIs, credits or subscriptions.",
+                    "Draft and internal work only unless existing channel authority is verified.",
+                    "No new accounts, connections, Shopify, spam or duplicate mass-posting.",
+                    "Use only verified product claims and clear affiliate disclosure.",
+                ],
+            },
+        }
+        fence = chr(96) * 3
+        body = (
+            f"<!-- ULTRON_DEPARTMENT_TASK profile={self.lane.profile_id} "
+            f"department={self.lane.department} -->\n\n"
+            "Automatically seeded AIRWISE UK department work item.\n\n"
+            f"{fence}ultron-task\n"
+            + json.dumps(task, ensure_ascii=False)
+            + f"\n{fence}"
+        )
+        self.queue.create_department_issue(
+            self.lane.profile_id,
+            self.lane.department,
+            f"AIRWISE UK — {self.lane.profile_id.upper()} / {self.lane.department.title()}",
+            body,
+        )
 
     def run_once(self, dry_run: bool = True) -> dict[str, Any]:
+        self.worker._recover_stale_leases()
+        self._seed_if_idle()
         for issue in self.queue.list_department_issues(
             self.lane.profile_id, self.lane.department, "ready"
         ):
@@ -132,7 +207,7 @@ class DepartmentWorker:
             operation, _ = parse_task(issue.get("body", ""))
             if operation not in self.lane.allowed_operations:
                 continue
-            result = AgentWorker(self.lane.core_worker, self.queue).run_once(
+            result = self.worker.run_once(
                 dry_run=dry_run, issue_number=issue["number"]
             )
             return {
@@ -148,7 +223,6 @@ class DepartmentWorker:
             "status": "IDLE",
             "processed": 0,
         }
-
 
 def main() -> int:
     parser = argparse.ArgumentParser()
