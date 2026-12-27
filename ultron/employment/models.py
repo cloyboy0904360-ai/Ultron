@@ -74,7 +74,7 @@ def validate_opportunity_record(data: dict) -> OpportunityRecord:
 
     captured_at = required_text("captured_at")
     try:
-        timestamp = datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
+        timestamp = datetime.fromisoformat(captured_at)
     except ValueError as exc:
         raise ValueError("captured_at must be an ISO-8601 timestamp") from exc
     if timestamp.tzinfo is None:
