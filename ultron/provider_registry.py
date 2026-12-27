@@ -49,7 +49,8 @@ def get_provider_config(env: Mapping[str, str] | None = None) -> dict[str, Any]:
     if provider not in PROVIDERS:
         raise ValueError("LLM provider is not allowlisted")
 
-    if values.get("ULTRON_LLM_ZERO_COST_CONFIRMED", "").lower() != "true":
+    confirmation_name = f"ULTRON_LLM_ZERO_COST_CONFIRMED_{provider.upper()}"
+    if values.get(confirmation_name, "").lower() != "true":
         raise PermissionError(
             "provider is blocked until its zero-cost terms and limits are verified"
         )
