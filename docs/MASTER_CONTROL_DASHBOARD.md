@@ -42,7 +42,7 @@ The eight owner-defined roles have instructions, permissions, prohibited actions
 
 ## Employment pilot — NOVA (separate from commercial income lanes)
 
-**Current status:** AUTOMATION IMPLEMENTED — LIVE SOURCE SMOKE VERIFICATION IN PROGRESS; NOT YET ACTIVATED.
+**Current status:** LIVE — bounded GOV.UK discovery and NOVA screening are merged to `main`; first scheduled production run pending.
 
 | Control | Integrated route | Dashboard evidence |
 |---|---|---|
@@ -56,7 +56,7 @@ The issue lifecycle label reports whether ULTRON processed and recorded the task
 
 **Discovery loop (LIVE on `main`; scheduled execution enabled):** `.github/workflows/agent-runtime.yml` runs a bounded NOVA discovery job every six hours (UTC), separate from the four existing scheduled workers. It reads the official GOV.UK Find a job public search pages, filters to explicitly remote records, creates at most five deduplicated NOVA dashboard issues per run, and invokes the existing deterministic worker. It uses no paid API, browser automation, account login or external service credentials. The GOV.UK adapter parses JobPosting structured data and falls back to visible public vacancy text. Only records explicitly marked remote are queued; pay, eligibility and device suitability remain subject to screening.
 
-Missing pay, payout timing, UK eligibility or explicit smartphone compatibility remains `NOT_VERIFIED`; no inferred suitability is promoted to `QUALIFIED`. The source-specific bot marker is required before a GitHub Actions-created issue is trusted by the worker. Public issue comments contain only public opportunity metadata.
+Missing pay, payout timing, UK eligibility or explicit smartphone compatibility remains `NOT_VERIFIED`; no inferred suitability is promoted to `QUALIFIED`. Roles requiring professional registration or regulated credentials (for example GMC, NMC or HCPC) also remain `NOT_VERIFIED` until credential suitability is confirmed. The source-specific bot marker is required before a GitHub Actions-created issue is trusted by the worker. Public issue comments contain only public opportunity metadata.
 
 MyJobScotland is not yet included: its public disclaimer describes datafeeds under Open Government Licence principles, but an approved feed endpoint has not been established. No application, employer contact, account creation, contract, payment or paid service is permitted. Owner approval remains mandatory for applications, employer contact and all external commitments.
 
