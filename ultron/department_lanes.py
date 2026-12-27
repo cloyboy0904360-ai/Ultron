@@ -1,0 +1,177 @@
+"""Independent Marketing, Research and Development queues for every specialist profile.
+
+GitHub Issues provide durable queue records; each profile/department pair has a
+separate label namespace and bounded worker invocation. The worker reuses the
+existing safe core handler and cannot expand its operation permissions.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from ultron.ai_adapter import ALLOWED_PROFILES_BY_AGENT
+from ultron.agents import AGENT_OPERATIONS
+from ultron.github_queue import GitHubQueue
+from ultron.worker import AgentWorker, parse_task
+
+ROOT = Path(__file__).resolve().parents[1]
+PROFILE_PATH = ROOT / "config" / "agents" / "profiles.json"
+DEPARTMENTS = ("marketing", "research", "development")
+
+DEPARTMENT_OPERATIONS = {
+    "marketing": frozenset({
+        "draft_reply", "draft_growth_experiment", "draft_customer_response",
+        "draft_product_listing", "keyword_brief",
+    }),
+    "research": frozenset({
+        "break_down_objective", "keyword_brief", "supplier_evidence_check",
+        "product_quality_check", "calculate_unit_economics", "calculate_margin",
+        "summarise_kpis", "screen_employment_opportunity",
+    }),
+    "development": frozenset({
+        "code_review_checklist", "prioritise_tasks", "workflow_readiness_check",
+        "security_gate", "operational_controls_dry_run",
+    }),
+}
+
+
+@dataclass(frozen=True)
+class DepartmentLane:
+    profile_id: str
+    core_worker: str
+    department: str
+
+    @property
+    def queue_key(self) -> str:
+        return f"{self.profile_id}:{self.department}"
+
+    @property
+    def labels(self) -> tuple[str, str]:
+        return (f"agent:{self.profile_id}", f"department:{self.department}")
+
+    @property
+    def allowed_operations(self) -> frozenset[str]:
+        return DEPARTMENT_OPERATIONS[self.department] & AGENT_OPERATIONS[self.core_worker]
+
+
+def build_lanes(departments: tuple[str, ...] = DEPARTMENTS) -> tuple[DepartmentLane, ...]:
+    """Build one independent lane for every registered profile and department."""
+    if not isinstance(departments, tuple) or any(item not in DEPARTMENTS for item in departments):
+        raise ValueError("unknown department")
+    if len(set(departments)) != len(departments):
+        raise ValueError("departments must be unique")
+    try:
+        registry = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        raise RuntimeError("specialist profile registry is unavailable or invalid") from None
+    profiles = registry.get("profiles")
+    if not isinstance(profiles, list) or not profiles:
+        raise ValueError("specialist profile registry must contain profiles")
+
+    profile_to_core = {
+        profile_id: core
+        for core, profile_ids in ALLOWED_PROFILES_BY_AGENT.items()
+        for profile_id in profile_ids
+    }
+    lanes: list[DepartmentLane] = []
+    seen: set[str] = set()
+    for profile in profiles:
+        if not isinstance(profile, dict):
+            raise TypeError("each specialist profile must be an object")
+        profile_id = profile.get("id")
+        if not isinstance(profile_id, str) or not profile_id or profile_id in seen:
+            raise ValueError("specialist profile ids must be unique non-empty strings")
+        seen.add(profile_id)
+        core = profile_to_core.get(profile_id)
+        if core is None:
+            raise ValueError(f"specialist profile {profile_id!r} has no runtime owner")
+        for department in departments:
+            lane = DepartmentLane(profile_id, core, department)
+            if not lane.allowed_operations:
+                raise ValueError(f"{lane.queue_key} has no permitted operations")
+            lanes.append(lane)
+    return tuple(lanes)
+
+
+def validate_lane_labels(
+    labels: list[str], profile_id: str, department: str
+) -> bool:
+    """Require one exact profile label and one exact department label."""
+    if department not in DEPARTMENTS:
+        return False
+    profile_labels = [item for item in labels if item.startswith("agent:")]
+    department_labels = [item for item in labels if item.startswith("department:")]
+    return (
+        profile_labels == [f"agent:{profile_id}"]
+        and department_labels == [f"department:{department}"]
+    )
+
+
+class DepartmentWorker:
+    """Run one task from exactly one profile/department queue."""
+
+    def __init__(self, lane: DepartmentLane, queue: GitHubQueue):
+        self.lane = lane
+        self.queue = queue
+
+    def run_once(self, dry_run: bool = True) -> dict[str, Any]:
+        for issue in self.queue.list_issues(self.lane.core_worker, "ready"):
+            labels = [
+                item.get("name", "")
+                for item in issue.get("labels", [])
+                if isinstance(item, dict)
+            ]
+            if not validate_lane_labels(labels, self.lane.profile_id, self.lane.department):
+                continue
+            operation, _ = parse_task(issue.get("body", ""))
+            if operation not in self.lane.allowed_operations:
+                continue
+            result = AgentWorker(self.lane.core_worker, self.queue).run_once(
+                dry_run=dry_run, issue_number=issue["number"]
+            )
+            return {
+                **result,
+                "profile": self.lane.profile_id,
+                "department": self.lane.department,
+                "queue": self.lane.queue_key,
+            }
+        return {
+            "profile": self.lane.profile_id,
+            "department": self.lane.department,
+            "queue": self.lane.queue_key,
+            "status": "IDLE",
+            "processed": 0,
+        }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--profile", required=True)
+    parser.add_argument("--department", choices=DEPARTMENTS, required=True)
+    parser.add_argument("--execute", action="store_true")
+    args = parser.parse_args()
+    lanes = {lane.queue_key: lane for lane in build_lanes()}
+    key = f"{args.profile}:{args.department}"
+    if key not in lanes:
+        parser.error("unknown specialist profile or department lane")
+    try:
+        result = DepartmentWorker(lanes[key], GitHubQueue.from_environment()).run_once(
+            dry_run=not args.execute
+        )
+    except (ValueError, TypeError, PermissionError, RuntimeError) as exc:
+        result = {
+            "profile": args.profile,
+            "department": args.department,
+            "status": "FAILED",
+            "error": str(exc)[:1000],
+        }
+    print(json.dumps(result, ensure_ascii=False))
+    return 0 if result.get("status") not in {"FAILED"} else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
