@@ -145,7 +145,7 @@ class DepartmentWorker:
             "status:verified", "status:failed",
         ]
         self.queue.ensure_labels(labels)
-        for status in ("ready", "running", "blocked"):
+        for status in ("ready", "running", "blocked", "failed"):
             if self.queue.list_department_issues(
                 self.lane.profile_id, self.lane.department, status
             ):
