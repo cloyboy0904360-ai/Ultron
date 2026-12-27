@@ -165,8 +165,8 @@ def run_analysis(
         "next_steps (string array), limitations (string array)."
     )
     system_prompt += (
-        "\\n\\nMandatory ULTRON Core Operating Protocol (canonical versioned policy; "
-        "obey it within this worker's actual capabilities and the current task):\\n"
+        "\n\nMandatory ULTRON CORE OPERATING PROTOCOL (canonical versioned policy; "
+        "obey it within this worker's actual capabilities and the current task):\n"
         + load_core_protocol()
     )
     if skill_content:
