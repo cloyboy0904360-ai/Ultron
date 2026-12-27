@@ -1,9 +1,3 @@
-import hashlib
-import hmac
-import json
-import os
-import stat
-
 import pytest
 
 from ultron.execution import ExecutionLedger, SharedExecutionLayer
@@ -14,10 +8,14 @@ AUDITOR_SECRET = "test-only-auditor-signing-secret-32-bytes"
 
 
 def auditor_signature(task_id, evidence, secret=AUDITOR_SECRET):
+    import hashlib
+    import hmac
+    import json
+
     canonical = json.dumps(evidence, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    digest = hashlib.sha256(canonical.encode()).hexdigest()
     message = f"{task_id}\\nauditor\\n{digest}".encode()
-    return hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
+    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
 
 def make_layer(tmp_path):
     ledger = ExecutionLedger(tmp_path / "ultron-ledger.sqlite3")
@@ -42,6 +40,9 @@ def test_department_routes_to_one_of_four_bounded_workers(tmp_path, department, 
 
 
 def test_ledger_database_is_private_and_rejects_public_parent_directory(tmp_path):
+    import os
+    import stat
+
     if os.name != "posix":
         pytest.skip("POSIX file permission semantics required")
     private_dir = tmp_path / "private-ledger"
