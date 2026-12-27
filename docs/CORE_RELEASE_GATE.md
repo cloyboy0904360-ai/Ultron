@@ -24,10 +24,11 @@ ULTRON is being consolidated into four role-scoped workers coordinated by ULTRON
 
 ## Safety constraints
 
-- No customer message may be sent by an agent.
-- No listing may be published by an agent.
-- No spend, transfer, refund, supplier order or purchase is permitted.
-- No production dispatch or fulfilment action is permitted.
+- Routine factual business-development messages may be sent autonomously within approved scope and lawful channels; opt-outs must be honoured.
+- Agents may manage onboarding, scheduling, delivery and payment follow-up only within exact owner-approved contract terms.
+- Contract acceptance/signature, binding variations/termination, legal attestations, guarantees, spend, payments, refunds, credit, subscriptions and settlements require fresh owner approval bound to exact terms and amount.
+- No approval may be inferred from an agent decision, task label, draft or unverified verbal assumption.
+- Provider adapters for signature, invoice dispatch, payment and banking remain blocked until separately authenticated, tested and approved.
 - No account association or account-setting change without explicit approval.
 - No payment, sale, dispatch or delivery is VERIFIED from a mock or local test.
 - Scottish Pride Shopify is excluded; only approved Tiny Harbour/eBay scope may be evaluated.
@@ -62,3 +63,12 @@ Before calling the network operational, prove each core agent independently:
 `CORRECT -> COMPLETE -> CONNECTED -> WORKING -> LIVE -> MEASURED -> EVIDENCE CAPTURED`
 
 Any missing gate remains BLOCKED. Do not label ULTRON or its agents LIVE based on documentation, mocks, issue labels or successful unit tests alone.
+
+
+## Operational approval integration status
+
+The authority policy is called from the GitHub Actions worker. Synthetic approval IDs, payload hashes and hash-chained audit events are stored on task Issues. The owner identity defaults to the repository owner; `ULTRON_OWNER_GITHUB_LOGIN` may override it. Synthetic tests cover owner-only grants, rejection of other commenters, exact payload matching, approval consumption and public-repository blocking.
+
+**The repository is public.** The worker blocks live legal/financial commitments and all future side-effect handlers here. Approval comments do not copy payload values, but task bodies are also public: real customer, contract, legal or payment information must not be placed in Issues. A private queue and private approval interface are mandatory before live contracts or financial commitments can be enabled.
+
+This is not production contract execution. The existing allowlisted task handlers remain deterministic and side-effect-free. No live email, e-signature, invoicing, payment or banking adapter exists in this change. The GitHub comment audit is tamper-evident but not immutable. Fresh CI, end-to-end tests and protected audit retention remain required before production approval.

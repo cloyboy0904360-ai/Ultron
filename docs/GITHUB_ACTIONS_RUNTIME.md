@@ -57,11 +57,24 @@ GitHub Issues does not provide a transactional lease primitive. Workers therefor
 - Only repository owners, collaborators and members can submit eligible tasks.
 - Exactly one mapped capability label and `status:ready` are required.
 - Credentials and customer secrets must not be placed in issue bodies, logs, docs or source.
-- No spend, payment, refund, supplier order, customer message, publication or production deployment is permitted by these handlers.
-- A passing checklist is not a substitute for human approval or provider verification.
+- Routine factual business communications are within delegated authority only after an approved channel and compliance checks exist; this worker currently has no live email-sending adapter.
+- Customer onboarding, scheduling, delivery and payment follow-up may occur only within exact owner-approved contract terms; this worker currently has no live contract/signature/invoice/payment adapter.
+- Contract acceptance/signature, binding variations/termination, legal attestations, guarantees, spending, payments, refunds, credit, subscriptions and settlements require fresh owner approval bound to exact action and payload.
+- Unknown actions fail closed. Approval records must be authenticated by a trusted owner-facing control; an agent cannot approve its own request.
+- A passing checklist is not a substitute for owner approval, authentication or provider verification.
+- The worker calls the deterministic authority policy and stores synthetic approval IDs, payload hashes, workflow states and hash-chained audit events in GitHub Issue comments. Because this repository is public, live restricted actions and all future side-effect handlers are blocked; only synthetic tests on deterministic read-only handlers may use this approval path.
 
 ## Verification gate
 
 The four-agent branch must pass `ruff check .`, `pytest -q` and `python scripts/validate_repository.py`. Verify dry-run mode first for each core agent and confirm that issue labels and comments remain unchanged. Only after explicit approval may a separate controlled execution test be considered. Scheduled recurrence, lease recovery under contention, Make heartbeat delivery and live commerce integrations remain separate acceptance gates.
 
 The handlers are deterministic operations, not general-purpose LLM agents. A fifteen-minute schedule is not proof of uninterrupted 24/7 availability. Production remains BLOCKED until every release gate is independently verified.
+
+
+## Operational owner approvals and public-repository restriction
+
+The worker integrates `ultron.authority` with `ultron.approval_store.GitHubApprovalStore`. A task may include `_authority_action`; the worker hashes the remaining input and stores only the action, approval ID, expiry, requester and payload hash in its approval comment. It never copies the exact payload into the approval comment. The owner identity defaults to `github.repository_owner`; the Actions variable `ULTRON_OWNER_GITHUB_LOGIN` may override it. An owner grant must be a comment on the same Issue with the exact `ULTRON_APPROVAL_GRANTED` marker and approval ID. The worker verifies the authenticated GitHub `user.login`, exact payload hash and expiry, then consumes a successful approval once.
+
+**This repository is public.** The worker blocks live legal/financial commitments and all future side-effect handlers here. Only explicitly marked synthetic tests against deterministic read-only handlers may exercise the approval path. Do not put real customer, contract, legal or payment information in GitHub Issues. A private task queue and private approval interface are required before live contracts or financial commitments can be enabled.
+
+The audit stream is hash-chained and full comment history is paginated before verification. This detects modified or missing interior events, but GitHub comments are not immutable; a deleted final event cannot be detected. Production requires a protected append-only audit sink. The current handlers remain deterministic and side-effect-free; no live email, signature, invoice, payment or banking provider is connected.

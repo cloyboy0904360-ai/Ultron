@@ -1,0 +1,35 @@
+name: Approval Controls
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  approval-controls:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install -e .
+
+      - name: Run authority, approval-store, worker and queue tests
+        run: |
+          pytest -q \
+            tests/test_authority.py \
+            tests/test_approval_store.py \
+            tests/test_worker.py \
+            tests/test_github_queue.py

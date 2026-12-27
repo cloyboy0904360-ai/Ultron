@@ -91,9 +91,9 @@ The parser exposes this order; an execution host must enforce it.
 
 ## Safety and execution boundary
 
-The command parser never grants permission. In particular, `/ceo`, `/expert`, and any other command cannot authorise spending, transfers, purchases, account changes, credential access, external communications, publishing, customer transactions, fulfilment, dispatch, or destructive actions.
+The command parser never grants permission. In particular, /ceo, /expert, and any other command cannot authorise legal or financial commitments. Delegated routine business operations and owner-only actions are governed by ultron.authority; a command prefix cannot bypass those checks.
 
-The GitHub worker separately enforces the agent operation allowlist. Existing handler limits remain unchanged: SALES only drafts and never sends; PIXEL only prepares listings and never publishes; OPS checks evidence and never dispatches; FINANCE calculates and reconciles only; FORGE prepares technical review material and does not merge/deploy; NOVA creates bounded plans and cannot approve restricted actions.
+The GitHub worker separately enforces the agent operation allowlist. Existing handler allowlists remain unchanged in this PR. The new business-authority policy is a separate deterministic control library and is not yet integrated into worker execution. Routine communication and contract operations are policy-authorised only within approved scope; legal and financial commitments remain owner-only. FINANCE_CONTROL cannot approve its own restricted actions.
 
 ## Issue submission
 
