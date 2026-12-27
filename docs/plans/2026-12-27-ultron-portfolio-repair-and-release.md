@@ -1,0 +1,225 @@
+# ULTRON Portfolio Repair and Release Plan
+
+> **For agentic workers:** Execute this plan task by task. Every task must use an isolated branch, focused failing test, minimum repair, focused pass, integration verification and independent evidence. Stop at any external approval boundary.
+
+**Goal:** Reconcile and repair the five active ULTRON operating streams and their supporting repositories without disrupting working operations, spending money or claiming unverified production capability.
+
+**Architecture:** `cloyboy0904360-ai/Ultron` remains the canonical command, task, policy and evidence repository. Supporting repositories remain isolated implementation components; they do not become competing controllers. Use GitHub Issues as the durable task queue, PRs for reviewed code changes, and source-linked evidence for every status transition.
+
+**Tech Stack:** Python, pytest, Ruff, GitHub Actions, SQLite where already implemented, Node.js/npm, Deno, Docker/Compose where already configured, GitHub Issues and pull requests.
+
+## Global Constraints
+
+- £0 upfront: no paid API, model, credit, subscription, hosting, runner upgrade, advertising or fallback.
+- Preserve existing operations, repository history, workflows, data and approval gates. Do not bulk-close issues, delete legacy records or replace working architecture.
+- The active five streams are AIRWISE UK — Shark NeverChange5 affiliate; Trucks AI; AIRWISE Agency; BuilderFlow AI; and remote online employment.
+- AIRWISE UK is an anonymous brand. Its canonical product destination is https://www.tiktok.com/view/product/1729468961013927739. Owner-provided commission and displayed prices are planning context only and must be rechecked against the live offer before public use.
+- No Shopify, Scottish Pride, Scottish recovery, Tiny Harbour, old Etsy/eBay or unrelated legacy campaign is to be reactivated.
+- Keep TikTok, YouTube, Instagram, Facebook and Google Business Profile as requested channel targets, but publish only to existing AIRWISE-owned accounts with verified identity, permissions and compliant content. Do not use personal or legacy brand profiles.
+- Trucks AI is a separate YouTube audience-development operation, not an AIRWISE product channel.
+- No external publishing, prospect outreach, job application submission, customer messaging, payments, transfers, purchases, account changes, contract acceptance, legal attestation, production deployment or irreversible action without the applicable owner approval.
+- AI execution, heartbeat delivery and external integrations remain off unless a zero-cost configuration, permission boundary and end-to-end test are independently verified.
+- Never fabricate execution results, task IDs, revenue, provider settlement, channel ownership, test outcomes or deployment status.
+- Status vocabulary: READY, RUNNING, VERIFIED, BLOCKED, AWAITING APPROVAL, FAILED, PAUSED, NOT VERIFIED.
+- Completion gates: CORRECT → COMPLETE → CONNECTED → WORKING → LIVE → MEASURED → EVIDENCE CAPTURED.
+- A green CI run verifies code in that runner only. It does not prove a persistent runtime, connected account, public publishing, customer delivery or cleared revenue.
+- Do not merge draft PRs merely because they are mergeable. Require all relevant checks, conflict review, security review and the repository-specific acceptance gate.
+
+---
+
+## Repository inventory and known work to preserve
+
+| Repository | Role | Existing work / known boundary |
+|---|---|---|
+| `Ultron` | Canonical controller and operating register | PR #171 AIRWISE specialist queues; #154 persistent execution ledger; #143 free-LLM adapter; #144 global agent workflow standard; #130 runtime hardening; other open drafts must be reconciled, not duplicated. |
+| `Ultron-2` | Legacy/auxiliary revenue executor | PR #15 fail-closed executor repair; CI previously failed before steps with runner ID 0. Do not use as production controller until tests pass. |
+| `ULTRON-` | Separate FastAPI / revenue engine prototype | PR #5 closes unauthenticated operational routes; PR #4 is a broad workforce implementation but production handlers and deployment are not verified. Keep isolated from canonical ULTRON. |
+| `CortexPrism-Cloud` | Separate read-only MCP gateway experiment | Gateway security design exists; CI runner provisioning, OAuth, provider credentials, runtime and deployment remain blocked or unverified. Keep standalone upstream MCP local-only. |
+| `OneMaster-MCP` | Marketplace MCP foundation | Product drafts and approval records exist; Etsy/eBay OAuth, live marketplace adapters, stock, fulfilment and deployment are not implemented or verified. |
+| `omo-dori-mode-experimental` | Third-party experimental agent tool | Not a production dependency. Requires external software, host and messaging setup; do not install or activate as part of this repair. |
+
+## Execution order
+
+### Task 1: Establish canonical inventory and prevent duplicate execution
+
+**Files:**
+- Read: `docs/MASTER_CONTROL_DASHBOARD.md`
+- Read: `docs/ACTIVE_FIVE_STREAM_PORTFOLIO.md`
+- Read: `docs/TASK_REGISTER.md`
+- Read: `config/ultron2/operating_system.json`
+- Read: all open PRs and relevant open issues in the five repositories above.
+- Modify only the canonical register and dashboard in a separate reviewed PR if their current contents materially disagree.
+
+**Interfaces:**
+- Consumes: repository names, current default branches, open PR metadata, issue labels, workflow run IDs, existing task/status schemas.
+- Produces: one dated inventory with canonical owner, repository role, active stream, PR dependencies, blockers, next action and evidence links.
+
+- [ ] Capture default branch and current HEAD for each repository.
+- [ ] Fetch the full open-PR list and identify duplicate, superseded, conflicting and dependent work.
+- [ ] Verify whether PR #171, #154, #143, #130, #15 and #5 have changed since the last audit.
+- [ ] Preserve all existing issues and PRs; do not close or merge them during inventory.
+- [ ] Compare the five-stream overlay with the legacy six-lane JSON schema and validator.
+- [ ] Add tests before any schema migration. Migrate the schema, validator, dashboard and dependent docs atomically only after compatibility and rollback behaviour are proven.
+
+**Verification:**
+- Run `python scripts/validate_repository.py` and `python scripts/validate_ultron2_registry.py` in `Ultron` where present.
+- Expected: current schemas validate; any mismatch is reported as a named blocker rather than silently rewritten.
+- Evidence: inventory commit SHA, PR URLs, workflow URLs and test summaries.
+
+### Task 2: Verify and consolidate the AIRWISE workforce and durable execution design
+
+**Files:**
+- Review: `Ultron` PR #171 and PR #154, including every changed file and review comment.
+- Review: `config/agents/profiles.json`, `ultron/department_lanes.py`, existing worker handlers, task queue and runtime workflows on the relevant PR branches.
+- Review: `docs/ROLLING_EXECUTION_RUNTIME.md` and `docs/ULTRON_CONTINUOUS_EXECUTION_ROADMAP.md` where present on PR #154.
+
+**Interfaces:**
+- Consumes: specialist profile registry, department labels, GitHub issue queue, worker handler contracts, persistent task ledger, approval records and evidence records.
+- Produces: one compatible implementation with no competing queue or duplicated scheduler.
+
+- [ ] Check PR #171's department label trigger, issue author trust marker, profile/department isolation, task seeding, duplicate prevention, lease recovery and retry idempotency.
+- [ ] Confirm the stated 9 profiles × 3 departments = 27 lanes from the actual registry; reject hard-coded counts that drift from profile data.
+- [ ] Check whether task completion is based on real handler output and evidence, not heartbeat or a synthetic success object.
+- [ ] Review PR #154 for atomic task claims, persistence, append-only audit events, lease recovery, retry bounds and independent verification.
+- [ ] Reconcile #171 and #154 on a clean main-based integration branch; retain one authoritative task state and one scheduler path.
+- [ ] Add regression tests for concurrent claims, stale lease recovery, duplicate external-action prevention, failed-task retention, restart persistence, invalid evidence and independent pipeline progress.
+- [ ] Keep external delivery and LLM calls disabled until separately verified.
+
+**Verification:**
+- Run `ruff check .`, `pytest -q`, `python scripts/validate_repository.py` and the repository's finance/publishing dry-run.
+- Expected: all focused and full tests pass; dry-run proves no spend and no external action.
+- Require at least two independently successful scheduled runs with real, durable internal work before reporting a scheduled worker as RUNNING.
+- Do not merge or enable overnight execution merely because PR CI passes.
+
+### Task 3: Repair ULTRON-2 fail-closed executor without bypassing runner restrictions
+
+**Files:**
+- Review: `Ultron-2` PR #15 and its full changed-file patch.
+- Review: `.github/workflows`, `tests/`, `scripts/`, `src/` and `config/` on the PR branch.
+
+**Interfaces:**
+- Consumes: registered handler map, job type, approval policy, persisted job state and verifier.
+- Produces: a job that is CLOSED only after a registered handler returns valid output and verification succeeds; otherwise BLOCKED, AWAITING_APPROVAL or FAILED.
+
+- [ ] Confirm unregistered job types cannot produce output, written-results flags or fabricated next-job IDs.
+- [ ] Confirm payment, publishing outside standing authorisation, contracts and account changes remain AWAITING_APPROVAL.
+- [ ] Confirm routine authorised actions still require a real handler and verification.
+- [ ] Reproduce the Actions runner failure using the exact recorded run and job IDs; capture whether any runner or workflow step was provisioned.
+- [ ] Inspect repository Actions enablement, runner availability and account usage restrictions without changing billing or weakening security.
+- [ ] Run `python -m unittest discover -s tests` and workflow validation on a working free runner only if already available.
+- [ ] If GitHub-hosted runners remain unavailable, document the external runner/account blocker. Do not pretend the tests ran and do not switch to a paid runner.
+
+**Acceptance:**
+- Tests prove blocked unimplemented work, approval holds, no fake side effects, valid registered-handler completion and persisted status.
+- Merge only after actual test evidence and security checks are green.
+
+### Task 4: Close the ULTRON- authentication and release gaps
+
+**Files:**
+- Review: `ULTRON-` PR #5 and PR #4.
+- Review: `ultron/auth.py`, `ultron/api/app.py`, `tests/`, Docker/Compose and deployment documentation.
+
+**Interfaces:**
+- Consumes: configured API keys, principal scopes, operations API and revenue API.
+- Produces: unauthenticated requests denied for operational/business data; health/readiness may remain public; privileged actions require explicit scopes and approval.
+
+- [ ] Check every route, not only operation listing, for authentication and least-privilege scope enforcement.
+- [ ] Test missing, malformed, invalid and insufficient-scope keys.
+- [ ] Test that caller-supplied approver identity cannot grant authority.
+- [ ] Check secret redaction, startup validation, database persistence, backup/restore and deployment exposure.
+- [ ] Run `pytest -q`, `pip-audit`, Compose validation and the existing container smoke tests if the free runner is available.
+- [ ] Keep Stripe webhook and any production endpoint disabled until a real secret store, verified callback URL and authorised owner configuration exist.
+- [ ] Keep this prototype separate; do not make it a second canonical ULTRON.
+
+### Task 5: Complete CortexPrism-Cloud's safe read-only gateway verification
+
+**Files:**
+- Review: `CortexPrism-Cloud/docs/security-audit.md`, `docs/blocker-resolution-2026-12-27.md`, `package.json`, Docker/Compose, gateway source and workflow files.
+
+**Interfaces:**
+- Consumes: authenticated internal Cortex API, gateway bearer validation, exact Origin allowlist and fixed read-only routes.
+- Produces: only the approved read-only health, agent-list and workflow-list MCP tools.
+
+- [ ] Keep the upstream standalone MCP endpoint bound to loopback and never expose it publicly.
+- [ ] Check fixed route/method allowlists, origin validation, body limits, rate limits, token separation and secret redaction.
+- [ ] Verify protocol negotiation and rejection of unsupported protocol versions.
+- [ ] Run `npm test`, the documented Deno checks and Docker build on an already available free runner.
+- [ ] Investigate the recorded Actions runner failure without buying credits, enabling paid billing or weakening security.
+- [ ] Keep OAuth and deployment blocked until a no-cost identity tenant, resource URI, least-privilege scopes and end-to-end client tests are configured.
+- [ ] Never request or accept secrets in chat; owner enters them directly into the private secret store.
+
+### Task 6: Keep OneMaster-MCP marketplace operations approval-gated
+
+**Files:**
+- Review: `OneMaster-MCP/README.md`, `package.json`, `src/`, `migrations/`, `wrangler.jsonc` and tests.
+
+**Interfaces:**
+- Consumes: local product draft, approval request/decision and protected session.
+- Produces: auditable local draft and approval record only; no external marketplace side effect until a separately reviewed adapter and explicit approval exist.
+
+- [ ] Run `npm test` and `npm run typecheck`.
+- [ ] Confirm no route can publish, purchase, message customers, change prices, issue refunds or transfer funds.
+- [ ] Confirm stock remains unverified until a supplier check exists.
+- [ ] Keep Etsy/eBay OAuth and live sync disabled until callback URLs, encrypted token storage and least-privilege scopes are independently tested.
+- [ ] Keep production deployment NOT VERIFIED until a real deployment and health check are evidenced.
+
+### Task 7: Resolve AIRWISE and Trucks AI business-side blockers
+
+**Files:**
+- Read: canonical campaign configuration, product evidence, channel permission audit and YouTube channel audit in `Ultron`.
+- Update only the status/evidence records after owner-provided proof or read-only provider evidence is available.
+
+**Interfaces:**
+- Consumes: canonical Shark product URL, current official listing terms, verified channel identity/permissions, affiliate attribution and provider settlement.
+- Produces: compliant content drafts, verified channel readiness, measured click/commission evidence and accurate status.
+
+- [ ] Verify the live Shark listing, current commission, disclosure requirements and attribution route.
+- [ ] Keep the owner-reported prior sale separate from cleared, provider-referenced commission.
+- [ ] Verify AIRWISE UK ownership and publishing permissions on TikTok, YouTube, Instagram, Facebook and Google Business Profile individually.
+- [ ] Do not use legacy Scottish recovery, Scottish Pride or personal social/Google profiles.
+- [ ] Verify Trucks AI channel identity and upload permission separately from AIRWISE.
+- [ ] Check video rights, factual claims, titles, descriptions and monetisation eligibility before any upload.
+- [ ] Prepare drafts and metadata internally; do not publish while the destination remains unverified.
+- [ ] Keep AIRWISE Agency and BuilderFlow AI at preparation stage until a demonstrable offer and delivery scope exist.
+- [ ] Keep remote employment discovery limited to public vacancies; owner approval is required before applications or employer contact.
+
+### Task 8: Final portfolio verification and controlled release decision
+
+**Files:**
+- Update: `docs/MASTER_CONTROL_DASHBOARD.md`, `docs/ACTIVE_FIVE_STREAM_PORTFOLIO.md`, `docs/TASK_REGISTER.md` only after the evidence from Tasks 1–7 exists.
+
+- [ ] Re-run all affected tests and repository validators after the last code change.
+- [ ] Re-fetch changed files and PR status from GitHub to confirm the committed content.
+- [ ] Re-check workflow runs, job steps, security results, open review comments and merge conflicts.
+- [ ] Confirm no secret, credential, payment, publishing, customer contact or account change was made.
+- [ ] Record each repository and income stream as VERIFIED, RUNNING, READY, BLOCKED or NOT VERIFIED with evidence and next action.
+- [ ] Produce a final report distinguishing completed code changes, tests passed, CI runner failures, owner actions and production actions not performed.
+- [ ] Do not label the whole portfolio COMPLETE while any required release gate remains unresolved.
+
+## Required execution prompt for ULTRON / GitHub coding agents
+
+You are executing the ULTRON Portfolio Repair and Release Plan in this repository. First inspect the current branch, working tree, repository instructions, open PRs, issues, workflows and test commands. Do not assume this plan or any earlier status report is current.
+
+Follow exactly: INSPECT → IDENTIFY FLAWS → REPRODUCE → FIX → TEST → VERIFY → COMPLETE → NEXT.
+
+For every repair:
+1. Identify the smallest failing behaviour and cite the exact file, function, workflow, issue or run.
+2. Add a focused regression test before changing implementation.
+3. Reproduce the failure and record the actual output. If the runner cannot start, record that as an infrastructure blocker; do not claim a test failure or pass.
+4. Implement the smallest safe correction on an isolated branch. Preserve unrelated work and all existing operational controls.
+5. Run focused tests, the full repository test suite, lint, security and policy validation as applicable.
+6. Re-fetch the changed files and workflow evidence independently.
+7. Update the issue and PR with exact commit SHA, test commands, results, limitations and next action.
+8. Move to the next independent task only when the current task has evidence or a clearly recorded blocker.
+
+Hard prohibitions: no spending, paid credits, subscriptions, paid runners, paid fallback, new accounts, new integrations, secrets in chat, public publishing to unverified channels, customer/employer outreach, job applications, payments, transfers, purchases, contract acceptance, legal attestation, production deployment or account changes. Do not weaken security to bypass a runner or permission failure.
+
+Do not merge a draft PR or activate a workflow merely because it is technically mergeable. Do not describe deterministic handlers as autonomous LLM agents. Do not describe a heartbeat as task completion. Do not describe views, clicks, pending commission, proposals or applications as received revenue. Do not mark VERIFIED without independent evidence. When an owner-only action is required, stop at AWAITING APPROVAL and provide one precise request.
+
+Final response must contain: completed changes and commit/PR links; exact tests and results; unresolved runner/infrastructure blockers; owner actions; external actions not performed; and the next highest-value task. Continue through all tasks that can safely proceed without owner input, and stop only at a genuine permission, credential, infrastructure or approval boundary.
+
+## Release decision
+
+Current overall decision: **REPAIR PLAN DEFINED — IMPLEMENTATION AND PRODUCTION READINESS NOT VERIFIED.**
+
+The plan becomes complete only when all repository-specific acceptance checks are evidenced and every owner-only dependency is clearly recorded. A successful code review or CI run alone does not authorise production activation.
