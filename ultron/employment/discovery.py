@@ -419,7 +419,7 @@ def parse_rss_feed(
         link = _xml_field(item, "link", "url", "joburl")
         if stats is not None and title and len(stats["rss_sample_titles"]) < 5:
             stats["rss_sample_titles"].append(title)
-        description = _plain_text(_xml_field(item, "description", "summary", "encoded", "content"))
+        description = _plain_text(_xml_field(item, "description", "jobdescription", "summary", "encoded", "content"))
         if not title or not description or not link:
             continue
         parsed = urllib.parse.urlsplit(link)
