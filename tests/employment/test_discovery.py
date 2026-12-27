@@ -53,7 +53,7 @@ def test_parse_job_posting_extracts_only_public_structured_vacancy_facts():
 def test_parse_job_posting_does_not_assume_remote_or_uk_eligibility():
     html = """
     <script type="application/ld+json">
-    {"@type":"JobPosting","title":"Office Clerk","description":"Office based role",
+    {"@type":"JobPosting","title":"Office Clerk","description":"Role details are not stated",
      "hiringOrganization":{"name":"Example"}}
     </script>
     """
