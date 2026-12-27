@@ -239,10 +239,21 @@ def main() -> int:
     queue = GitHubQueue.from_environment()
     try:
         if args.all:
-            results = [
-                DepartmentWorker(lane, queue).run_once(dry_run=not args.execute)
-                for lane in build_lanes()
-            ]
+            results = []
+            for lane in build_lanes():
+                try:
+                    result = DepartmentWorker(lane, queue).run_once(
+                        dry_run=not args.execute
+                    )
+                except (ValueError, TypeError, PermissionError, RuntimeError) as exc:
+                    result = {
+                        "profile": lane.profile_id,
+                        "department": lane.department,
+                        "queue": lane.queue_key,
+                        "status": "FAILED",
+                        "error": str(exc)[:1000],
+                    }
+                results.append(result)
             print(json.dumps(results, ensure_ascii=False))
             return 0 if all(item.get("status") != "FAILED" for item in results) else 1
 
