@@ -1,6 +1,5 @@
-from ultron.pipeline_bootstrap import bootstrap
-
 from ultron.execution import ExecutionLedger
+from ultron.pipeline_bootstrap import bootstrap
 
 
 EXPECTED_STREAMS = {
