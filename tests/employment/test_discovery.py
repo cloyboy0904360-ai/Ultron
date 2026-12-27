@@ -73,3 +73,25 @@ def test_parse_job_posting_rejects_non_jobposting_and_unsafe_url():
         '<script type="application/ld+json">{"@type":"JobPosting"}</script>',
         "https://evil.example/jobs/x",
     ) is None
+
+def test_parse_job_posting_falls_back_to_visible_public_job_page_when_jsonld_is_absent():
+    html = """
+    <html><head><title>Remote Customer Adviser</title></head>
+    <body><main>
+      <h1>Remote Customer Adviser</h1>
+      <p>Employer: Example Services</p>
+      <p>Remote role. UK applicants may apply. Salary £12.50 per hour.</p>
+      <p>Support customers by phone and web chat from home.</p>
+    </main></body></html>
+    """
+    record = parse_job_posting(
+        html, "https://www.jobs.service.gov.uk/jobs/remote-adviser",
+        captured_at="2026-12-27T16:00:00+00:00",
+    )
+    assert record is not None
+    assert record["title"] == "Remote Customer Adviser"
+    assert record["employer"] == "Example Services"
+    assert record["remote_status"] == "remote"
+    assert record["eligibility"].startswith("UK applicants")
+    assert record["pay_min_minor"] == 1250
+    assert record["verification_status"] == "PARTIAL"
