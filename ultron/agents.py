@@ -39,7 +39,7 @@ OPERATION_AUTHORITY_ACTIONS: dict[str, str] = {
 }
 
 SAFE_READONLY_OPERATIONS = frozenset({
-    "break_down_objective", "draft_reply", "keyword_brief",
+    "break_down_objective", "department_work", "draft_reply", "keyword_brief",
     "draft_growth_experiment", "draft_customer_response",
     "draft_product_listing", "product_quality_check", "supplier_evidence_check",
     "calculate_unit_economics", "fulfilment_readiness",
@@ -51,21 +51,21 @@ SAFE_READONLY_OPERATIONS = frozenset({
 
 AGENT_OPERATIONS: dict[str, frozenset[str]] = {
     "REVENUE": frozenset({
-        "break_down_objective", "draft_reply", "keyword_brief",
+        "break_down_objective", "department_work", "draft_reply", "keyword_brief",
         "draft_growth_experiment", "draft_customer_response",
         "screen_employment_opportunity",
     }),
     "COMMERCE": frozenset({
-        "draft_product_listing", "product_quality_check",
+        "department_work", "draft_product_listing", "product_quality_check",
         "supplier_evidence_check", "calculate_unit_economics",
         "fulfilment_readiness",
     }),
     "OPERATIONS": frozenset({
-        "code_review_checklist", "prioritise_tasks",
+        "department_work", "code_review_checklist", "prioritise_tasks",
         "workflow_readiness_check",
     }),
     "FINANCE_CONTROL": frozenset({
-        "calculate_margin", "security_gate", "summarise_kpis", "operational_controls_dry_run",
+        "department_work", "calculate_margin", "security_gate", "summarise_kpis", "operational_controls_dry_run",
     }),
 }
 
@@ -107,7 +107,44 @@ def execute_task(agent: str, operation: str, data: dict[str, Any]) -> TaskResult
     if not isinstance(data, dict):
         raise TypeError("task input must be a JSON object")
 
-    if operation == "break_down_objective":
+    if operation == "department_work":
+        department = _required_text(data, "department").lower()
+        if department not in {"marketing", "research", "development"}:
+            raise ValueError("department must be marketing, research or development")
+        objective = _required_text(data, "objective")
+        context = _text_list(data, "context")
+        constraints = _text_list(data, "constraints")
+        workstreams = {
+            "marketing": [
+                "Identify the intended audience and compliant value proposition.",
+                "Prepare original channel-specific copy and metadata as drafts.",
+                "Check affiliate disclosure, product facts, link accuracy and asset rights.",
+                "Record channel readiness; do not publish without verified standing authority.",
+            ],
+            "research": [
+                "Gather current primary-source evidence for product, price and commission terms.",
+                "Separate verified facts, owner-supplied claims and unknowns.",
+                "Compare audience intent and competing information without inventing metrics.",
+                "Attach source references and confidence limits to each finding.",
+            ],
+            "development": [
+                "Inspect the existing repository and identify the smallest safe change.",
+                "Write a failing behavioural test before changing production code.",
+                "Implement on an isolated feature branch and run focused plus regression tests.",
+                "Record test evidence and leave merge or deployment behind its approval gate.",
+            ],
+        }
+        output = {
+            "department": department,
+            "objective": objective,
+            "context": context,
+            "constraints": constraints,
+            "work_plan": workstreams[department],
+            "delivery": "DRAFT_OR_INTERNAL_WORK_ONLY",
+            "external_actions_performed": False,
+            "spend_pence": 0,
+        }
+    elif operation == "break_down_objective":
         objective = _required_text(data, "objective")
         constraints = _text_list(data, "constraints")
         output = {
