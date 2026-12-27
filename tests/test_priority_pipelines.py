@@ -1,7 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
-from ultron.execution import ExecutionLedger
+from ultron.execution import ExecutionLedger, SharedExecutionLayer
 from ultron.pipeline_bootstrap import bootstrap
 
 
@@ -25,8 +25,11 @@ def test_priority_pipelines_bootstrap_idempotently_and_progress_independently(tm
     assert airwise_task.department_id == "nova"
     assert airwise_task.runtime_owner == "REVENUE"
 
-    # Simulate independently verified evidence for AIRWISE UK's research stage.
-    ledger.set_output(airwise_task.task_id, {"summary": "Offer evidence gathered"})
+    # Exercise the real execution and independent-verification boundary.
+    SharedExecutionLayer(ledger).run_ai(
+        airwise_task.task_id,
+        provider=lambda worker, profile, prompt: {"summary": "Offer evidence gathered"},
+    )
     ledger.verify(
         airwise_task.task_id,
         "auditor",
