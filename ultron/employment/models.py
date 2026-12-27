@@ -1,8 +1,6 @@
 """Validated public opportunity metadata; never store applicant information here."""
 
-import dataclasses
-import datetime
-import urllib.parse
+from dataclasses import dataclass
 
 
 _ALLOWED_FIELDS = frozenset({
@@ -17,7 +15,7 @@ _PRIVATE_KEY_FRAGMENTS = (
 )
 
 
-@dataclasses.dataclass(frozen=True)
+@dataclass(frozen=True)
 class OpportunityRecord:
     opportunity_id: str
     source_url: str
@@ -65,6 +63,8 @@ def validate_opportunity_record(data: dict) -> OpportunityRecord:
         raise ValueError("opportunity_id must be a stable non-empty identifier")
 
     source_url = required_text("source_url")
+    import urllib.parse
+
     parsed = urllib.parse.urlsplit(source_url)
     if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
         raise ValueError("source_url must be a safe HTTPS URL without credentials")
@@ -73,6 +73,8 @@ def validate_opportunity_record(data: dict) -> OpportunityRecord:
 
     captured_at = required_text("captured_at")
     try:
+        import datetime
+
         timestamp = datetime.datetime.fromisoformat(captured_at)
     except ValueError as exc:
         raise ValueError("captured_at must be an ISO-8601 timestamp") from exc
