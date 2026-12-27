@@ -1,9 +1,23 @@
+import hashlib
+import hmac
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
 
 from ultron.execution import ExecutionLedger, SharedExecutionLayer
+
+
+AUDITOR_SECRET = "test-only-auditor-signing-secret-32-bytes"
+
+
+def auditor_signature(task_id, evidence, secret=AUDITOR_SECRET):
+    canonical = json.dumps(evidence, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    message = f"{task_id}\\nauditor\\n{digest}".encode("utf-8")
+    return hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
+
 
 
 def test_verified_stage_automatically_creates_next_stage_for_existing_worker(tmp_path):
@@ -39,8 +53,12 @@ def test_verified_stage_automatically_creates_next_stage_for_existing_worker(tmp
         first.task_id,
         provider=lambda worker, profile, prompt: {"summary": "Market reviewed"},
     )
+    evidence = {"source_url": "https://example.org/market"}
+    import os
+    os.environ["ULTRON_AUDITOR_HMAC_SECRET"] = AUDITOR_SECRET
     advanced = ledger.verify(
-        first.task_id, "auditor", {"source_url": "https://example.org/market"}
+        first.task_id, "auditor", evidence,
+        signature=auditor_signature(first.task_id, evidence),
     )
 
     assert advanced.status == "VERIFIED"
@@ -117,7 +135,7 @@ def test_pipeline_does_not_advance_without_independent_verification(tmp_path):
         task.task_id, provider=lambda worker, profile, prompt: {"draft": "candidate"}
     )
     with pytest.raises(PermissionError, match="AUDITOR"):
-        ledger.verify(task.task_id, "nova", {"source": "https://example.org"})
+        ledger.verify(task.task_id, "nova", {"source": "https://example.org"}, signature="0" * 64)
     snapshot = ledger.get_pipeline(pipeline["pipeline_id"])
     assert snapshot["current_stage_index"] == 0
     assert snapshot["current_task_id"] == task.task_id
@@ -140,7 +158,10 @@ def test_final_verified_stage_completes_only_its_own_pipeline(tmp_path):
     SharedExecutionLayer(ledger).run_ai(
         task.task_id, provider=lambda worker, profile, prompt: {"summary": "done"}
     )
-    ledger.verify(task.task_id, "auditor", {"source": "https://example.org"})
+    evidence = {"source": "https://example.org"}
+    import os
+    os.environ["ULTRON_AUDITOR_HMAC_SECRET"] = AUDITOR_SECRET
+    ledger.verify(task.task_id, "auditor", evidence, signature=auditor_signature(task.task_id, evidence))
     assert ledger.get_pipeline(pipeline["pipeline_id"])["status"] == "COMPLETED"
 
 
