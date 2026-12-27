@@ -39,6 +39,10 @@ def main() -> None:
     if "load_core_protocol" not in runtime:
         raise SystemExit("The shared worker must load the canonical core protocol.")
 
+    discovery = (root / "ultron/employment/discovery.py").read_text(encoding="utf-8")
+    if "load_core_protocol" not in discovery:
+        raise SystemExit("The NOVA discovery workflow must load the canonical core protocol.")
+
     print("Repository validation checks passed.")
 
 
