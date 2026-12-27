@@ -413,23 +413,32 @@ class ExecutionLedger:
     def record_output(
         self, task_id: str, worker: str, output: dict[str, Any]
     ) -> StoredTask:
-        task = self.get(task_id)
-        if task.runtime_owner != worker.upper():
-            raise PermissionError("only the assigned worker may record task output")
-        if task.status != "RUNNING":
-            raise RuntimeError("only a running task may accept output")
         if not isinstance(output, dict):
             raise TypeError("task output must be a JSON object")
         encoded = _encode(output)
         if len(encoded) > 32000:
             raise ValueError("task output exceeds the 32000-character limit")
+        normalized_worker = worker.upper()
         with self._connect() as connection:
-            connection.execute(
-                "UPDATE tasks SET status='NOT_VERIFIED',output_json=?,updated_at=? WHERE task_id=?",
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT runtime_owner,status FROM tasks WHERE task_id=?", (task_id,)
+            ).fetchone()
+            if row is None:
+                raise KeyError("unknown task id")
+            if row["runtime_owner"] != normalized_worker:
+                raise PermissionError("only the assigned worker may record task output")
+            if row["status"] != "RUNNING":
+                raise RuntimeError("only a running task may accept output")
+            updated = connection.execute(
+                "UPDATE tasks SET status='NOT_VERIFIED',output_json=?,updated_at=? "
+                "WHERE task_id=? AND status='RUNNING'",
                 (encoded, time.time(), task_id),
             )
+            if updated.rowcount != 1:
+                raise RuntimeError("task state changed; reload before recording output")
             self._event(
-                connection, task_id, "task.output_recorded", worker.upper(),
+                connection, task_id, "task.output_recorded", normalized_worker,
                 {"status": "NOT_VERIFIED"},
             )
         return self.get(task_id)
