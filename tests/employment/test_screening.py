@@ -80,3 +80,10 @@ def test_unresolved_candidate_suitability_flags_are_not_qualified():
     ))
     assert result.status == "NOT_VERIFIED"
     assert "CANDIDATE_SUITABILITY_CONFIRMATION_REQUIRED" in result.reasons
+
+def test_smartphone_compatibility_wording_does_not_pass_when_explicitly_unconfirmed():
+    result = screen_opportunity(record(
+        device_requirements="Smartphone compatibility not stated in the public advert; confirm before applying."
+    ))
+    assert result.status == "NOT_VERIFIED"
+    assert "PHONE_COMPATIBILITY_UNCONFIRMED" in result.reasons

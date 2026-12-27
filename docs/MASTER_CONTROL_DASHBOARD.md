@@ -42,7 +42,7 @@ The eight owner-defined roles have instructions, permissions, prohibited actions
 
 ## Employment pilot — NOVA (separate from commercial income lanes)
 
-**Current status:** ACTIVE — MANUAL PUBLIC-SOURCE INTAKE ONLY. Automated vacancy discovery is not yet implemented.
+**Current status:** AUTOMATION IMPLEMENTED — LIVE SOURCE SMOKE VERIFICATION IN PROGRESS; NOT YET ACTIVATED.
 
 | Control | Integrated route | Dashboard evidence |
 |---|---|---|
@@ -52,9 +52,13 @@ The eight owner-defined roles have instructions, permissions, prohibited actions
 | Privacy | Public opportunity metadata and synthetic test data only | No CV, applicant identity data, credentials or private application records in public Issues/comments |
 | Authority | Deterministic screening only | `application_submitted=false`, `employer_contacted=false`, `external_actions_performed=false` |
 
-The issue lifecycle label reports whether ULTRON processed and recorded the task. The separate `screening_status` field reports the deterministic outcome (`QUALIFIED`, `NOT_VERIFIED` or `REJECTED`). A `QUALIFIED` result means the supplied record passed the configured rules; it is not independent confirmation that the employer, vacancy or pay terms are genuine. NOVA does not currently discover or fetch job listings itself.
+The issue lifecycle label reports whether ULTRON processed and recorded the task. The separate `screening_status` field reports the deterministic outcome (`QUALIFIED`, `NOT_VERIFIED` or `REJECTED`). A `QUALIFIED` result means the supplied record passed configured rules; it is not independent confirmation that the employer, vacancy or pay terms are genuine.
 
-Activation gate: integration CI green → controlled end-to-end smoke test through the real GitHub issue worker and dashboard → inspect the resulting labels and evidence comment → only then enable a real public-source screening task. No application, employer contact, account creation, contract, payment or paid service is permitted.
+**Discovery loop (feature branch; verified, pending merge to `main`):** `.github/workflows/agent-runtime.yml` runs a bounded NOVA discovery job every six hours (UTC), separate from the four existing scheduled workers. It reads the official GOV.UK Find a job public search pages, filters to explicitly remote records, creates at most five deduplicated NOVA dashboard issues per run, and invokes the existing deterministic worker. It uses no paid API, browser automation, account login or external service credentials. The GOV.UK adapter parses JobPosting structured data and falls back to visible public vacancy text. Only records explicitly marked remote are queued; pay, eligibility and device suitability remain subject to screening.
+
+Missing pay, payout timing, UK eligibility or explicit smartphone compatibility remains `NOT_VERIFIED`; no inferred suitability is promoted to `QUALIFIED`. The source-specific bot marker is required before a GitHub Actions-created issue is trusted by the worker. Public issue comments contain only public opportunity metadata.
+
+MyJobScotland is not yet included: its public disclaimer describes datafeeds under Open Government Licence principles, but an approved feed endpoint has not been established. No application, employer contact, account creation, contract, payment or paid service is permitted. Owner approval remains mandatory for applications, employer contact and all external commitments.
 
 
 ### First activation evidence — 27 December 2026
@@ -62,6 +66,10 @@ Activation gate: integration CI green → controlled end-to-end smoke test throu
 - Integration PR #159 merged to `main` at `df8886412711a814dd180a9ffd002c314928fe6c` after all observed CI/security checks passed.
 - Synthetic end-to-end smoke test: issue [#160](https://github.com/cloyboy0904360-ai/Ultron/issues/160), workflow run `52132407563` succeeded, lifecycle label reached `status:verified`, and structured evidence was recorded.
 - First public-source intake: issue [#161](https://github.com/cloyboy0904360-ai/Ultron/issues/161), workflow run `52132570396` succeeded. The PlaytestCloud candidate was processed as `screening_status=NOT_VERIFIED` because device overlay permission and participant suitability remain unconfirmed.
+- GOV.UK live-source smoke: workflow run `52134836122` succeeded; two search pages returned 16 detail links, 16 pages parsed, and three explicitly remote candidates were identified. Title-only remote wording was not treated as proof.
+- One-record live integration smoke: workflow run `52134967005` succeeded and created bot-authored issue [#163](https://github.com/cloyboy0904360-ai/Ultron/issues/163). The worker processed it, added `status:verified`, and recorded `screening_status=NOT_VERIFIED` with `application_submitted=false`, `employer_contacted=false`, and `external_actions_performed=false`. The example is a remote ENT Consultant role and is not presented as suitable or phone-compatible.
+- DevITjobs UK was excluded after its terms were found to prohibit automated access and collection; no DevITjobs feed is used.
+- The six-hour schedule is configured on this feature branch only. It will not run on `main` until PR #162 is reviewed and merged.
 - No account was created, no onboarding was completed, no employer was contacted, and no application or payment action was taken.
 
 ## Six income lanes — operational register

@@ -53,7 +53,8 @@ def screen_opportunity(record: OpportunityRecord) -> ScreeningResult:
     if record.remote_status not in {"remote", "fully remote", "remote-only"}:
         unknown.append("REMOTE_STATUS_UNCONFIRMED")
     device = record.device_requirements.lower()
-    if not any(term in device for term in ("phone", "smartphone", "mobile")):
+    device_unconfirmed = any(term in device for term in ("not stated", "unknown", "confirm before applying", "to confirm"))
+    if device_unconfirmed or not any(term in device for term in ("phone", "smartphone", "mobile")):
         unknown.append("PHONE_COMPATIBILITY_UNCONFIRMED")
     if record.pay_min_minor is None and record.pay_max_minor is None:
         unknown.append("PAY_NOT_STATED")
