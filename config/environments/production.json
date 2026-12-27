@@ -1,7 +1,7 @@
 {
   "environment": "production",
   "debug": false,
-  "payment_mode": "live",
-  "delivery_mode": "live",
+  "payment_mode": "sandbox",
+  "delivery_mode": "simulated",
   "database_path": "data/prod-ultron.db"
 }
