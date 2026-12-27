@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 
 from ultron.pipeline_bootstrap import DEFAULT_CONFIG, bootstrap
 
