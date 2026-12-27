@@ -1,7 +1,21 @@
+import hashlib
+import hmac
+import json
+
 import pytest
 
 from ultron.execution import ExecutionLedger, SharedExecutionLayer
 
+
+
+AUDITOR_SECRET = "test-only-auditor-signing-secret-32-bytes"
+
+
+def auditor_signature(task_id, evidence, secret=AUDITOR_SECRET):
+    canonical = json.dumps(evidence, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    message = f"{task_id}\\nauditor\\n{digest}".encode("utf-8")
+    return hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
 
 def make_layer(tmp_path):
     ledger = ExecutionLedger(tmp_path / "ultron-ledger.sqlite3")
@@ -69,15 +83,22 @@ def test_ai_output_is_not_verified_until_auditor_checks_evidence(tmp_path):
     with pytest.raises(PermissionError, match="AUDITOR"):
         ledger.verify(task.task_id, "nova", {
             "primary_source_url": "https://example.org", "uk_eligibility": "UK"
-        })
-    incomplete = ledger.verify(task.task_id, "auditor", {
-        "primary_source_url": "https://example.org"
-    })
+        }, signature="0" * 64)
+    monkeypatch.setenv("ULTRON_AUDITOR_HMAC_SECRET", AUDITOR_SECRET)
+    incomplete_evidence = {"primary_source_url": "https://example.org"}
+    incomplete = ledger.verify(
+        task.task_id, "auditor", incomplete_evidence,
+        signature=auditor_signature(task.task_id, incomplete_evidence),
+    )
     assert incomplete.status == "NOT_VERIFIED"
-    verified = ledger.verify(task.task_id, "auditor", {
+    verified_evidence = {
         "primary_source_url": "https://example.org",
         "uk_eligibility": "UK eligibility confirmed from source",
-    })
+    }
+    verified = ledger.verify(
+        task.task_id, "auditor", verified_evidence,
+        signature=auditor_signature(task.task_id, verified_evidence),
+    )
     assert verified.status == "VERIFIED"
     assert [event["event"] for event in ledger.events(task.task_id)][-1] == (
         "task.independently_verified"
@@ -312,7 +333,12 @@ def test_approval_held_pipeline_resumes_only_with_trusted_signed_receipt(tmp_pat
         provider=lambda worker, profile_id, prompt: {"summary": "Draft prepared"},
     )
     assert result.status == "NOT_VERIFIED"
-    ledger.verify(task_id, "auditor", {"draft": "draft evidence"})
+    monkeypatch.setenv("ULTRON_AUDITOR_HMAC_SECRET", AUDITOR_SECRET)
+    draft_evidence = {"draft": "draft evidence"}
+    ledger.verify(
+        task_id, "auditor", draft_evidence,
+        signature=auditor_signature(task_id, draft_evidence),
+    )
     advanced = ledger.get_pipeline(pipeline["pipeline_id"])
     assert advanced["current_stage_index"] == 1
     assert advanced["status"] == "RUNNING"
