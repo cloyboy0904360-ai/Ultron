@@ -93,7 +93,7 @@ jobs:
         run: python -m ultron.employment.discovery --execute --limit 5
 
   scheduled_workers:
-    if: github.event_name != 'issues'
+    if: github.event_name != 'issues' && github.event.schedule != '17 */6 * * *'
     name: ${{ matrix.agent }} core agent
     runs-on: ubuntu-latest
     timeout-minutes: 5
