@@ -8,12 +8,15 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 from urllib.parse import urlencode, urlsplit, urlunsplit
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from ultron.execution import ExecutionLedger
@@ -109,7 +112,7 @@ def _fetch(url: str) -> str:
                 response.headers.get_content_charset() or "utf-8",
                 errors="replace",
             )
-    except Exception as exc:
+    except (HTTPError, URLError, TimeoutError, OSError) as exc:
         raise RuntimeError(f"Source request failed: {type(exc).__name__}") from exc
 
 
@@ -124,7 +127,7 @@ def _parse_published(value: str | None, *, iso: bool = False) -> datetime | None
     if not value:
         return None
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00")) if iso else parsedate_to_datetime(value)
+        parsed = datetime.fromisoformat(value) if iso else parsedate_to_datetime(value)
     except (TypeError, ValueError, OverflowError):
         return None
     if parsed.tzinfo is None:
@@ -323,7 +326,7 @@ def discover_and_allocate(
             try:
                 raw = fetcher(source.url)
                 items = _read_source(source, raw)
-            except Exception as exc:
+            except (RuntimeError, ValueError, ET.ParseError) as exc:
                 result["source_errors"][name] = f"{type(exc).__name__}: {exc}"
                 continue
             result["signals_seen"] += len(items)
