@@ -168,3 +168,41 @@ def test_failure_and_output_race_has_one_atomic_winner(tmp_path):
     assert results.count("rejected") == 1
     assert sorted(results) in (["failed", "rejected"], ["recorded", "rejected"])
     assert ledger.get(task.task_id).status in {"FAILED", "NOT_VERIFIED"}
+
+
+def test_expired_worker_lease_is_recovered_and_retried_after_backoff(tmp_path, monkeypatch):
+    from ultron import execution
+
+    clock = [2_000.0]
+    monkeypatch.setattr(execution.time, "time", lambda: clock[0])
+    ledger, _ = make_layer(tmp_path)
+    task = ledger.submit("nova", "Research a bounded opportunity")
+    claimed = ledger.claim(task.task_id, "REVENUE")
+    assert claimed.status == "RUNNING"
+
+    clock[0] += 301
+    assert ledger.recover_expired_leases("REVENUE") == 1
+    recovered = ledger.get(task.task_id)
+    assert recovered.status == "FAILED"
+    assert ledger.next_ready_task("REVENUE") is None
+    assert [event["event"] for event in ledger.events(task.task_id)][-1] == "task.lease_expired"
+
+    clock[0] += 30
+    retry = ledger.next_ready_task("REVENUE")
+    assert retry is not None
+    assert retry.task_id == task.task_id
+    assert ledger.claim(task.task_id, "REVENUE").attempts == 2
+
+
+def test_unexpired_worker_lease_is_not_recovered(tmp_path, monkeypatch):
+    from ultron import execution
+
+    clock = [3_000.0]
+    monkeypatch.setattr(execution.time, "time", lambda: clock[0])
+    ledger, _ = make_layer(tmp_path)
+    task = ledger.submit("nova", "Research a bounded opportunity")
+    ledger.claim(task.task_id, "REVENUE")
+
+    clock[0] += 299
+    assert ledger.recover_expired_leases("REVENUE") == 0
+    assert ledger.get(task.task_id).status == "RUNNING"
