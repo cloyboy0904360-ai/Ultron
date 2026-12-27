@@ -16,7 +16,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from decimal import Decimal, InvalidOperation
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from ultron.github_queue import GitHubQueue
 
@@ -150,7 +151,7 @@ def _money_minor(value: Any) -> int | None:
         return None
     if not amount.is_finite() or amount < 0:
         return None
-    return int((amount * 100).quantize(Decimal("1")))
+    return int((amount * 100).quantize(Decimal(1)))
 
 
 def _salary(posting: dict[str, Any]) -> tuple[str, int | None, int | None, str]:
@@ -238,7 +239,7 @@ def parse_job_posting(
     return {
         "opportunity_id": f"govuk-find-a-job-{identity}",
         "source_url": source_url,
-        "captured_at": captured_at or dt.datetime.now(dt.timezone.utc).isoformat(),
+        "captured_at": captured_at or dt.datetime.now(dt.UTC).isoformat(),
         "platform": SOURCE_NAME,
         "employer": organisation,
         "title": title,
