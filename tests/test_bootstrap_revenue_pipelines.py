@@ -13,11 +13,11 @@ EXPECTED_STREAMS = {
 def test_bootstrap_seeds_five_independent_income_streams_and_is_idempotent(tmp_path):
     database = tmp_path / "ultron.sqlite3"
 
-    first = pipeline_bootstrap.bootstrap(database)
+    first = pipeline_bootstrap.pipeline_bootstrap.bootstrap(database)
     assert {item["name"] for item in first} == EXPECTED_STREAMS
     assert all(item["status"] == "CREATED" for item in first)
 
-    ledger = execution.ExecutionLedger(database)
+    ledger = execution.execution.ExecutionLedger(database)
     pipelines = {item["name"]: item for item in ledger.list_pipelines()}
     assert set(pipelines) == EXPECTED_STREAMS
     for pipeline in pipelines.values():
@@ -25,7 +25,7 @@ def test_bootstrap_seeds_five_independent_income_streams_and_is_idempotent(tmp_p
         assert task.status == "READY"
         assert task.department_id == pipeline["stages"][0]["department_id"]
 
-    second = bootstrap(database)
+    second = pipeline_bootstrap.bootstrap(database)
     assert {item["name"] for item in second} == EXPECTED_STREAMS
     assert all(item["status"] == "EXISTS" for item in second)
     assert len(ledger.list_pipelines()) == 5
@@ -33,14 +33,14 @@ def test_bootstrap_seeds_five_independent_income_streams_and_is_idempotent(tmp_p
 
 def test_bootstrap_preserves_existing_legacy_pipeline_records(tmp_path):
     database = tmp_path / "ultron.sqlite3"
-    ledger = ExecutionLedger(database)
+    ledger = execution.ExecutionLedger(database)
     ledger.create_pipeline(
         "legacy-validation",
         "Preserve an existing pipeline during portfolio migration",
         [{"department_id": "nova", "objective": "Legacy record remains intact"}],
     )
 
-    bootstrap(database)
+    pipeline_bootstrap.bootstrap(database)
     names = {item["name"] for item in ledger.list_pipelines()}
     assert "legacy-validation" in names
     assert EXPECTED_STREAMS.issubset(names)
@@ -48,8 +48,8 @@ def test_bootstrap_preserves_existing_legacy_pipeline_records(tmp_path):
 
 def test_external_actions_in_stream_definitions_are_approval_gated(tmp_path):
     database = tmp_path / "ultron.sqlite3"
-    bootstrap(database)
-    ledger = ExecutionLedger(database)
+    pipeline_bootstrap.bootstrap(database)
+    ledger = execution.ExecutionLedger(database)
 
     for pipeline in ledger.list_pipelines():
         gated_stages = [stage for stage in pipeline["stages"] if stage.get("external_action")]
