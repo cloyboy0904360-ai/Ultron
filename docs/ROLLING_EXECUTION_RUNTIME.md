@@ -37,13 +37,13 @@ A persistent host, private durable volume, service supervision, monitoring, back
 
 AI analysis remains fail-closed when provider configuration is absent or disabled. The workers prepare analysis only; external actions, communications, contract acceptance, spending, payments and sensitive disclosure remain subject to the existing approval controls.
 
-## Seed the three validation pipelines
+## Seed the five approved income-stream pipelines
 
-After the persistent private database is mounted, seed the three candidate pipelines once:
+After the persistent private database is mounted, seed the five owner-approved income-stream pipelines once:
 
     python scripts/bootstrap_revenue_pipelines.py --database /var/lib/ultron/ledger.sqlite3
 
-The bootstrap is idempotent: existing pipeline names are not duplicated. It creates the first research task for each pipeline, assigned through the canonical department registry to the existing four workers. The pipelines remain candidates under validation; their presence does not mean the market research, demonstrations, customer demand or revenue have been verified.
+The bootstrap is idempotent: existing pipeline names are not duplicated. It creates the first research task for each approved income stream, assigned through the canonical department registry to the existing four workers. The pipelines remain candidates under validation; their presence does not mean the market research, demonstrations, customer demand or revenue have been verified.
 
 ## Pipeline API
 
