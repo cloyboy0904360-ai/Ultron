@@ -16,7 +16,7 @@ AUDITOR_SECRET = "test-only-auditor-signing-secret-32-bytes"
 def auditor_signature(task_id, evidence, secret=AUDITOR_SECRET):
     canonical = json.dumps(evidence, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-    message = f"{task_id}\\nauditor\\n{digest}".encode("utf-8")
+    message = f"{task_id}\\nauditor\\n{digest}".encode()
     return hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
 
 def make_layer(tmp_path):
