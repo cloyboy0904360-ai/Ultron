@@ -185,3 +185,28 @@ def test_core_queue_does_not_consume_department_owned_tasks():
     ]
     issues = queue.list_issues("REVENUE", "ready")
     assert [issue["number"] for issue in issues] == [42]
+
+
+def test_department_queue_can_create_its_first_persisted_work_item():
+    queue = GitHubQueue("token", "owner/repo")
+    calls = []
+    queue._request = lambda method, path, payload=None: calls.append((method, path, payload)) or {
+        "number": 91, "title": "NOVA / Marketing", "labels": payload["labels"]
+    }
+    issue = queue.create_department_issue(
+        "nova", "marketing", "Prepare AIRWISE UK promotional drafts", "task body"
+    )
+    assert issue["number"] == 91
+    method, path, payload = calls[0]
+    assert method == "POST" and path == "/issues"
+    assert payload["labels"] == [
+        "agent:nova", "department:marketing", "status:ready"
+    ]
+
+
+def test_department_queue_rejects_invalid_issue_identity():
+    import pytest
+
+    queue = GitHubQueue("token", "owner/repo")
+    with pytest.raises(ValueError, match="unknown specialist profile"):
+        queue.create_department_issue("not-a-profile", "marketing", "title", "body")
