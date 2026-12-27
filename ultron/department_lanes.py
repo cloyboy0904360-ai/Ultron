@@ -226,18 +226,31 @@ class DepartmentWorker:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--profile", required=True)
-    parser.add_argument("--department", choices=DEPARTMENTS, required=True)
+    parser.add_argument("--profile")
+    parser.add_argument("--department", choices=DEPARTMENTS)
+    parser.add_argument("--all", action="store_true", help="run all registered department queues")
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args()
-    lanes = {lane.queue_key: lane for lane in build_lanes()}
-    key = f"{args.profile}:{args.department}"
-    if key not in lanes:
-        parser.error("unknown specialist profile or department lane")
+    if args.all and (args.profile or args.department):
+        parser.error("--all cannot be combined with --profile or --department")
+    if not args.all and (not args.profile or not args.department):
+        parser.error("provide --all or both --profile and --department")
+
+    queue = GitHubQueue.from_environment()
     try:
-        result = DepartmentWorker(lanes[key], GitHubQueue.from_environment()).run_once(
-            dry_run=not args.execute
-        )
+        if args.all:
+            results = [
+                DepartmentWorker(lane, queue).run_once(dry_run=not args.execute)
+                for lane in build_lanes()
+            ]
+            print(json.dumps(results, ensure_ascii=False))
+            return 0 if all(item.get("status") != "FAILED" for item in results) else 1
+
+        lanes = {lane.queue_key: lane for lane in build_lanes()}
+        key = f"{args.profile}:{args.department}"
+        if key not in lanes:
+            parser.error("unknown specialist profile or department lane")
+        result = DepartmentWorker(lanes[key], queue).run_once(dry_run=not args.execute)
     except (ValueError, TypeError, PermissionError, RuntimeError) as exc:
         result = {
             "profile": args.profile,
@@ -246,8 +259,7 @@ def main() -> int:
             "error": str(exc)[:1000],
         }
     print(json.dumps(result, ensure_ascii=False))
-    return 0 if result.get("status") not in {"FAILED"} else 1
-
+    return 0 if result.get("status") != "FAILED" else 1
 
 if __name__ == "__main__":
     sys.exit(main())
