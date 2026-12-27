@@ -23,16 +23,16 @@ PROFILE_PATH = ROOT / "config" / "agents" / "profiles.json"
 DEPARTMENTS = ("marketing", "research", "development")
 
 DEPARTMENT_OPERATIONS = {
-    "marketing": frozenset({
+    "marketing": frozenset({"department_work", 
         "draft_reply", "draft_growth_experiment", "draft_customer_response",
         "draft_product_listing", "keyword_brief",
     }),
-    "research": frozenset({
+    "research": frozenset({"department_work", 
         "break_down_objective", "keyword_brief", "supplier_evidence_check",
         "product_quality_check", "calculate_unit_economics", "calculate_margin",
         "summarise_kpis", "screen_employment_opportunity",
     }),
-    "development": frozenset({
+    "development": frozenset({"department_work", 
         "code_review_checklist", "prioritise_tasks", "workflow_readiness_check",
         "security_gate", "operational_controls_dry_run",
     }),
