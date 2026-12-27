@@ -1,6 +1,6 @@
 """Validated public opportunity metadata; never store applicant information here."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass  # noqa: I001
 
 
 _ALLOWED_FIELDS = frozenset({
