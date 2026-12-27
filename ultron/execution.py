@@ -61,6 +61,7 @@ class ExecutionLedger:
                     attempts INTEGER NOT NULL DEFAULT 0,
                     max_attempts INTEGER NOT NULL,
                     next_attempt_at REAL NOT NULL DEFAULT 0,
+                    lease_expires_at REAL,
                     output_json TEXT,
                     created_at REAL NOT NULL,
                     updated_at REAL NOT NULL
@@ -97,6 +98,8 @@ class ExecutionLedger:
                 connection.execute(
                     "ALTER TABLE tasks ADD COLUMN next_attempt_at REAL NOT NULL DEFAULT 0"
                 )
+            if "lease_expires_at" not in columns:
+                connection.execute("ALTER TABLE tasks ADD COLUMN lease_expires_at REAL")
 
     def _connect(self) -> sqlite3.Connection:
         connection = sqlite3.connect(self.database, timeout=10)
@@ -373,11 +376,52 @@ class ExecutionLedger:
         )
 
 
+    def recover_expired_leases(self, worker: str | None = None) -> int:
+        """Move abandoned RUNNING tasks to FAILED with the same bounded retry policy."""
+        normalized_worker = worker.upper() if worker is not None else None
+        if normalized_worker is not None and normalized_worker not in VALID_WORKERS:
+            raise ValueError("unknown ULTRON execution worker")
+        now = time.time()
+        recovered = 0
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            query = (
+                "SELECT task_id,runtime_owner,attempts,max_attempts FROM tasks "
+                "WHERE status='RUNNING' AND lease_expires_at IS NOT NULL "
+                "AND lease_expires_at <= ?"
+            )
+            params: tuple[Any, ...] = (now,)
+            if normalized_worker is not None:
+                query += " AND runtime_owner=?"
+                params += (normalized_worker,)
+            rows = connection.execute(query, params).fetchall()
+            for row in rows:
+                retryable = row["attempts"] < row["max_attempts"]
+                retry_after = min(30 * (2 ** max(row["attempts"] - 1, 0)), 900) if retryable else 0
+                updated = connection.execute(
+                    "UPDATE tasks SET status='FAILED',lease_expires_at=NULL,"
+                    "next_attempt_at=?,updated_at=? WHERE task_id=? AND status='RUNNING' "
+                    "AND lease_expires_at <= ?",
+                    (now + retry_after, now, row["task_id"], now),
+                )
+                if updated.rowcount:
+                    recovered += 1
+                    self._event(
+                        connection, row["task_id"], "task.lease_expired", "ULTRON",
+                        {
+                            "runtime_owner": row["runtime_owner"],
+                            "retryable": retryable,
+                            "retry_after_seconds": retry_after,
+                        },
+                    )
+        return recovered
+
     def next_ready_task(self, worker: str) -> StoredTask | None:
         """Return the oldest eligible task assigned to one existing runtime worker."""
         worker = worker.upper()
         if worker not in VALID_WORKERS:
             raise ValueError("unknown ULTRON execution worker")
+        self.recover_expired_leases(worker)
         with self._connect() as connection:
             row = connection.execute(
                 "SELECT task_id FROM tasks WHERE runtime_owner=? "
@@ -412,8 +456,9 @@ class ExecutionLedger:
                 raise RuntimeError("task retry backoff has not elapsed")
             attempt = row["attempts"] + 1
             connection.execute(
-                "UPDATE tasks SET status='RUNNING',attempts=?,updated_at=? WHERE task_id=?",
-                (attempt, now, task_id),
+                "UPDATE tasks SET status='RUNNING',attempts=?,lease_expires_at=?,updated_at=? "
+                "WHERE task_id=?",
+                (attempt, now + 300, now, task_id),
             )
             self._event(
                 connection, task_id, "task.claimed", worker,
@@ -442,7 +487,8 @@ class ExecutionLedger:
             if row["status"] != "RUNNING":
                 raise RuntimeError("only a running task may accept output")
             updated = connection.execute(
-                "UPDATE tasks SET status='NOT_VERIFIED',output_json=?,updated_at=? "
+                "UPDATE tasks SET status='NOT_VERIFIED',output_json=?,"
+                "lease_expires_at=NULL,updated_at=? "
                 "WHERE task_id=? AND status='RUNNING'",
                 (encoded, time.time(), task_id),
             )
@@ -519,7 +565,8 @@ class ExecutionLedger:
             retryable = row["attempts"] < row["max_attempts"]
             retry_after = min(30 * (2 ** max(row["attempts"] - 1, 0)), 900) if retryable else 0
             updated = connection.execute(
-                "UPDATE tasks SET status='FAILED',next_attempt_at=?,updated_at=? "
+                "UPDATE tasks SET status='FAILED',next_attempt_at=?,"
+                "lease_expires_at=NULL,updated_at=? "
                 "WHERE task_id=? AND status='RUNNING'",
                 (now + retry_after, now, task_id),
             )
