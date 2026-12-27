@@ -83,12 +83,62 @@ class GitHubQueue:
                 ]
                 agent_labels = [name for name in issue_labels if name.startswith("agent:")]
                 status_labels = [name for name in issue_labels if name.startswith("status:")]
+                department_labels = [name for name in issue_labels if name.startswith("department:")]
+                if department_labels:
+                    continue
                 if len(agent_labels) != 1 or agent_labels[0] not in AGENT_LABELS[core_agent]:
                     continue
                 if status_labels != [f"status:{status.lower()}"]:
                     continue
                 eligible_by_number[item["number"]] = item
         return list(eligible_by_number.values())
+
+    def list_department_issues(self, profile_id: str, department: str, status: str) -> list[dict[str, Any]]:
+        """Fetch one exact specialist/department queue without crossing lane boundaries."""
+        from ultron.department_lanes import DEPARTMENTS
+        from ultron.ai_adapter import ALLOWED_PROFILES_BY_AGENT
+
+        if not isinstance(profile_id, str) or not profile_id.strip():
+            raise ValueError("profile id must be a non-empty string")
+        if department not in DEPARTMENTS:
+            raise ValueError("unknown ULTRON department")
+        if status.lower() not in {"ready", "running", "blocked"}:
+            raise ValueError("unsupported ULTRON queue status")
+        owners = {
+            profile: core
+            for core, profiles in ALLOWED_PROFILES_BY_AGENT.items()
+            for profile in profiles
+        }
+        if profile_id not in owners:
+            raise ValueError("unknown specialist profile")
+        labels = urllib.parse.quote(
+            f"agent:{profile_id},department:{department},status:{status.lower()}",
+            safe=",",
+        )
+        items = self._request(
+            "GET", f"/issues?state=open&labels={labels}&per_page=100"
+        )
+        eligible = []
+        for item in items:
+            if "pull_request" in item or not is_trusted_issue_author(item):
+                continue
+            names = [
+                label.get("name", "")
+                for label in item.get("labels", [])
+                if isinstance(label, dict)
+            ]
+            if names.count(f"agent:{profile_id}") != 1:
+                continue
+            if names.count(f"department:{department}") != 1:
+                continue
+            if [name for name in names if name.startswith("agent:")] != [f"agent:{profile_id}"]:
+                continue
+            if [name for name in names if name.startswith("department:")] != [f"department:{department}"]:
+                continue
+            if [name for name in names if name.startswith("status:")] != [f"status:{status.lower()}"]:
+                continue
+            eligible.append(item)
+        return eligible
 
     def get_issue(self, issue_number: int) -> dict[str, Any]:
         if not isinstance(issue_number, int) or issue_number < 1:
