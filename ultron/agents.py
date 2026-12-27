@@ -140,10 +140,16 @@ def execute_task(agent: str, operation: str, data: dict[str, Any]) -> TaskResult
             "context": context,
             "constraints": constraints,
             "work_plan": workstreams[department],
-            "delivery": "DRAFT_OR_INTERNAL_WORK_ONLY",
+            "delivery": "PLAN_ONLY_NOT_EXECUTED",
+            "execution_performed": False,
+            "verification_required": True,
             "external_actions_performed": False,
             "spend_pence": 0,
         }
+        # A static checklist is a plan, not evidence that the requested work
+        # was performed. Keep the lane blocked until real output is produced
+        # and independently verified.
+        return TaskResult(operation, "NOT_VERIFIED", output)
     elif operation == "break_down_objective":
         objective = _required_text(data, "objective")
         constraints = _text_list(data, "constraints")
