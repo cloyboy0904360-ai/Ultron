@@ -224,3 +224,38 @@ Final response must contain: completed changes and commit/PR links; exact tests 
 Current overall decision: **REPAIR PLAN DEFINED — IMPLEMENTATION AND PRODUCTION READINESS NOT VERIFIED.**
 
 The plan becomes complete only when all repository-specific acceptance checks are evidenced and every owner-only dependency is clearly recorded. A successful code review or CI run alone does not authorise production activation.
+
+
+---
+
+## Execution update — 2026-12-27 20:12 UTC
+
+This update records work performed after the initial portfolio inspection. It does not supersede the acceptance gates above.
+
+### Verified code / PR progress
+
+| Component | Work added or confirmed | Current evidence | Status |
+|---|---|---|---|
+| Canonical Ultron / AIRWISE | PR #173 adds the missing 27-lane scheduled department matrix and regression tests. Security workflow, lint, tests, finance/publishing dry-run, repository policy and approval controls passed on commit `645a6915c70e4b58a343d4f7ef62638574a80545`. | [PR #173](https://github.com/cloyboy0904360-ai/Ultron/pull/173); [Security run](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/52157176195) | CI VERIFIED; draft / not merged |
+| Ultron-2 | Added approval classification for generic external-action job types (`publish`, `publishing`, `post`, `social_post`, `listing_publish`, `outreach`, `email`, `sms`, `direct_message`, `customer_message`, `external_message`). Added regression tests. Pinned CI runner to `ubuntu-24.04`. | [PR #15](https://github.com/cloyboy0904360-ai/Ultron-2/pull/15); latest run [52164813139](https://github.com/cloyboy0904360-ai/Ultron-2/actions/runs/52164813139) | CODE UPDATED; CI BLOCKED before steps (runner ID 0) |
+| ULTRON- | PR #5 removes the unauthenticated development wildcard principal and protects operation reads with `operations:read`. Its CI run completed successfully. | [PR #5](https://github.com/cloyboy0904360-ai/ULTRON-/pull/5); [CI run](https://github.com/cloyboy0904360-ai/ULTRON-/actions/runs/52003124220) | CI VERIFIED; draft / not merged |
+| CortexPrism-Cloud | Added regression tests for explicit gateway Deno permissions, Caddy client-IP header overwrite, loopback-only Cortex API publishing and absence of a direct gateway host port. | [PR #1](https://github.com/cloyboy0904360-ai/CortexPrism-Cloud/pull/1); run [52164879217](https://github.com/cloyboy0904360-ai/CortexPrism-Cloud/actions/runs/52164879217) | CODE UPDATED; CI BLOCKED before steps (runner ID 0) |
+| OneMaster-MCP | Approval decisions now require a conditional database update to change exactly one pending row; concurrent/stale decisions return a conflict rather than overwriting a prior decision. Added MCP and REST regression coverage. CI now pins `ubuntu-24.04`, Node 22, explicit timeout/concurrency, test and typecheck commands. | [PR #1](https://github.com/cloyboy0904360-ai/OneMaster-MCP/pull/1); latest run [52164738421](https://github.com/cloyboy0904360-ai/OneMaster-MCP/actions/runs/52164738421) | CODE UPDATED; CI BLOCKED before steps (runner ID 0) |
+
+### Cross-repository CI blocker
+
+The three private repositories Ultron-2, CortexPrism-Cloud and OneMaster-MCP each failed on a pinned `ubuntu-24.04` runner with `runner_id: 0` and zero workflow steps. This reproduces the same pre-step provisioning failure across separate workflows; it is not evidence of a test assertion or application-code failure. The public ULTRON- repository's PR #5 CI completed successfully.
+
+**Required owner-side diagnostic:** inspect GitHub account plan / Actions minutes and repository Actions policies, then request GitHub Support investigation using the run and job IDs. Do not change billing, upgrade, purchase runner capacity, weaken permissions or substitute a paid runner. Until a free runner is provisioned, all affected test suites remain NOT VERIFIED.
+
+### Release boundary
+
+No PR in this update was merged. No production deployment, OAuth setup, credential entry, public publishing, external customer contact, payment, purchase, marketplace write, account change or paid service was performed. A draft PR or successful code commit is not a live system.
+
+### Next actions
+
+1. Resolve the shared private-repository Actions runner provisioning blocker without spend.
+2. Run the full Ultron-2, CortexPrism-Cloud and OneMaster-MCP tests on a working free runner; repair any genuine test failures.
+3. Review PR #173 and PR #15 for approval-policy correctness and branch dependencies.
+4. Complete route-by-route auth verification for ULTRON- and review the broader PR #4 integration against PR #5.
+5. Continue runtime, OAuth, deployment and business-side verification only when their real prerequisites exist.
