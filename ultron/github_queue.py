@@ -69,13 +69,12 @@ class GitHubQueue:
             raise ValueError("unknown ULTRON core agent")
         if status.lower() not in {"ready", "running", "blocked"}:
             raise ValueError("unsupported ULTRON queue status")
-        trusted = {"OWNER", "COLLABORATOR", "MEMBER"}
         eligible_by_number: dict[int, dict[str, Any]] = {}
         for agent_label in AGENT_LABELS[core_agent]:
             labels = urllib.parse.quote(f"{agent_label},status:{status.lower()}", safe=",")
             issues = self._request("GET", f"/issues?state=open&labels={labels}&per_page=100")
             for item in issues:
-                if "pull_request" in item or item.get("author_association") not in trusted:
+                if "pull_request" in item or not is_trusted_issue_author(item):
                     continue
                 issue_labels = [
                     label.get("name", "")
@@ -117,8 +116,51 @@ class GitHubQueue:
     def add_comment(self, issue_number: int, body: str) -> None:
         self._request("POST", f"/issues/{issue_number}/comments", {"body": body})
 
+    def find_opportunity_issue(self, opportunity_id: str) -> dict[str, Any] | None:
+        """Find a prior NOVA dashboard issue, including closed records, by stable ID."""
+        if not isinstance(opportunity_id, str) or not opportunity_id.strip():
+            raise ValueError("opportunity_id must be non-empty")
+        marker = f"<!-- NOVA_OPPORTUNITY_ID: {opportunity_id} -->"
+        for page in range(1, 11):
+            issues = self._request(
+                "GET", f"/issues?state=all&labels=agent%3Anova&per_page=100&page={page}"
+            )
+            if not isinstance(issues, list):
+                raise GitHubAPIError("GitHub API returned an invalid issue list")
+            for issue in issues:
+                if marker in str(issue.get("body", "")):
+                    return issue
+            if len(issues) < 100:
+                return None
+        raise GitHubAPIError("NOVA deduplication scan exceeded 1,000 issues")
+
+    def create_issue(self, title: str, body: str, labels: list[str]) -> dict[str, Any]:
+        """Create one public-metadata dashboard issue; callers must exclude private data."""
+        if not title.strip() or not body.strip():
+            raise ValueError("issue title and body must be non-empty")
+        if set(labels) != {"agent:nova", "status:ready"}:
+            raise ValueError("discovery issues require exactly agent:nova and status:ready")
+        issue = self._request(
+            "POST", "/issues", {"title": title, "body": body, "labels": labels}
+        )
+        if not isinstance(issue, dict) or not isinstance(issue.get("number"), int):
+            raise GitHubAPIError("GitHub API did not return a created issue")
+        return issue
+
     def set_status(self, issue: dict[str, Any], status: str) -> None:
         labels = [label["name"] for label in issue.get("labels", [])]
         labels = [name for name in labels if not name.startswith("status:")]
         labels.append(f"status:{status.lower()}")
         self._request("PATCH", f"/issues/{issue['number']}", {"labels": labels})
+
+
+def is_trusted_issue_author(issue: dict[str, Any]) -> bool:
+    """Trust humans by association, or only our marked GitHub Actions discovery bot."""
+    if issue.get("author_association") in {"OWNER", "COLLABORATOR", "MEMBER"}:
+        return True
+    user = issue.get("user")
+    return (
+        isinstance(user, dict)
+        and user.get("login") == "github-actions[bot]"
+        and "<!-- ULTRON_DISCOVERY_SOURCE: govuk-find-a-job -->" in str(issue.get("body", ""))
+    )
