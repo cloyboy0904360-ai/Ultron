@@ -95,3 +95,30 @@ def test_parse_job_posting_falls_back_to_visible_public_job_page_when_jsonld_is_
     assert record["eligibility"].startswith("UK applicants")
     assert record["pay_min_minor"] == 1250
     assert record["verification_status"] == "PARTIAL"
+
+def test_remote_in_job_title_is_detected_but_hybrid_is_not_promoted():
+    remote_html = """
+    <script type="application/ld+json">
+    {"@type":"JobPosting","title":"Finance Assistant (Remote)",
+     "description":"Manage invoices and supplier records.",
+     "hiringOrganization":{"name":"Example Finance"}}
+    </script>
+    """
+    remote = parse_job_posting(
+        remote_html, "https://www.jobs.service.gov.uk/jobs/remote-finance",
+        captured_at="2026-12-27T16:00:00+00:00",
+    )
+    assert remote["remote_status"] == "remote"
+
+    hybrid_html = """
+    <script type="application/ld+json">
+    {"@type":"JobPosting","title":"Finance Assistant (Remote)",
+     "description":"Hybrid role: two days per week in the office.",
+     "hiringOrganization":{"name":"Example Finance"}}
+    </script>
+    """
+    hybrid = parse_job_posting(
+        hybrid_html, "https://www.jobs.service.gov.uk/jobs/hybrid-finance",
+        captured_at="2026-12-27T16:00:00+00:00",
+    )
+    assert hybrid["remote_status"] == "unknown"
