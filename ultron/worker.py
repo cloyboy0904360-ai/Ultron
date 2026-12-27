@@ -33,8 +33,8 @@ from ultron.authority import (
     transition_workflow,
 )
 from ultron.commands import parse_command
-from ultron.github_queue import GitHubAPIError, GitHubQueue, is_trusted_issue_author
 from ultron.core_protocol import load_core_protocol
+from ultron.github_queue import GitHubAPIError, GitHubQueue, is_trusted_issue_author
 
 FENCE = chr(96) * 3
 TASK_BLOCK = re.compile(re.escape(FENCE + "ultron-task") + r"\s*(\{.*?\})\s*" + re.escape(FENCE), re.DOTALL)
