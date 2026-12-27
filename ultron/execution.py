@@ -7,7 +7,10 @@ No external actions, publishing, messaging, spending or payments are performed.
 """
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
+import os
 import sqlite3
 import time
 import uuid
@@ -295,6 +298,61 @@ class ExecutionLedger:
                 "SELECT pipeline_id FROM pipelines ORDER BY created_at"
             ).fetchall()
         return [self.get_pipeline(row["pipeline_id"]) for row in rows]
+
+    def approve_task(
+        self,
+        task_id: str,
+        *,
+        approver_id: str,
+        approval_reference: str,
+        signature: str,
+    ) -> StoredTask:
+        """Resume an approval-held task only with a trusted HMAC approval receipt.
+
+        The signing secret must be held only by the trusted owner-approval service,
+        never by ordinary workers or repository code.
+        """
+        approver = approver_id.strip() if isinstance(approver_id, str) else ""
+        reference = approval_reference.strip() if isinstance(approval_reference, str) else ""
+        if not approver or not reference:
+            raise ValueError("approver_id and approval_reference are required")
+        secret = os.environ.get("ULTRON_APPROVAL_HMAC_SECRET", "")
+        if len(secret.encode("utf-8")) < 32:
+            raise RuntimeError("trusted approval signing secret is not configured")
+        if not isinstance(signature, str) or len(signature) != 64:
+            raise PermissionError("approval signature is invalid")
+        message = f"{task_id}\\n{approver}\\n{reference}".encode("utf-8")
+        expected = hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(signature, expected):
+            raise PermissionError("approval receipt signature is invalid")
+
+        now = time.time()
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT status FROM tasks WHERE task_id=?", (task_id,)
+            ).fetchone()
+            if row is None:
+                raise KeyError("unknown task id")
+            if row["status"] != "AWAITING_APPROVAL":
+                raise RuntimeError("only an approval-held task may be approved")
+            updated = connection.execute(
+                "UPDATE tasks SET status='READY',updated_at=? "
+                "WHERE task_id=? AND status='AWAITING_APPROVAL'",
+                (now, task_id),
+            )
+            if updated.rowcount != 1:
+                raise RuntimeError("task approval state changed; reload before retrying")
+            pipeline = connection.execute(
+                "UPDATE pipelines SET status='RUNNING',updated_at=? "
+                "WHERE current_task_id=? AND status='AWAITING_APPROVAL'",
+                (now, task_id),
+            )
+            self._event(
+                connection, task_id, "task.approved", approver,
+                {"approval_reference": reference, "pipeline_resumed": pipeline.rowcount == 1},
+            )
+        return self.get(task_id)
 
     def _advance_verified_pipeline(
         self, connection: sqlite3.Connection, task_id: str
