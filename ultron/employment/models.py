@@ -1,7 +1,5 @@
 """Validated public opportunity metadata; never store applicant information here."""
 
-from __future__ import annotations
-
 from dataclasses import dataclass
 from datetime import datetime
 from urllib.parse import urlsplit
