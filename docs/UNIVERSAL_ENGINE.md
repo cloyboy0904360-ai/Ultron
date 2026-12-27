@@ -14,17 +14,17 @@ A blocked or malformed issue is skipped; it does not prevent eligible work in an
 
 ## Independent income-stream identities
 
-Each task issue must carry exactly one `stream:<id>` label and one `priority:P0` through `priority:P3` label, alongside exactly one existing agent label and `status:ready`.
+Each task issue must carry exactly one `stream:<id>` label and one `priority:P0` through `priority:P3` label, alongside exactly one allowed agent label and `status:ready`.
 
-| Stream ID | Core worker | Example specialist label |
+| Stream ID | Core worker | Allowed example specialist labels |
 | --- | --- | --- |
-| `business_turnaround_deals` | REVENUE | `agent:sales` |
-| `digital_asset_recovery` | OPERATIONS | `agent:ops` |
-| `quick_service_revenue` | REVENUE | `agent:growth` |
-| `ecommerce_sales` | COMMERCE | `agent:product` |
-| `digital_products_content` | COMMERCE | `agent:pixel` |
+| `airwise_uk` | COMMERCE | `agent:product`, `agent:sourcing`, `agent:pricing` |
+| `trucks_ai` | COMMERCE | `agent:pixel`, `agent:product` |
+| `airwise_agency` | REVENUE | `agent:sales`, `agent:growth`, `agent:seo` |
+| `builderflow_ai` | REVENUE | `agent:sales`, `agent:growth`, `agent:seo` |
+| `remote_employment` | REVENUE | `agent:nova` |
 
-The stream label is the independent business queue identity. The core worker label is the technical execution route. Sharing a core worker does not merge stream identity or history.
+The stream label is the independent business queue identity. The core worker label is the technical execution route. Sharing a core worker does not merge stream identity or history. The mapping above matches `ultron/universal_engine.py` and the current allowlist in `ultron/agents.py`.
 
 ## Invocation
 
