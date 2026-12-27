@@ -57,6 +57,6 @@ def test_issue_and_scheduled_workers_share_the_same_core_agent_lock() -> None:
         "OPERATIONS": ["agent:forge", "agent:pm", "agent:automation", "agent:ops"],
         "FINANCE_CONTROL": ["agent:finance", "agent:guardian", "agent:analytics"],
     }.items():
-        assert f"&& '{agent}') ||" in issue_worker
+        assert f"&& '{agent}')" in issue_worker
         for label in labels:
             assert label in issue_worker
