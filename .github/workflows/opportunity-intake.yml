@@ -33,14 +33,14 @@ jobs:
       - name: Collect, score and queue research-only opportunities
         run: python scripts/run_opportunity_intake.py
 
-      - name: Upload opportunity evidence report
+      # The repository is public. Never publish the private execution or
+      # opportunity databases as workflow artifacts; only the public-source
+      # evidence summary is retained.
+      - name: Upload public opportunity evidence report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ultron-opportunity-intake-${{ github.run_id }}
-          path: |
-            reports/opportunity-intake.md
-            data/opportunities.sqlite3
-            data/ultron.sqlite3
+          path: reports/opportunity-intake.md
           if-no-files-found: warn
           retention-days: 14
