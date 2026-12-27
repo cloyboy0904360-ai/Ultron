@@ -53,3 +53,31 @@ def test_department_schedule_requires_explicit_enablement():
         "  scheduled_workers:", 1
     )[0]
     assert "vars.ULTRON_DEPARTMENT_SCHEDULE_ENABLED == 'true'" in department_job
+
+def test_issue_and_scheduled_department_runs_share_the_same_lane_lock():
+    workflow = (
+        Path(__file__).resolve().parents[1]
+        / ".github"
+        / "workflows"
+        / "agent-runtime.yml"
+    ).read_text(encoding="utf-8")
+    issue_worker = workflow.split("  issue_worker:", 1)[1].split(
+        "  nova_public_discovery:", 1
+    )[0]
+    scheduled_workers = workflow.split("  department_workers:", 1)[1].split(
+        "  scheduled_workers:", 1
+    )[0]
+
+    assert "group: >-" in issue_worker
+    assert "github.event.issue.labels.*.name" in issue_worker
+    assert "ultron-department-${{" in issue_worker
+    assert "${{ github.event.label.name }}" in issue_worker
+    assert (
+        "group: ultron-department-${{ matrix.profile }}-department:${{ matrix.department }}"
+        in scheduled_workers
+    )
+
+    for profile in ["nova", "forge", "sales", "ops", "finance", "pixel", "pm", "guardian", "seo"]:
+        assert f"&& '{profile}')" in issue_worker
+        assert f"agent:{profile}" in issue_worker
+
