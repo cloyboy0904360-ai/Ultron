@@ -53,3 +53,21 @@ def test_multi_provider_adapter_rejects_missing_cost_confirmation_before_request
             raise AssertionError("unverified provider should be blocked")
 
     send.assert_not_called()
+
+
+def test_multi_provider_adapter_rejects_profile_outside_agent_scope_before_request(monkeypatch):
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("ULTRON_LLM_PROVIDER", "groq")
+    monkeypatch.setenv("ULTRON_LLM_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("ULTRON_LLM_ZERO_COST_CONFIRMED", "true")
+
+    with patch("ultron.multi_provider_adapter._post_chat_completion") as send:
+        try:
+            run_provider_analysis("FINANCE_CONTROL", "nova", "Review a hypothetical budget")
+        except PermissionError as exc:
+            assert "not authorised" in str(exc)
+        else:
+            raise AssertionError("cross-agent profile use should be blocked")
+
+    send.assert_not_called()
