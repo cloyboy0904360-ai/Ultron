@@ -495,6 +495,21 @@ class ExecutionLedger:
             ).fetchone()
         return self.get(row["task_id"]) if row else None
 
+    def peek_next_ready_task(self, worker: str) -> StoredTask | None:
+        """Read the next eligible task without recovering leases or mutating state."""
+        worker = worker.upper()
+        if worker not in VALID_WORKERS:
+            raise ValueError("unknown ULTRON execution worker")
+        with self._connect() as connection:
+            row = connection.execute(
+                "SELECT task_id FROM tasks WHERE runtime_owner=? "
+                "AND status IN ('READY','FAILED') AND attempts < max_attempts "
+                "AND next_attempt_at <= ? "
+                "ORDER BY created_at, task_id LIMIT 1",
+                (worker, time.time()),
+            ).fetchone()
+        return self.get(row["task_id"]) if row else None
+
     def claim(self, task_id: str, worker: str) -> StoredTask:
         worker = worker.upper()
         if worker not in VALID_WORKERS:
