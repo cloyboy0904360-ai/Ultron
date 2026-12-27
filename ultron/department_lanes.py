@@ -91,8 +91,6 @@ def build_lanes(departments: tuple[str, ...] = DEPARTMENTS) -> tuple[DepartmentL
             raise ValueError(f"specialist profile {profile_id!r} has no runtime owner")
         for department in departments:
             lane = DepartmentLane(profile_id, core, department)
-            if not lane.allowed_operations:
-                raise ValueError(f"{lane.queue_key} has no permitted operations")
             lanes.append(lane)
     return tuple(lanes)
 
