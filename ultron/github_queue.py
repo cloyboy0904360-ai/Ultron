@@ -67,7 +67,7 @@ class GitHubQueue:
         core_agent = agent.upper()
         if core_agent not in AGENT_LABELS:
             raise ValueError("unknown ULTRON core agent")
-        if status.lower() not in {"ready", "running", "blocked"}:
+        if status.lower() not in {"ready", "running", "blocked", "failed"}:
             raise ValueError("unsupported ULTRON queue status")
         eligible_by_number: dict[int, dict[str, Any]] = {}
         for agent_label in AGENT_LABELS[core_agent]:
@@ -83,12 +83,112 @@ class GitHubQueue:
                 ]
                 agent_labels = [name for name in issue_labels if name.startswith("agent:")]
                 status_labels = [name for name in issue_labels if name.startswith("status:")]
+                department_labels = [name for name in issue_labels if name.startswith("department:")]
+                if department_labels:
+                    continue
                 if len(agent_labels) != 1 or agent_labels[0] not in AGENT_LABELS[core_agent]:
                     continue
                 if status_labels != [f"status:{status.lower()}"]:
                     continue
                 eligible_by_number[item["number"]] = item
         return list(eligible_by_number.values())
+
+    def list_department_issues(self, profile_id: str, department: str, status: str) -> list[dict[str, Any]]:
+        """Fetch one exact specialist/department queue without crossing lane boundaries."""
+        from ultron.ai_adapter import ALLOWED_PROFILES_BY_AGENT
+        from ultron.department_lanes import DEPARTMENTS
+
+        if not isinstance(profile_id, str) or not profile_id.strip():
+            raise ValueError("profile id must be a non-empty string")
+        if department not in DEPARTMENTS:
+            raise ValueError("unknown ULTRON department")
+        if status.lower() not in {"ready", "running", "blocked"}:
+            raise ValueError("unsupported ULTRON queue status")
+        owners = {
+            profile: core
+            for core, profiles in ALLOWED_PROFILES_BY_AGENT.items()
+            for profile in profiles
+        }
+        if profile_id not in owners:
+            raise ValueError("unknown specialist profile")
+        labels = urllib.parse.quote(
+            f"agent:{profile_id},department:{department},status:{status.lower()}",
+            safe=",",
+        )
+        items = self._request(
+            "GET", f"/issues?state=open&labels={labels}&per_page=100"
+        )
+        eligible = []
+        for item in items:
+            if "pull_request" in item or not is_trusted_issue_author(item):
+                continue
+            names = [
+                label.get("name", "")
+                for label in item.get("labels", [])
+                if isinstance(label, dict)
+            ]
+            if names.count(f"agent:{profile_id}") != 1:
+                continue
+            if names.count(f"department:{department}") != 1:
+                continue
+            if [name for name in names if name.startswith("agent:")] != [f"agent:{profile_id}"]:
+                continue
+            if [name for name in names if name.startswith("department:")] != [f"department:{department}"]:
+                continue
+            if [name for name in names if name.startswith("status:")] != [f"status:{status.lower()}"]:
+                continue
+            eligible.append(item)
+        return eligible
+
+    def ensure_labels(self, labels: list[str]) -> None:
+        """Create missing queue labels once; existing labels are left unchanged."""
+        if not hasattr(self, "_ensured_labels"):
+            self._ensured_labels: set[str] = set()
+        for label in labels:
+            if label in self._ensured_labels:
+                continue
+            path = f"/labels/{urllib.parse.quote(label, safe='')}"
+            try:
+                self._request("GET", path)
+            except GitHubAPIError as exc:
+                if "returned 404" not in str(exc):
+                    raise
+                self._request("POST", "/labels", {
+                    "name": label,
+                    "color": "1D76DB",
+                    "description": "ULTRON specialist department queue",
+                })
+            self._ensured_labels.add(label)
+
+    def create_department_issue(
+        self, profile_id: str, department: str, title: str, body: str
+    ) -> dict[str, Any]:
+        """Create one durable task in an exact specialist/department queue."""
+        from ultron.ai_adapter import ALLOWED_PROFILES_BY_AGENT
+        from ultron.department_lanes import DEPARTMENTS
+
+        known_profiles = {
+            profile for profiles in ALLOWED_PROFILES_BY_AGENT.values() for profile in profiles
+        }
+        if profile_id not in known_profiles:
+            raise ValueError("unknown specialist profile")
+        if department not in DEPARTMENTS:
+            raise ValueError("unknown ULTRON department")
+        if not isinstance(title, str) or not title.strip():
+            raise ValueError("department task title must be non-empty")
+        if not isinstance(body, str) or not body.strip():
+            raise ValueError("department task body must be non-empty")
+        payload = {
+            "title": title.strip()[:200],
+            "body": body,
+            "labels": [
+                f"agent:{profile_id}", f"department:{department}", "status:ready"
+            ],
+        }
+        issue = self._request("POST", "/issues", payload)
+        if not isinstance(issue, dict) or not isinstance(issue.get("number"), int):
+            raise GitHubAPIError("GitHub API did not return a created department task")
+        return issue
 
     def get_issue(self, issue_number: int) -> dict[str, Any]:
         if not isinstance(issue_number, int) or issue_number < 1:
@@ -165,5 +265,6 @@ def is_trusted_issue_author(issue: dict[str, Any]) -> bool:
         and any(marker in str(issue.get("body", "")) for marker in (
             "<!-- ULTRON_DISCOVERY_SOURCE: govuk-find-a-job -->",
             "<!-- ULTRON_DISCOVERY_SOURCE: devitjobs-uk -->",
+            "<!-- ULTRON_DEPARTMENT_TASK ",
         ))
     )

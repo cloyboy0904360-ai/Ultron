@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "campaign_id": "airwise-uk-shark-neverchange5",
+  "brand": "AIRWISE UK",
+  "public_identity": "anonymous_brand",
+  "status": "DRAFT_NOT_PUBLISHED",
+  "product": {
+    "name": "Shark NeverChange5 Air Purifier",
+    "canonical_affiliate_url": "https://www.tiktok.com/view/product/1729468961013927739",
+    "platform": "TikTok Shop UK",
+    "commission_gbp": 4,
+    "displayed_price_gbp": 89.99,
+    "displayed_previous_price_gbp": 169.99,
+    "price_note": "Displayed values supplied by the owner; recheck live listing before publishing. Do not present as guaranteed current pricing.",
+    "claims_policy": "Use only claims verified from the current official product listing or owner-supplied evidence. Do not invent performance, health, filtration, coverage, or savings claims.",
+    "affiliate_disclosure_required": true
+  },
+  "constraints": {
+    "spend_gbp": 0,
+    "paid_apis": false,
+    "paid_credits": false,
+    "new_accounts": false,
+    "new_connections": false,
+    "shopify": false,
+    "public_personal_name": false,
+    "external_messages_without_approval": false,
+    "mass_duplicate_posting": false
+  },
+  "cadence": {
+    "research_and_internal_work_minutes": 15,
+    "publish_frequency": "platform-native limits and audience quality; never publish duplicate spam every 15 minutes",
+    "overnight_enabled": false,
+    "overnight_enablement_condition": "Only after scheduler, task completion, content quality, platform permissions, and zero-cost runtime are independently verified."
+  },
+  "channels": {
+    "requested": [
+      "TikTok",
+      "YouTube",
+      "Instagram",
+      "Facebook",
+      "Google Business Profile",
+      "search engines"
+    ],
+    "publication_status": "BLOCKED_UNTIL_EXISTING_AIRWISE_CHANNEL_PERMISSIONS_ARE_VERIFIED",
+    "note": "Do not use legacy Scottish recovery/Scottish Pride accounts or personal profiles as AIRWISE UK destinations."
+  },
+  "seo": {
+    "allowed": [
+      "keyword research",
+      "original useful content drafts",
+      "metadata drafts",
+      "public RSS/source research",
+      "owned-site SEO recommendations"
+    ],
+    "restrictions": [
+      "Do not claim search-engine indexing is guaranteed.",
+      "Do not submit URLs to properties the owner does not control.",
+      "No automated comment spam, link drops, doorway pages, or mass duplicate pages."
+    ]
+  },
+  "revenue": {
+    "first_target_gbp": 100,
+    "count_only_cleared_provider_verified_commissions": true,
+    "reported_prior_sale_requires_provider_settlement_verification": true
+  }
+}

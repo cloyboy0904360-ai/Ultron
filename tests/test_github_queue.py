@@ -147,3 +147,81 @@ def test_issue_queue_reads_all_comment_pages_for_approval_audit():
         "/issues/55/comments?per_page=100&page=1",
         "/issues/55/comments?per_page=100&page=2",
     ]
+
+
+def test_department_queue_selects_only_exact_profile_department_and_status():
+    queue = GitHubQueue("token", "owner/repo")
+    requested = []
+
+    def fake_request(method, path):
+        requested.append(path)
+        return [
+            {"number": 31, "author_association": "OWNER", "labels": [
+                {"name": "agent:nova"}, {"name": "department:research"}, {"name": "status:ready"}
+            ]},
+            {"number": 32, "author_association": "OWNER", "labels": [
+                {"name": "agent:nova"}, {"name": "department:marketing"}, {"name": "status:ready"}
+            ]},
+            {"number": 33, "author_association": "OWNER", "labels": [
+                {"name": "agent:sales"}, {"name": "department:research"}, {"name": "status:ready"}
+            ]},
+        ]
+
+    queue._request = fake_request
+    issues = queue.list_department_issues("nova", "research", "ready")
+    assert [issue["number"] for issue in issues] == [31]
+    assert "agent%3Anova,department%3Aresearch,status%3Aready" in requested[0]
+
+
+def test_core_queue_does_not_consume_department_owned_tasks():
+    queue = GitHubQueue("token", "owner/repo")
+    queue._request = lambda method, path: [
+        {"number": 41, "author_association": "OWNER", "labels": [
+            {"name": "agent:nova"}, {"name": "department:marketing"}, {"name": "status:ready"}
+        ]},
+        {"number": 42, "author_association": "OWNER", "labels": [
+            {"name": "agent:nova"}, {"name": "status:ready"}
+        ]},
+    ]
+    issues = queue.list_issues("REVENUE", "ready")
+    assert [issue["number"] for issue in issues] == [42]
+
+
+def test_department_queue_can_create_its_first_persisted_work_item():
+    queue = GitHubQueue("token", "owner/repo")
+    calls = []
+    queue._request = lambda method, path, payload=None: calls.append((method, path, payload)) or {
+        "number": 91, "title": "NOVA / Marketing", "labels": payload["labels"]
+    }
+    issue = queue.create_department_issue(
+        "nova", "marketing", "Prepare AIRWISE UK promotional drafts", "task body"
+    )
+    assert issue["number"] == 91
+    method, path, payload = calls[0]
+    assert method == "POST" and path == "/issues"
+    assert payload["labels"] == [
+        "agent:nova", "department:marketing", "status:ready"
+    ]
+
+
+def test_department_queue_rejects_invalid_issue_identity():
+    import pytest
+
+    queue = GitHubQueue("token", "owner/repo")
+    with pytest.raises(ValueError, match="unknown specialist profile"):
+        queue.create_department_issue("not-a-profile", "marketing", "title", "body")
+
+
+def test_only_marked_ultron_department_bot_issues_are_trusted():
+    from ultron.github_queue import is_trusted_issue_author
+
+    assert is_trusted_issue_author({
+        "author_association": "NONE",
+        "user": {"login": "github-actions[bot]"},
+        "body": "<!-- ULTRON_DEPARTMENT_TASK profile=nova department=marketing -->",
+    })
+    assert not is_trusted_issue_author({
+        "author_association": "NONE",
+        "user": {"login": "github-actions[bot]"},
+        "body": "unmarked automated task",
+    })
