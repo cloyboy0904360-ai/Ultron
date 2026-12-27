@@ -686,7 +686,7 @@ def test_worker_accepts_only_marked_github_actions_discovery_issue():
         "state": "open",
         "author_association": "NONE",
         "user": {"login": "github-actions[bot]"},
-        "body": "<!-- ULTRON_DISCOVERY_SOURCE: govuk-find-a-job -->\\n" + FENCE + "ultron-task\\n" + json.dumps({
+        "body": "<!-- ULTRON_DISCOVERY_SOURCE: govuk-find-a-job -->\n" + FENCE + "ultron-task\n" + json.dumps({
             "operation": "screen_employment_opportunity",
             "input": {"record": {
                 "opportunity_id": "govuk-bot-001",
@@ -709,7 +709,7 @@ def test_worker_accepts_only_marked_github_actions_discovery_issue():
                 "verification_status": "PARTIAL",
                 "risk_flags": [],
             }},
-        }) + "\\n" + FENCE,
+        }) + "\n" + FENCE,
         "labels": [{"name": "agent:nova"}, {"name": "status:ready"}],
     })
     result = AgentWorker("REVENUE", queue).run_once(dry_run=False, issue_number=42)
@@ -723,7 +723,7 @@ def test_worker_rejects_unmarked_bot_issue():
         "state": "open",
         "author_association": "NONE",
         "user": {"login": "github-actions[bot]"},
-        "body": FENCE + "ultron-task\\n" + '{"operation":"screen_employment_opportunity","input":{}}' + "\\n" + FENCE,
+        "body": FENCE + "ultron-task\n" + '{"operation":"screen_employment_opportunity","input":{}}' + "\n" + FENCE,
         "labels": [{"name": "agent:nova"}, {"name": "status:ready"}],
     })
     result = AgentWorker("REVENUE", queue).run_once(dry_run=False, issue_number=42)
