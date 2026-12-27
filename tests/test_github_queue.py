@@ -210,3 +210,18 @@ def test_department_queue_rejects_invalid_issue_identity():
     queue = GitHubQueue("token", "owner/repo")
     with pytest.raises(ValueError, match="unknown specialist profile"):
         queue.create_department_issue("not-a-profile", "marketing", "title", "body")
+
+
+def test_only_marked_ultron_department_bot_issues_are_trusted():
+    from ultron.github_queue import is_trusted_issue_author
+
+    assert is_trusted_issue_author({
+        "author_association": "NONE",
+        "user": {"login": "github-actions[bot]"},
+        "body": "<!-- ULTRON_DEPARTMENT_TASK profile=nova department=marketing -->",
+    })
+    assert not is_trusted_issue_author({
+        "author_association": "NONE",
+        "user": {"login": "github-actions[bot]"},
+        "body": "unmarked automated task",
+    })
