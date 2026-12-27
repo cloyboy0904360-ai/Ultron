@@ -269,3 +269,8 @@ The latest ULTRON- workforce branch (8495ef936a41c5f85dbe9c70e98dd159f766dc6e) n
 ### ULTRON- security merge verification
 
 PR #5 was marked ready after route-by-route review and successful CI, then squash-merged to main. The resulting main commit is ad4b4f4149a37564bcb7832506d1aaf0b8829fb1. The current main file was re-fetched and confirms the unauthenticated development wildcard is gone and operation reads require operations:read. The push-to-main CI run 52165410498 is queued; do not call the merge commit fully CI-verified until that run completes. PR #4's broader workforce branch has passed its own full CI pipeline but remains diverged and dirty; it must be integrated separately without overwriting the main research changes.
+
+
+### AIRWISE scheduling integration
+
+PR #173 passed its CI, security and approval-control checks and was squash-merged into PR #171's feature branch as commit 2ee9f87e28dfd94e74eff27adf35d4780ceba58a. This integrates the 15-minute 27-lane department matrix into the workforce branch. PR #171 remains a draft against main; the new merged head must receive fresh CI and the wider workforce implementation still needs its own release review. No workflow was manually dispatched and no publishing or external action was enabled.
