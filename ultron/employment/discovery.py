@@ -363,13 +363,13 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=MAX_NEW_ISSUES)
     args = parser.parse_args()
     try:
-        queue = GitHubQueue.from_environment()
         records = discover_records()
         if args.dry_run:
             print(json.dumps({"status": "DRY_RUN", "source": SOURCE_NAME,
                               "discovered": len(records),
                               "sample_titles": [item["title"] for item in records[:5]]}, ensure_ascii=False))
             return 0
+        queue = GitHubQueue.from_environment()
         result = queue_and_screen(records, queue, limit=args.limit)
     except (OSError, RuntimeError, ValueError, PermissionError) as exc:
         print(json.dumps({"status": "FAILED", "error": str(exc)[:500]}))
