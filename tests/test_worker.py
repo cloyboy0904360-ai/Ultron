@@ -746,12 +746,12 @@ def test_worker_supports_approved_non_openrouter_provider_without_openrouter_key
         {"name": "status:ready"},
     ]
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "ai_analysis", "input": {
             "profile_id": "nova",
             "prompt": "Research a public UK market opportunity",
         }})
-        + "\\n" + FENCE
+        + "\n" + FENCE
     )
     analysis = {
         "summary": "A bounded research summary",
