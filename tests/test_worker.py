@@ -738,14 +738,14 @@ def test_department_work_plan_is_blocked_until_real_output_is_verified():
         {"name": "status:ready"},
     ]
     queue.issue["body"] = (
-        FENCE + "ultron-task\\n"
+        FENCE + "ultron-task\n"
         + json.dumps({"operation": "department_work", "input": {
             "department": "marketing",
             "objective": "Prepare AIRWISE UK campaign output",
             "context": ["Use verified product facts only"],
             "constraints": ["zero spend", "draft only"],
         }})
-        + "\\n" + FENCE
+        + "\n" + FENCE
     )
 
     result = AgentWorker("REVENUE", queue).run_once(
