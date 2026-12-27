@@ -39,19 +39,19 @@ OPERATION_AUTHORITY_ACTIONS: dict[str, str] = {
 }
 
 SAFE_READONLY_OPERATIONS = frozenset({
-    "break_down_objective", "draft_reply", "keyword_brief",
+    "break_down_objective", "department_work", "draft_reply", "keyword_brief",
     "draft_growth_experiment", "draft_customer_response",
-    "draft_product_listing", "product_quality_check", "supplier_evidence_check",
+    "department_work", "draft_product_listing", "product_quality_check", "supplier_evidence_check",
     "calculate_unit_economics", "fulfilment_readiness",
-    "code_review_checklist", "prioritise_tasks", "workflow_readiness_check",
-    "calculate_margin", "security_gate", "summarise_kpis",
+    "department_work", "code_review_checklist", "prioritise_tasks", "workflow_readiness_check",
+    "department_work", "calculate_margin", "security_gate", "summarise_kpis",
     "operational_controls_dry_run", "screen_employment_opportunity",
 })
 
 
 AGENT_OPERATIONS: dict[str, frozenset[str]] = {
     "REVENUE": frozenset({
-        "break_down_objective", "draft_reply", "keyword_brief",
+        "break_down_objective", "department_work", "draft_reply", "keyword_brief",
         "draft_growth_experiment", "draft_customer_response",
         "screen_employment_opportunity",
     }),
