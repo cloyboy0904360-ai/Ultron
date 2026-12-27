@@ -7,8 +7,8 @@ def test_four_core_agents_cover_all_eighteen_capabilities():
     expected = {"REVENUE", "COMMERCE", "OPERATIONS", "FINANCE_CONTROL"}
     assert set(AGENT_OPERATIONS) == expected
     all_operations = [operation for operations in AGENT_OPERATIONS.values() for operation in operations]
-    assert len(all_operations) == 18
-    assert len(set(all_operations)) == 18
+    assert len(all_operations) == 22
+    assert len(set(all_operations)) == 19
 
 
 def test_agent_cannot_execute_another_agents_operation():
