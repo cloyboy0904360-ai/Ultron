@@ -1,80 +1,118 @@
 {
   "schema_version": 1,
-  "purpose": "Seed the three owner-selected revenue validation pipelines in ULTRON's shared execution ledger. These are research and demonstration workflows, not claims of validated demand or revenue.",
+  "purpose": "Seed five owner-approved income-stream pipelines into ULTRON's shared execution ledger. These are research, preparation and approval-gated workflows, not claims of validated demand or revenue.",
   "pipelines": [
     {
-      "name": "lead-generation",
-      "objective": "Validate a zero-upfront UK lead-generation service for small trade businesses.",
+      "name": "airwise-uk",
+      "objective": "Build and measure the approved Shark NeverChange5 affiliate income stream without publishing to unverified accounts.",
       "stages": [
         {
           "department_id": "nova",
-          "objective": "Research UK demand, buyer pain points and competitor offers for qualified leads to trades businesses.",
+          "objective": "Verify current Shark NeverChange5 offer, official product page, price, commission, attribution and claims using authoritative sources.",
           "required_evidence": [
-            "primary_source_url",
-            "buyer_demand_evidence",
-            "competitor_comparison",
-            "uk_scope"
+            "official_product_url",
+            "current_commission_evidence",
+            "current_offer_evidence",
+            "approved_claims"
+          ]
+        },
+        {
+          "department_id": "pixel",
+          "objective": "Prepare compliant AIRWISE UK product content drafts and channel-specific metadata using approved assets only.",
+          "required_evidence": [
+            "content_draft",
+            "asset_source",
+            "affiliate_disclosure",
+            "channel_metadata"
           ]
         },
         {
           "department_id": "finance",
-          "objective": "Model zero-upfront unit economics, lead acceptance criteria and achievable gross margin using verified inputs.",
+          "objective": "Prepare a commission and attribution tracking specification that distinguishes clicks, pending commission and cleared receipts.",
           "required_evidence": [
-            "cost_model",
-            "fee_check",
-            "assumptions",
-            "risk_notes"
+            "tracking_specification",
+            "revenue_recognition_rule",
+            "settlement_evidence_requirements"
           ]
         },
         {
-          "department_id": "sales",
-          "objective": "Prepare a narrowly scoped offer and qualification rubric for a first pilot customer.",
+          "department_id": "publisher",
+          "objective": "Publish only the owner-approved AIRWISE UK asset to a verified, authorised brand account and capture the platform receipt.",
+          "external_action": true,
           "required_evidence": [
-            "target_customer_profile",
-            "offer_draft",
-            "qualification_method",
-            "pricing_basis"
-          ]
-        },
-        {
-          "department_id": "forge",
-          "objective": "Build and test a simple demonstration of lead capture, deduplication and evidence tracking without contacting real prospects.",
-          "required_evidence": [
-            "demo_location",
-            "test_result",
-            "data_minimisation_check",
-            "operating_costs"
+            "approved_account_identity",
+            "approval_reference",
+            "published_post_id",
+            "published_post_url"
           ]
         }
       ]
     },
     {
-      "name": "website-seo-auditing",
-      "objective": "Validate a zero-upfront website and SEO audit service for UK small businesses.",
+      "name": "trucks-ai",
+      "objective": "Build the Trucks AI documentary and Shorts audience operation without claiming monetisation or publishing access before verification.",
       "stages": [
         {
           "department_id": "nova",
-          "objective": "Research UK small-business website audit demand and produce a source-backed sample audit methodology.",
+          "objective": "Research and fact-check an original explainer about AI and the future of UK trucking using primary sources.",
           "required_evidence": [
-            "primary_source_url",
-            "audit_methodology",
-            "sample_findings",
-            "limitations"
+            "primary_source_urls",
+            "fact_check_notes",
+            "editorial_outline",
+            "rights_check"
           ]
         },
         {
-          "department_id": "finance",
-          "objective": "Model free-tool delivery costs, time per audit and sustainable package pricing.",
+          "department_id": "pixel",
+          "objective": "Prepare a documentary script, title, description and vertical Shorts cut plan.",
           "required_evidence": [
-            "cost_model",
-            "free_tool_evidence",
-            "time_assumptions",
-            "pricing_basis"
+            "script",
+            "title_and_description",
+            "shorts_cut_plan",
+            "asset_rights_notes"
           ]
         },
         {
           "department_id": "forge",
-          "objective": "Build and test a repeatable website audit report demonstration using public or synthetic test sites.",
+          "objective": "Prepare and test a production-ready video package and verify technical export requirements.",
+          "required_evidence": [
+            "video_asset_location",
+            "technical_validation",
+            "caption_review",
+            "quality_check"
+          ]
+        },
+        {
+          "department_id": "publisher",
+          "objective": "Upload and publish only after channel identity, upload permissions and final owner approval are verified.",
+          "external_action": true,
+          "required_evidence": [
+            "channel_identity",
+            "upload_permission_evidence",
+            "approval_reference",
+            "video_id",
+            "published_url"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "airwise-agency",
+      "objective": "Validate AIRWISE Agency as a zero-upfront SME digital visibility and AI service.",
+      "stages": [
+        {
+          "department_id": "nova",
+          "objective": "Research UK SME demand and qualify a narrow website visibility or sales-path audit offer using public business evidence.",
+          "required_evidence": [
+            "primary_source_urls",
+            "buyer_problem_evidence",
+            "target_customer_profile",
+            "competitor_comparison"
+          ]
+        },
+        {
+          "department_id": "forge",
+          "objective": "Build and test a demonstration audit using public or synthetic data only.",
           "required_evidence": [
             "demo_location",
             "test_result",
@@ -84,58 +122,117 @@
         },
         {
           "department_id": "sales",
-          "objective": "Prepare a clear pilot offer for a UK small-business website audit and follow-up service.",
+          "objective": "Prepare a fixed-scope pilot offer, pricing hypothesis and qualification process without contacting prospects.",
           "required_evidence": [
-            "target_customer_profile",
             "offer_draft",
             "deliverables",
-            "pricing_basis"
+            "pricing_basis",
+            "qualification_method"
+          ]
+        },
+        {
+          "department_id": "sales",
+          "objective": "Contact a qualified prospect only after the required owner approval and record the communication evidence.",
+          "external_action": true,
+          "required_evidence": [
+            "approval_reference",
+            "prospect_source_url",
+            "message_record",
+            "sent_timestamp"
           ]
         }
       ]
     },
     {
-      "name": "tender-intelligence",
-      "objective": "Validate a zero-upfront UK tender discovery and matching service for small suppliers.",
+      "name": "builderflow-ai",
+      "objective": "Validate BuilderFlow AI construction-business workflow services with a working zero-upfront demonstration.",
       "stages": [
         {
-          "department_id": "scout",
-          "objective": "Research official UK and Scottish procurement sources and identify supplier segments with relevant opportunities.",
+          "department_id": "nova",
+          "objective": "Research one specific construction-business workflow problem and document evidence from public sources.",
           "required_evidence": [
-            "official_source_urls",
-            "eligibility_rules",
-            "deadline_fields",
-            "supplier_segment"
-          ]
-        },
-        {
-          "department_id": "finance",
-          "objective": "Check supplier-side fees, registration requirements, delivery costs and zero-upfront feasibility.",
-          "required_evidence": [
-            "fee_check",
-            "cost_model",
-            "payment_terms",
+            "workflow_problem",
+            "primary_source_urls",
+            "target_buyer_profile",
             "risk_notes"
           ]
         },
         {
-          "department_id": "sales",
-          "objective": "Prepare a subscription or research-pilot offer for suppliers, without sending outreach.",
+          "department_id": "forge",
+          "objective": "Build a synthetic-data demonstration for the selected construction workflow and test its acceptance criteria.",
           "required_evidence": [
-            "target_supplier_profile",
-            "offer_draft",
-            "value_proposition",
+            "demo_location",
+            "test_result",
+            "acceptance_criteria",
+            "operating_costs"
+          ]
+        },
+        {
+          "department_id": "sales",
+          "objective": "Prepare a fixed-scope BuilderFlow AI pilot proposal with transparent assumptions and delivery boundaries.",
+          "required_evidence": [
+            "proposal_draft",
+            "scope",
+            "delivery_plan",
             "pricing_basis"
           ]
         },
         {
-          "department_id": "forge",
-          "objective": "Build and test a tender matching and deadline-alert demonstration using public opportunity data.",
+          "department_id": "sales",
+          "objective": "Send a proposal or contact a real business only after explicit owner approval.",
+          "external_action": true,
           "required_evidence": [
-            "demo_location",
-            "test_result",
-            "source_traceability",
-            "deadline_validation"
+            "approval_reference",
+            "recipient_business_source",
+            "sent_proposal_record",
+            "sent_timestamp"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "remote-employment",
+      "objective": "Find suitable remote employment opportunities and prepare accurate applications without submitting or attesting without owner approval.",
+      "stages": [
+        {
+          "department_id": "nova",
+          "objective": "Discover current UK remote roles matching the owner's approved skills and work constraints; verify each role on its official source.",
+          "required_evidence": [
+            "job_source_urls",
+            "role_requirements",
+            "eligibility_notes",
+            "closing_dates"
+          ]
+        },
+        {
+          "department_id": "sales",
+          "objective": "Prepare accurate role-specific CV and application drafts using only verified experience and owner-approved information.",
+          "required_evidence": [
+            "tailored_cv_draft",
+            "cover_note_draft",
+            "evidence_map",
+            "unknowns_and_placeholders"
+          ]
+        },
+        {
+          "department_id": "finance",
+          "objective": "Compare verified pay, hours, employment type and practical net-income assumptions without inventing tax or benefit outcomes.",
+          "required_evidence": [
+            "published_pay_evidence",
+            "hours_and_contract_type",
+            "assumptions",
+            "limitations"
+          ]
+        },
+        {
+          "department_id": "legal",
+          "objective": "Submit an application only after the owner has reviewed and approved the exact application and any required personal attestations.",
+          "external_action": true,
+          "required_evidence": [
+            "approval_reference",
+            "final_application_copy",
+            "submission_confirmation",
+            "submission_timestamp"
           ]
         }
       ]
