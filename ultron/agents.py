@@ -8,6 +8,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from ultron.employment.models import validate_opportunity_record
+from ultron.employment.screening import screen_opportunity
+
 AGENT_LABELS: dict[str, tuple[str, ...]] = {
     "REVENUE": ("agent:nova", "agent:sales", "agent:seo", "agent:growth", "agent:customer"),
     "COMMERCE": ("agent:product", "agent:sourcing", "agent:pricing", "agent:pixel"),
@@ -42,7 +45,7 @@ SAFE_READONLY_OPERATIONS = frozenset({
     "calculate_unit_economics", "fulfilment_readiness",
     "code_review_checklist", "prioritise_tasks", "workflow_readiness_check",
     "calculate_margin", "security_gate", "summarise_kpis",
-    "operational_controls_dry_run",
+    "operational_controls_dry_run", "screen_employment_opportunity",
 })
 
 
@@ -50,6 +53,7 @@ AGENT_OPERATIONS: dict[str, frozenset[str]] = {
     "REVENUE": frozenset({
         "break_down_objective", "draft_reply", "keyword_brief",
         "draft_growth_experiment", "draft_customer_response",
+        "screen_employment_opportunity",
     }),
     "COMMERCE": frozenset({
         "draft_product_listing", "product_quality_check",
@@ -325,6 +329,27 @@ def execute_task(agent: str, operation: str, data: dict[str, Any]) -> TaskResult
             "hypothesis": hypothesis, "channel": channel, "success_metric": metric,
             "time_window_days": days, "budget_pence": 0,
             "experiment_status": "DRAFT_ONLY", "launched": False,
+        }
+    elif operation == "screen_employment_opportunity":
+        if set(data) != {"record"}:
+            raise ValueError("screen_employment_opportunity accepts exactly one public record")
+        record = validate_opportunity_record(data["record"])
+        screening = screen_opportunity(record)
+        output = {
+            "department": "NOVA",
+            "opportunity_id": record.opportunity_id,
+            "employer": record.employer,
+            "title": record.title,
+            "source_url": record.source_url,
+            "captured_at": record.captured_at,
+            "screening_status": screening.status,
+            "reasons": list(screening.reasons),
+            "risk_flags": list(screening.risk_flags),
+            "priority_score": screening.priority_score,
+            "score_factors": list(screening.score_factors),
+            "external_actions_performed": False,
+            "application_submitted": False,
+            "employer_contacted": False,
         }
     elif operation == "summarise_kpis":
         keys = (
