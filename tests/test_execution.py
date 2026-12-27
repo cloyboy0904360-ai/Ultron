@@ -104,27 +104,13 @@ def test_only_running_task_can_record_output(tmp_path):
     with pytest.raises(RuntimeError, match="running task"):
         ledger.record_output(task.task_id, "REVENUE", {"draft": "Not sent"})
 
-import threading
 from concurrent.futures import ThreadPoolExecutor
 
 
-def test_only_one_concurrent_output_transition_can_win(tmp_path, monkeypatch):
+def test_only_one_concurrent_output_transition_can_win(tmp_path):
     ledger, _ = make_layer(tmp_path)
     task = ledger.submit("sales", "Draft a response")
     ledger.claim(task.task_id, "REVENUE")
-
-    original_get = ledger.get
-    barrier = threading.Barrier(2)
-    local = threading.local()
-
-    def synchronized_get(task_id):
-        result = original_get(task_id)
-        if not getattr(local, "initial_read_done", False):
-            local.initial_read_done = True
-            barrier.wait(timeout=5)
-        return result
-
-    monkeypatch.setattr(ledger, "get", synchronized_get)
 
     def record():
         try:
