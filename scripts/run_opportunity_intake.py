@@ -47,13 +47,13 @@ def main() -> int:
     for item in rows:
         lines.extend([
             f"### {item['title']}",
-            f"- Stream: \`{item['owner_stream']}\`",
-            f"- Eligibility: \`{item['eligibility']}\`",
+            f"- Stream: {item['owner_stream']}",
+            f"- Eligibility: {item['eligibility']}",
             f"- Score: {item['score']}/100",
             f"- Confidence heuristic: {item['confidence']}",
             f"- Estimated review effort: {item['estimated_effort']} hours",
             f"- Source: {item['source_url']}",
-            f"- Pipeline ID: \`{item['allocated_pipeline_id'] or 'not allocated'}\`",
+            f"- Pipeline ID: {item['allocated_pipeline_id'] or 'not allocated'}",
             f"- Risk: {item['risk']}",
             "",
         ])
