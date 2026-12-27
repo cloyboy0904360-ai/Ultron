@@ -139,7 +139,7 @@ Current evidence:
 - Stage 1: IMPLEMENTED ON FEATURE BRANCH — atomic failure transition, retry backoff, five-minute leases and stale-lease recovery added; awaiting CI verification.
 - Stage 2: BLOCKED — provider credit unit and authoritative monthly allowance semantics are not established.
 - Stage 3: BLOCKED — persistent production host, lease recovery and operational controls are not provisioned.
-- Stage 4: NOT VERIFIED — no live continuous discovery evidence.
+- Stage 4: NOT VERIFIED — five-stream opportunity discovery/allocation and live continuous discovery evidence are outstanding.
 - Stage 5: NOT VERIFIED — no live customer/payment reconciliation evidence.
 - Stage 6: NOT VERIFIED — no live platform permission or publishing receipt evidence.
 - Stage 7: NOT COMPLETE — requires all preceding acceptance gates.
