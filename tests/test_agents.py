@@ -223,14 +223,15 @@ def test_finance_controls_dry_run_exercises_policy_without_external_actions():
 
 @pytest.mark.parametrize("agent", ["REVENUE", "COMMERCE", "OPERATIONS", "FINANCE_CONTROL"])
 @pytest.mark.parametrize("department", ["marketing", "research", "development"])
-def test_every_core_worker_can_execute_a_bounded_department_work_item(agent, department):
+def test_department_work_plan_is_not_marked_complete_or_verified(agent, department):
     result = execute_task(agent, "department_work", {
         "department": department,
         "objective": "Advance the AIRWISE UK Shark affiliate campaign",
         "context": ["Use only verified product facts"],
         "constraints": ["zero spend", "draft only"],
     })
-    assert result.status == "COMPLETED"
-    assert result.output["department"] == department
+    assert result.status == "NOT_VERIFIED"
+    assert result.output["delivery"] == "PLAN_ONLY_NOT_EXECUTED"
+    assert result.output["verification_required"] is True
     assert result.output["external_actions_performed"] is False
     assert result.output["spend_pence"] == 0
