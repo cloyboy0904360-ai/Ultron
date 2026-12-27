@@ -206,3 +206,74 @@ def test_unexpired_worker_lease_is_not_recovered(tmp_path, monkeypatch):
     clock[0] += 299
     assert ledger.recover_expired_leases("REVENUE") == 0
     assert ledger.get(task.task_id).status == "RUNNING"
+
+
+def _approval_signature(task_id, approver_id, approval_reference, secret):
+    import hashlib
+    import hmac
+
+    message = f"{task_id}\\n{approver_id}\\n{approval_reference}".encode("utf-8")
+    return hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
+
+
+def test_approval_held_pipeline_resumes_only_with_trusted_signed_receipt(tmp_path, monkeypatch):
+    ledger, layer = make_layer(tmp_path)
+    pipeline = ledger.create_pipeline(
+        "approval-resume",
+        "Verify an owner approval can safely resume a held stage",
+        [
+            {
+                "department_id": "sales",
+                "objective": "Prepare a draft that requires owner approval",
+                "external_action": True,
+                "required_evidence": ["draft"],
+            },
+            {
+                "department_id": "forge",
+                "objective": "Run the next internal validation stage",
+            },
+        ],
+    )
+    task_id = pipeline["current_task_id"]
+    assert pipeline["status"] == "AWAITING_APPROVAL"
+    assert ledger.get(task_id).status == "AWAITING_APPROVAL"
+
+    monkeypatch.delenv("ULTRON_APPROVAL_HMAC_SECRET", raising=False)
+    with pytest.raises(RuntimeError, match="not configured"):
+        ledger.approve_task(
+            task_id,
+            approver_id="owner",
+            approval_reference="approval-001",
+            signature="0" * 64,
+        )
+
+    secret = "test-only-approval-secret-value-32-bytes"
+    monkeypatch.setenv("ULTRON_APPROVAL_HMAC_SECRET", secret)
+    with pytest.raises(PermissionError, match="signature is invalid"):
+        ledger.approve_task(
+            task_id,
+            approver_id="owner",
+            approval_reference="approval-001",
+            signature="0" * 64,
+        )
+
+    signature = _approval_signature(task_id, "owner", "approval-001", secret)
+    approved = ledger.approve_task(
+        task_id,
+        approver_id="owner",
+        approval_reference="approval-001",
+        signature=signature,
+    )
+    assert approved.status == "READY"
+    assert ledger.get_pipeline(pipeline["pipeline_id"])["status"] == "RUNNING"
+
+    result = layer.run_ai(
+        task_id,
+        provider=lambda worker, profile_id, prompt: {"summary": "Draft prepared"},
+    )
+    assert result.status == "NOT_VERIFIED"
+    ledger.verify(task_id, "auditor", {"draft": "draft evidence"})
+    advanced = ledger.get_pipeline(pipeline["pipeline_id"])
+    assert advanced["current_stage_index"] == 1
+    assert advanced["status"] == "RUNNING"
+    assert ledger.get(advanced["current_task_id"]).status == "READY"
