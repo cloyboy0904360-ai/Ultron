@@ -289,9 +289,11 @@ def discover_records(fetcher: Callable[[str], str] = fetch_public_page) -> list[
     """Fetch a small bounded set of public search results and structured details."""
     seen: set[str] = set()
     records: list[dict[str, Any]] = []
+    successful_searches = 0
     for search_url in SEARCH_URLS:
         try:
             search_html = fetcher(search_url)
+            successful_searches += 1
         except (OSError, RuntimeError, ValueError):
             continue
         for detail_url in extract_job_links(search_html, search_url):
@@ -305,6 +307,8 @@ def discover_records(fetcher: Callable[[str], str] = fetch_public_page) -> list[
             record = parse_job_posting(detail_html, detail_url)
             if record and record["remote_status"] == "remote":
                 records.append(record)
+    if successful_searches == 0:
+        raise RuntimeError("all GOV.UK public search pages failed; discovery did not run")
     return records
 
 
@@ -353,21 +357,26 @@ def queue_and_screen(records: list[dict[str, Any]], queue: GitHubQueue, limit: i
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Discover and screen free public UK vacancies.")
-    parser.add_argument("--execute", action="store_true", help="create dashboard issues and screen them")
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument("--execute", action="store_true", help="create dashboard issues and screen them")
+    modes.add_argument("--dry-run", action="store_true", help="fetch public listings without creating issues")
     parser.add_argument("--limit", type=int, default=MAX_NEW_ISSUES)
     args = parser.parse_args()
-    if not args.execute:
-        parser.error("--execute is required; discovery is read-only until explicitly enabled")
     try:
         queue = GitHubQueue.from_environment()
         records = discover_records()
+        if args.dry_run:
+            print(json.dumps({"status": "DRY_RUN", "source": SOURCE_NAME,
+                              "discovered": len(records),
+                              "sample_titles": [item["title"] for item in records[:5]]}, ensure_ascii=False))
+            return 0
         result = queue_and_screen(records, queue, limit=args.limit)
     except (OSError, RuntimeError, ValueError, PermissionError) as exc:
         print(json.dumps({"status": "FAILED", "error": str(exc)[:500]}))
         return 1
     print(json.dumps({"status": "COMPLETED", "source": SOURCE_NAME,
                       "discovered": len(records), **result}, ensure_ascii=False))
-    return 0
+    return 0 if all(item.get("status") == "COMPLETED" for item in result["outcomes"]) else 1
 
 
 if __name__ == "__main__":
