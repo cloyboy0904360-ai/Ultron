@@ -23,4 +23,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch public GOV.UK listings without creating issues
-        run: python -m ultron.employment.discovery --dry-run
+        run: python -m ultron.employment.discovery --dry-run --require-results
