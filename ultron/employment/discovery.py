@@ -34,6 +34,7 @@ RSS_FEED_URL = "https://devitjobs.uk/job_feed.xml"
 RSS_SOURCE_NAME = "DevITjobs UK public feed"
 RSS_SOURCE_MARKER = "<!-- ULTRON_DISCOVERY_SOURCE: devitjobs-uk -->"
 MAX_RESPONSE_BYTES = 2_000_000
+MAX_FEED_BYTES = 10_000_000
 MAX_DETAIL_PAGES = 8
 MAX_NEW_ISSUES = 5
 USER_AGENT = "ULTRON-NOVA-public-job-discovery/1.0 (read-only; contact: repository owner)"
@@ -43,12 +44,19 @@ class _AnchorParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.hrefs: list[str] = []
+        self.input_names: list[str] = []
+        self.form_actions: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = dict(attrs)
         if tag.lower() == "a":
-            href = dict(attrs).get("href")
+            href = values.get("href")
             if href:
                 self.hrefs.append(href)
+        elif tag.lower() == "input" and values.get("name"):
+            self.input_names.append(values["name"])
+        elif tag.lower() == "form":
+            self.form_actions.append(values.get("action", ""))
 
 
 class _JsonLdParser(HTMLParser):
@@ -481,9 +489,10 @@ def fetch_public_page(url: str) -> str:
         with opener.open(request, timeout=12) as response:
             if response.status != 200:
                 raise RuntimeError(f"public source returned HTTP {response.status}")
-            body = response.read(MAX_RESPONSE_BYTES + 1)
-            if len(body) > MAX_RESPONSE_BYTES:
-                raise RuntimeError("public source response exceeded the 2 MB safety limit")
+            byte_limit = MAX_FEED_BYTES if parsed.hostname in {"devitjobs.uk", "www.devitjobs.uk"} else MAX_RESPONSE_BYTES
+            body = response.read(byte_limit + 1)
+            if len(body) > byte_limit:
+                raise RuntimeError(f"public source response exceeded the {byte_limit} byte safety limit")
             charset = response.headers.get_content_charset() or "utf-8"
             return body.decode(charset, errors="replace")
     except urllib.error.HTTPError as exc:
@@ -499,7 +508,9 @@ def discover_records(
     metrics.update({"search_pages_succeeded": 0, "job_links_found": 0,
                     "detail_pages_fetched": 0, "job_postings_parsed": 0,
                     "remote_records": 0, "rss_feed_succeeded": 0,
-                    "rss_records_parsed": 0, "rss_feed_error": ""})
+                    "rss_records_parsed": 0, "rss_feed_error": "",
+                    "search_input_names": [], "search_form_actions": [],
+                    "sample_parsed": []})
     seen: set[str] = set()
     records: list[dict[str, Any]] = []
     successful_searches = 0
@@ -508,6 +519,10 @@ def discover_records(
             search_html = fetcher(search_url)
             successful_searches += 1
             metrics["search_pages_succeeded"] += 1
+            page_parser = _AnchorParser()
+            page_parser.feed(search_html)
+            metrics["search_input_names"] = sorted(set(metrics["search_input_names"] + page_parser.input_names))
+            metrics["search_form_actions"] = sorted(set(metrics["search_form_actions"] + page_parser.form_actions))
         except (OSError, RuntimeError, ValueError):
             continue
         links = extract_job_links(search_html, search_url)
@@ -524,6 +539,8 @@ def discover_records(
             record = parse_job_posting(detail_html, detail_url)
             if record:
                 metrics["job_postings_parsed"] += 1
+                if len(metrics["sample_parsed"]) < 8:
+                    metrics["sample_parsed"].append({"title": record["title"], "remote_status": record["remote_status"]})
             if record and record["remote_status"] == "remote":
                 records.append(record)
                 metrics["remote_records"] += 1
