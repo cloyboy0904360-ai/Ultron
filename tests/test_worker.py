@@ -669,12 +669,12 @@ def test_nova_worker_screens_public_opportunity_and_updates_dashboard():
     )
 
     assert result["status"] == "COMPLETED"
-    assert result["operation"] == "screen_employment_opportunity"
     assert queue.issue_status == "verified"
     evidence = next(
         item["body"] for item in queue._comments
         if "ULTRON_RESULT" in item["body"]
     )
+    assert "screen_employment_opportunity" in evidence
     assert '"screening_status": "QUALIFIED"' in evidence
     assert '"external_actions_performed": false' in evidence
     assert '"application_submitted": false' in evidence
