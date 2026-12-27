@@ -162,8 +162,10 @@ class DepartmentWorker:
                 "context": [
                     "Brand: AIRWISE UK; keep public identity anonymous.",
                     "Product: Shark NeverChange5 Air Purifier.",
-                    "Canonical affiliate destination: "
-                    "https://www.tiktok.com/view/product/1729468961013927739",
+                    (
+                        "Canonical affiliate destination: "
+                        "https://www.tiktok.com/view/product/1729468961013927739"
+                    ),
                     "Owner-supplied commission is £4 per sale; verify current terms.",
                     "Owner-supplied displayed price was £89.99; recheck live listing before use.",
                 ],
