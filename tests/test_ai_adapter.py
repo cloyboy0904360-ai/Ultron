@@ -241,4 +241,4 @@ def test_run_analysis_injects_shared_core_protocol_into_system_prompt(monkeypatc
     system_prompt = request.call_args_list[1].args[2]["messages"][0]["content"]
     assert "ULTRON CORE OPERATING PROTOCOL" in system_prompt
     assert "ONE REVENUE OPPORTUNITY" in system_prompt
-    assert "INSPECT -> IDENTIFY FLAWS -> REPRODUCE -> FIX -> TEST -> VERIFY" in system_prompt
+    assert "INSPECT → IDENTIFY FLAWS → REPRODUCE → FIX → TEST → VERIFY" in system_prompt
