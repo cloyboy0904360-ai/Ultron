@@ -382,6 +382,39 @@ def parse_job_posting(
 
 
 
+def fetch_public_page(url: str) -> str:
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != "https" or parsed.hostname != ALLOWED_HOST:
+        raise ValueError("public source URL is outside the allowlisted host")
+    request = urllib.request.Request(
+        url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"}
+    )
+
+    class SameHostRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            target = urllib.parse.urlsplit(newurl)
+            if target.scheme != "https" or target.hostname != ALLOWED_HOST:
+                raise urllib.error.HTTPError(
+                    newurl, code, "redirect outside allowlisted source", headers, fp
+                )
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+    opener = urllib.request.build_opener(SameHostRedirect)
+    try:
+        with opener.open(request, timeout=12) as response:
+            if response.status != 200:
+                raise RuntimeError(f"public source returned HTTP {response.status}")
+            body = response.read(MAX_RESPONSE_BYTES + 1)
+            if len(body) > MAX_RESPONSE_BYTES:
+                raise RuntimeError(
+                    f"public source response exceeded the {MAX_RESPONSE_BYTES} byte safety limit"
+                )
+            charset = response.headers.get_content_charset() or "utf-8"
+            return body.decode(charset, errors="replace")
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"public source returned HTTP {exc.code}") from None
+
+
 def discover_records(
     fetcher: Callable[[str], str] = fetch_public_page,
     stats: dict[str, Any] | None = None,
