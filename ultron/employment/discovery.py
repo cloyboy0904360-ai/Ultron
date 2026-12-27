@@ -8,7 +8,6 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
-from html.parser import HTMLParser
 import json
 import re
 import sys
@@ -17,6 +16,7 @@ import urllib.parse
 import urllib.request
 from decimal import Decimal, InvalidOperation
 from collections.abc import Callable
+from html.parser import HTMLParser
 from typing import Any
 
 from ultron.github_queue import GitHubQueue
