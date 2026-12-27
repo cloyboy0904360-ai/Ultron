@@ -90,7 +90,7 @@ jobs:
         run: python -m ultron.employment.discovery --execute --limit 5
 
   department_workers:
-    if: github.event_name == 'schedule' && github.event.schedule == '*/15 * * * *'
+    if: github.event_name == 'schedule' && github.event.schedule == '*/15 * * * *' && vars.ULTRON_DEPARTMENT_SCHEDULE_ENABLED == 'true'
     name: ${{ matrix.profile }} / ${{ matrix.department }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
