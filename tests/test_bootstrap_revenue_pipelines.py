@@ -1,4 +1,4 @@
-from scripts.bootstrap_revenue_pipelines import bootstrap
+from ultron.pipeline_bootstrap import bootstrap
 
 from ultron.execution import ExecutionLedger
 
