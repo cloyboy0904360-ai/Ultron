@@ -25,6 +25,12 @@ Before activation, a separate integration must:
 
 No host, provider, approval service, schedule or production integration is enabled by this change.
 
+## Backup and restore boundary
+
+The ledger library now includes manual `backup_ledger(source, destination)` and `restore_ledger(backup, destination)` helpers. They use SQLite's online backup API, verify `integrity_check` and `foreign_key_check`, refuse to overwrite an existing destination, and enforce private POSIX directories/files. Regression tests cover state preservation, corrupt backups, overwrite refusal and permissions.
+
+These helpers are not scheduled and do not provide off-host backup, retention, encryption-key escrow or a rehearsed disaster-recovery service. Those remain deployment gates; a successful unit test is not evidence that production backups are configured.
+
 ## Lease fencing
 
 Every claim receives a unique per-attempt lease token. Output and failure transitions must present that exact token while the lease remains valid. When a lease expires and is reclaimed, the previous token is cleared and a new claim receives a different token. A delayed worker from an earlier attempt therefore cannot overwrite the newer attempt's output or failure state. The token is not a substitute for a durable private runtime or independent verification.
