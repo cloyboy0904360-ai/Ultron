@@ -4,7 +4,6 @@ import pytest
 
 from ultron.execution import ExecutionLedger, SharedExecutionLayer
 
-
 AUDITOR_SECRET = "test-only-auditor-signing-secret-32-bytes"
 
 
