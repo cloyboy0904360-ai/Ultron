@@ -27,7 +27,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency:
-      group: ultron-issue-worker-${{ github.event.issue.number }}
+      # Share the same per-core-agent lock as scheduled_workers. Issue-number
+      # locking alone allows a scheduled poll and label event to claim one task.
+      group: >-
+        ultron-agent-${{
+          (contains(fromJSON('["agent:nova","agent:sales","agent:seo","agent:growth","agent:customer"]'), github.event.label.name) && 'REVENUE') ||
+          (contains(fromJSON('["agent:product","agent:sourcing","agent:pricing","agent:pixel"]'), github.event.label.name) && 'COMMERCE') ||
+          (contains(fromJSON('["agent:forge","agent:pm","agent:automation","agent:ops"]'), github.event.label.name) && 'OPERATIONS') ||
+          (contains(fromJSON('["agent:finance","agent:guardian","agent:analytics"]'), github.event.label.name) && 'FINANCE_CONTROL')
+        }}
       cancel-in-progress: false
     steps:
       - name: Checkout
