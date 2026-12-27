@@ -637,7 +637,7 @@ def test_nova_worker_screens_public_opportunity_and_updates_dashboard():
         "number": 42,
         "state": "open",
         "author_association": "OWNER",
-        "body": FENCE + "ultron-task\\n" + json.dumps({
+        "body": FENCE + "ultron-task\n" + json.dumps({
             "operation": "screen_employment_opportunity",
             "input": {"record": {
                 "opportunity_id": "job-uk-smoke-001",
@@ -660,7 +660,7 @@ def test_nova_worker_screens_public_opportunity_and_updates_dashboard():
                 "verification_status": "VERIFIED",
                 "risk_flags": [],
             }},
-        }) + "\\n" + FENCE,
+        }) + "\n" + FENCE,
         "labels": [{"name": "agent:nova"}, {"name": "status:ready"}],
     })
 
