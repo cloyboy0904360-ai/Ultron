@@ -87,3 +87,13 @@ def test_smartphone_compatibility_wording_does_not_pass_when_explicitly_unconfir
     ))
     assert result.status == "NOT_VERIFIED"
     assert "PHONE_COMPATIBILITY_UNCONFIRMED" in result.reasons
+
+
+
+def test_regulated_professional_role_is_not_qualified_without_credential_confirmation():
+    result = screen_opportunity(record(
+        title="Remote ENT Consultant",
+        description="Essential: full General Medical Council (GMC) registration with a licence to practise.",
+    ))
+    assert result.status == "NOT_VERIFIED"
+    assert "SPECIALIST_CREDENTIALS_NOT_CONFIRMED" in result.reasons
