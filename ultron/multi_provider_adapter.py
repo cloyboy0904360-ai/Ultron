@@ -7,13 +7,13 @@ import urllib.request
 from typing import Any
 
 from ultron.ai_adapter import (
-    MAX_RESPONSE_BYTES,
-    MAX_TOKENS,
-    MAX_PROMPT_CHARS,
-    PERSONAL_DATA_PATTERN,
-    SECRET_PATTERN,
     ALLOWED_PROFILES_BY_AGENT,
     ALLOWED_SKILLS_BY_AGENT,
+    MAX_PROMPT_CHARS,
+    MAX_RESPONSE_BYTES,
+    MAX_TOKENS,
+    PERSONAL_DATA_PATTERN,
+    SECRET_PATTERN,
     load_profile,
     load_skill,
     validate_analysis_result,
