@@ -27,7 +27,7 @@ For a non-mutating inspection of the next eligible task, omit --execute and --co
 
     python -m ultron.worker --agent REVENUE --ledger-db /var/lib/ultron/ledger.sqlite3
 
-The --continuous option requires --execute. Workers poll every five seconds by default and can be stopped with the normal process supervisor. Configure a service manager (for example systemd) to restart processes after host reboot or crash. Keep the database outside the repository and restrict filesystem permissions.
+The --continuous option requires --execute. Workers poll every five seconds by default and can be stopped with the normal process supervisor. Approval-held tasks can be resumed only through `ExecutionLedger.approve_task` with an HMAC-signed approval receipt and `ULTRON_APPROVAL_HMAC_SECRET` (minimum 32 bytes). Keep this secret exclusively in the trusted owner-approval service; never expose it to ordinary workers, GitHub issues, logs or source control. The repository does not yet provision that approval service, so external-action stages remain held until a trusted integration is configured. Configure a service manager (for example systemd) to restart processes after host reboot or crash. Keep the database outside the repository and restrict filesystem permissions.
 
 ## Important deployment boundary
 
