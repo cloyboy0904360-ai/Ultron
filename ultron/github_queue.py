@@ -67,7 +67,7 @@ class GitHubQueue:
         core_agent = agent.upper()
         if core_agent not in AGENT_LABELS:
             raise ValueError("unknown ULTRON core agent")
-        if status.lower() not in {"ready", "running", "blocked"}:
+        if status.lower() not in {"ready", "running", "blocked", "failed"}:
             raise ValueError("unsupported ULTRON queue status")
         eligible_by_number: dict[int, dict[str, Any]] = {}
         for agent_label in AGENT_LABELS[core_agent]:
