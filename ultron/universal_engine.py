@@ -10,14 +10,14 @@ from typing import Any, Protocol
 
 from ultron.agents import AGENT_LABELS
 
-# Each stream owns its own stream label and task history. Several streams may
-# share a technical worker without sharing queue identity or state.
+# Each stream owns its own queue identity while reusing an allowlisted core
+# worker. Stream IDs are the current approved portfolio identifiers.
 INCOME_STREAMS: dict[str, str] = {
-    "business_turnaround_deals": "REVENUE",
-    "digital_asset_recovery": "OPERATIONS",
-    "quick_service_revenue": "REVENUE",
-    "ecommerce_sales": "COMMERCE",
-    "digital_products_content": "COMMERCE",
+    "airwise_uk": "COMMERCE",
+    "trucks_ai": "COMMERCE",
+    "airwise_agency": "REVENUE",
+    "builderflow_ai": "REVENUE",
+    "remote_employment": "REVENUE",
 }
 
 PRIORITY_RANK = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
