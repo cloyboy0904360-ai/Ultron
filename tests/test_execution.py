@@ -2,8 +2,6 @@ import pytest
 
 from ultron.execution import ExecutionLedger, SharedExecutionLayer
 
-
-
 AUDITOR_SECRET = "test-only-auditor-signing-secret-32-bytes"
 
 
@@ -16,6 +14,7 @@ def auditor_signature(task_id, evidence, secret=AUDITOR_SECRET):
     digest = hashlib.sha256(canonical.encode()).hexdigest()
     message = f"{task_id}\\nauditor\\n{digest}".encode()
     return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+
 
 def make_layer(tmp_path):
     ledger = ExecutionLedger(tmp_path / "ultron-ledger.sqlite3")
