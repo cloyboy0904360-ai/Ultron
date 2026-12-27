@@ -20,7 +20,7 @@ def test_provider_requires_explicit_zero_cost_confirmation(monkeypatch):
     monkeypatch.setenv("ULTRON_LLM_PROVIDER", "groq")
     monkeypatch.setenv("ULTRON_LLM_MODEL", "openai/gpt-oss-20b")
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
-    monkeypatch.delenv("ULTRON_LLM_ZERO_COST_CONFIRMED", raising=False)
+    monkeypatch.delenv("ULTRON_LLM_ZERO_COST_CONFIRMED_GROQ", raising=False)
     with pytest.raises(PermissionError, match="zero-cost"):
         get_provider_config()
 
@@ -30,7 +30,7 @@ def test_provider_config_uses_fixed_endpoint_and_explicit_model(monkeypatch):
     monkeypatch.setenv("ULTRON_LLM_PROVIDER", "groq")
     monkeypatch.setenv("ULTRON_LLM_MODEL", "openai/gpt-oss-20b")
     monkeypatch.setenv("GROQ_API_KEY", "test-key")
-    monkeypatch.setenv("ULTRON_LLM_ZERO_COST_CONFIRMED", "true")
+    monkeypatch.setenv("ULTRON_LLM_ZERO_COST_CONFIRMED_GROQ", "true")
     config = get_provider_config()
     assert config == {
         "provider": "groq",
@@ -43,7 +43,7 @@ def test_provider_config_uses_fixed_endpoint_and_explicit_model(monkeypatch):
 def test_provider_rejects_arbitrary_provider_and_missing_key(monkeypatch):
     monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
     monkeypatch.setenv("ULTRON_LLM_PROVIDER", "unlisted")
-    monkeypatch.setenv("ULTRON_LLM_ZERO_COST_CONFIRMED", "true")
+    monkeypatch.setenv("ULTRON_LLM_ZERO_COST_CONFIRMED_GROQ", "true")
     with pytest.raises(ValueError, match="not allowlisted"):
         get_provider_config()
     monkeypatch.setenv("ULTRON_LLM_PROVIDER", "groq")
