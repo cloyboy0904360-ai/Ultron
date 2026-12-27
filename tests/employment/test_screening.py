@@ -1,5 +1,3 @@
-from dataclasses import replace
-
 from ultron.employment.models import validate_opportunity_record
 from ultron.employment.screening import screen_opportunity
 
