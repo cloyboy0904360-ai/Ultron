@@ -220,3 +220,25 @@ def test_run_analysis_rejects_skill_outside_agent_scope_before_network(monkeypat
         )
 
     request.assert_not_called()
+
+def test_run_analysis_injects_shared_core_protocol_into_system_prompt(monkeypatch):
+    from unittest.mock import patch
+
+    from ultron.ai_adapter import run_analysis
+
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setenv("ULTRON_OPENROUTER_FREE_MODELS", "provider/model:free")
+    catalogue = {"data": [
+        {"id": "provider/model:free", "pricing": {"prompt": "0", "completion": "0"}}
+    ]}
+    completion = {"choices": [{"message": {"content": (
+        '{"summary":"Summary","findings":[],"next_steps":[],"limitations":[]}'
+    )}}]}
+    with patch("ultron.ai_adapter._request_json", side_effect=[catalogue, completion]) as request:
+        run_analysis("FINANCE_CONTROL", "finance", "Review a hypothetical budget")
+
+    system_prompt = request.call_args_list[1].args[2]["messages"][0]["content"]
+    assert "ULTRON CORE OPERATING PROTOCOL" in system_prompt
+    assert "ONE REVENUE OPPORTUNITY" in system_prompt
+    assert "INSPECT -> IDENTIFY FLAWS -> REPRODUCE -> FIX -> TEST -> VERIFY" in system_prompt
