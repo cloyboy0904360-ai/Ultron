@@ -492,14 +492,14 @@ def fetch_public_page(url: str) -> str:
 
 def discover_records(
     fetcher: Callable[[str], str] = fetch_public_page,
-    stats: dict[str, int] | None = None,
+    stats: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Fetch a small bounded set of public search results and structured details."""
     metrics = stats if stats is not None else {}
     metrics.update({"search_pages_succeeded": 0, "job_links_found": 0,
                     "detail_pages_fetched": 0, "job_postings_parsed": 0,
                     "remote_records": 0, "rss_feed_succeeded": 0,
-                    "rss_records_parsed": 0})
+                    "rss_records_parsed": 0, "rss_feed_error": ""})
     seen: set[str] = set()
     records: list[dict[str, Any]] = []
     successful_searches = 0
@@ -539,10 +539,11 @@ def discover_records(
         if stats is not None:
             stats["rss_records_parsed"] = len(feed_records)
             stats["remote_records"] += len(feed_records)
-    except (OSError, RuntimeError, ValueError):
+    except (OSError, RuntimeError, ValueError) as exc:
         if stats is not None:
             stats["rss_feed_succeeded"] = 0
             stats["rss_records_parsed"] = 0
+            stats["rss_feed_error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
     if successful_searches == 0 and not rss_success:
         raise RuntimeError("all configured public job sources failed; discovery did not run")
     unique: dict[str, dict[str, Any]] = {}
@@ -608,7 +609,7 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=MAX_NEW_ISSUES)
     args = parser.parse_args()
     try:
-        metrics: dict[str, int] = {}
+        metrics: dict[str, Any] = {}
         records = discover_records(stats=metrics)
         if args.dry_run:
             print(json.dumps({"status": "DRY_RUN", "source": "GOV.UK Find a job + DevITjobs UK public feed",
