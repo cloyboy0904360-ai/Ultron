@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 from pathlib import Path
 from typing import Any
 
@@ -25,11 +26,20 @@ def bootstrap(
         if name in existing:
             results.append({"name": name, "status": "EXISTS"})
             continue
-        pipeline = ledger.create_pipeline(
-            name,
-            definition["objective"],
-            definition["stages"],
-        )
+        try:
+            pipeline = ledger.create_pipeline(
+                name,
+                definition["objective"],
+                definition["stages"],
+            )
+        except sqlite3.IntegrityError:
+            # Another bootstrap may have registered this unique pipeline name
+            # after our initial snapshot. Treat only that confirmed race as EXISTS.
+            if name not in {item["name"] for item in ledger.list_pipelines()}:
+                raise
+            existing.add(name)
+            results.append({"name": name, "status": "EXISTS"})
+            continue
         existing.add(name)
         results.append({
             "name": name,
