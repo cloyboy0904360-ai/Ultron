@@ -42,7 +42,7 @@ The eight owner-defined roles have instructions, permissions, prohibited actions
 
 ## Employment pilot — NOVA (separate from commercial income lanes)
 
-**Current status:** ACTIVE — MANUAL PUBLIC-SOURCE INTAKE ONLY. Automated vacancy discovery is not yet implemented.
+**Current status:** AUTOMATION IMPLEMENTED — LIVE SOURCE SMOKE VERIFICATION IN PROGRESS; NOT YET ACTIVATED.
 
 | Control | Integrated route | Dashboard evidence |
 |---|---|---|
@@ -52,9 +52,13 @@ The eight owner-defined roles have instructions, permissions, prohibited actions
 | Privacy | Public opportunity metadata and synthetic test data only | No CV, applicant identity data, credentials or private application records in public Issues/comments |
 | Authority | Deterministic screening only | `application_submitted=false`, `employer_contacted=false`, `external_actions_performed=false` |
 
-The issue lifecycle label reports whether ULTRON processed and recorded the task. The separate `screening_status` field reports the deterministic outcome (`QUALIFIED`, `NOT_VERIFIED` or `REJECTED`). A `QUALIFIED` result means the supplied record passed the configured rules; it is not independent confirmation that the employer, vacancy or pay terms are genuine. NOVA does not currently discover or fetch job listings itself.
+The issue lifecycle label reports whether ULTRON processed and recorded the task. The separate `screening_status` field reports the deterministic outcome (`QUALIFIED`, `NOT_VERIFIED` or `REJECTED`). A `QUALIFIED` result means the supplied record passed configured rules; it is not independent confirmation that the employer, vacancy or pay terms are genuine.
 
-Activation gate: integration CI green → controlled end-to-end smoke test through the real GitHub issue worker and dashboard → inspect the resulting labels and evidence comment → only then enable a real public-source screening task. No application, employer contact, account creation, contract, payment or paid service is permitted.
+**Discovery loop (feature branch; pending verification):** `.github/workflows/agent-runtime.yml` runs a bounded NOVA discovery job every six hours (UTC), separate from the four existing scheduled workers. It reads the official GOV.UK Find a job public search pages and the public DevITjobs UK XML feed, filters to explicitly remote records, creates at most five deduplicated NOVA dashboard issues per run, and invokes the existing deterministic worker. It uses no paid API, browser automation, account login or external service credentials. The GOV.UK adapter parses JobPosting structured data and falls back to visible public vacancy text; the DevITjobs feed is treated as a third-party lead source and remains `PARTIAL` until independently verified.
+
+Missing pay, payout timing, UK eligibility or explicit smartphone compatibility remains `NOT_VERIFIED`; no inferred suitability is promoted to `QUALIFIED`. The source-specific bot marker is required before a GitHub Actions-created issue is trusted by the worker. Public issue comments contain only public opportunity metadata.
+
+MyJobScotland is not yet included: its public disclaimer describes datafeeds under Open Government Licence principles, but an approved feed endpoint has not been established. No application, employer contact, account creation, contract, payment or paid service is permitted. Owner approval remains mandatory for applications, employer contact and all external commitments.
 
 
 ### First activation evidence — 27 December 2026
