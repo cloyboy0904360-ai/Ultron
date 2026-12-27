@@ -321,7 +321,7 @@ class ExecutionLedger:
             raise RuntimeError("trusted approval signing secret is not configured")
         if not isinstance(signature, str) or len(signature) != 64:
             raise PermissionError("approval signature is invalid")
-        message = f"{task_id}\\n{approver}\\n{reference}".encode("utf-8")
+        message = f"{task_id}\\n{approver}\\n{reference}".encode()
         expected = hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
         if not hmac.compare_digest(signature, expected):
             raise PermissionError("approval receipt signature is invalid")
