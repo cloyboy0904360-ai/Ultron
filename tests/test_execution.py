@@ -1,6 +1,8 @@
 import hashlib
 import hmac
 import json
+import os
+import stat
 
 import pytest
 
@@ -36,6 +38,26 @@ def make_layer(tmp_path):
 def test_department_routes_to_one_of_four_bounded_workers(tmp_path, department, worker):
     _, layer = make_layer(tmp_path)
     assert layer.route(department) == worker
+
+
+
+def test_ledger_database_is_private_and_rejects_public_parent_directory(tmp_path):
+    if os.name != "posix":
+        pytest.skip("POSIX file permission semantics required")
+    private_dir = tmp_path / "private-ledger"
+    private_dir.mkdir(mode=0o700)
+    database = private_dir / "ledger.sqlite3"
+
+    ExecutionLedger(database)
+
+    assert stat.S_IMODE(private_dir.stat().st_mode) & 0o077 == 0
+    assert stat.S_IMODE(database.stat().st_mode) == 0o600
+
+    public_dir = tmp_path / "public-ledger"
+    public_dir.mkdir(mode=0o755)
+    public_dir.chmod(0o755)
+    with pytest.raises(PermissionError, match="must be private"):
+        ExecutionLedger(public_dir / "ledger.sqlite3")
 
 
 def test_task_persists_across_ledger_instances(tmp_path):
