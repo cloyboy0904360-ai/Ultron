@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from ultron.execution import ExecutionLedger
 
-
 APPROVAL_SECRET = "test-owner-approval-secret-with-32-bytes"
 AUDITOR_SECRET = "test-independent-auditor-secret-with-32-bytes"
 
