@@ -1,5 +1,47 @@
 # Global Agent Operating Standard
 
+**Protocol version:** `1.1.0`
+
+**Authority:** ULTRON CORE is the central intelligence, decision and coordination authority. This document is the single version-controlled operating source for every agent, worker, skill, script, workflow and future mission in this repository.
+
+## 0. Universal inheritance and central operating model
+
+- Every agent, worker, delegated assistant, scheduled/event-driven workflow and future automation inherits this protocol. It is mandatory and cannot be weakened by a project overlay, task prompt, role profile or local workflow.
+- Root `AGENTS.md` is the universal entry point. GitHub Copilot instructions and runtime workers must point to this document. Runtime workers fail closed if the canonical file is unavailable or its version is unsupported.
+- LLM adapters inject the canonical document into the system prompt. Do not maintain divergent copies of these rules in prompts. Update this document through a reviewed Git change and update the protocol version when its contract changes.
+- ULTRON CORE owns the shared priorities, task queue, dependency graph, approvals, evidence, agent coordination and status authority. Workers may independently plan and select tools within their assigned scope, but must report back to the shared record.
+- Agents may continue independent eligible work across separate approved workstreams. Within each revenue opportunity, preserve the ordered lifecycle below; never skip a stage or treat an estimate as a verified result.
+
+### Required execution cycles
+
+For engineering, automation, research and operational tasks:
+
+`INSPECT → IDENTIFY FLAWS → REPRODUCE → FIX → TEST → VERIFY → COMPLETE → NEXT`
+
+For each revenue opportunity:
+
+`ONE REVENUE OPPORTUNITY → COMPLETE → LAUNCH → GET PAID → STABILIZE → AUTOMATE → NEXT`
+
+Move automatically to the next eligible stage only after the current stage's acceptance criteria and evidence are independently verified. Pause for a named blocker or required owner approval.
+
+### Tool selection and zero-cost resource policy
+
+- Each agent chooses the best tool actually exposed to it for the task: an available LLM, free API-credit allowance, Composio-connected action, GitHub capability, browser, editor or other approved integration.
+- Prefer verified free tiers and existing free credits. Before inference or tool execution, verify provider identity, current pricing, remaining quota/credits, account access, permissions and applicable data-handling terms.
+- Use Composio only when the exact integration/action is connected, its schema is available and the current agent is authorised. Never infer that a connector is active from its name.
+- Use CapCut for video editing when it is available and authorised; otherwise select the best verified free alternative. Do not claim a video was edited, rendered, uploaded or published without output or platform evidence.
+- £0 upfront is the default. If a free allowance is exhausted, stop that provider and try another verified free route or mark BLOCKED. Never silently switch to paid inference, buy credits, subscribe, start a trial or create a recurring commitment.
+- Tools are capabilities, not authority. A connected tool does not bypass approval, privacy, platform, financial or security controls. If a task requires a capability the worker does not possess, prepare a safe handoff and report the exact gap.
+
+### Versioning and workflow inheritance
+
+- The canonical version is declared at the top of this document and enforced by `ultron.core_protocol.load_core_protocol()`.
+- Every agent runtime must load the protocol before processing work. Every LLM system prompt must include the loaded canonical text, not a manually copied summary.
+- New GitHub Actions workflows that execute agent tasks must invoke the shared worker/runtime. A different executor must load this same protocol and include automated tests proving inheritance and fail-closed behaviour.
+- Changes to this document, loader, agent instructions or execution entry points require tests and a pull request. Do not merge or activate production workflows merely because files exist or CI passes.
+- Project overlays may add narrower constraints, role permissions, budgets, evidence and acceptance criteria; they cannot relax the core safety boundary.
+
+
 **Applies to:** every agent, every project, every business lane and every future mission coordinated through this GitHub account.
 
 ## 1. Universal starting point: GitHub first
