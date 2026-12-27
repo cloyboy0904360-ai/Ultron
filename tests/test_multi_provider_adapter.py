@@ -35,6 +35,9 @@ def test_multi_provider_adapter_uses_only_configured_provider_and_model(monkeypa
     assert result["external_actions_performed"] is False
     assert send.call_args.args[0]["base_url"] == "https://api.groq.com/openai/v1"
     assert send.call_args.args[1]["model"] == "openai/gpt-oss-20b"
+    system_prompt = send.call_args.args[1]["messages"][0]["content"]
+    assert "ULTRON CORE OPERATING PROTOCOL" in system_prompt
+    assert "ONE REVENUE OPPORTUNITY" in system_prompt
 
 
 def test_multi_provider_adapter_rejects_missing_cost_confirmation_before_request(monkeypatch):
