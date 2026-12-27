@@ -212,7 +212,7 @@ def _approval_signature(task_id, approver_id, approval_reference, secret):
     import hashlib
     import hmac
 
-    message = f"{task_id}\\n{approver_id}\\n{approval_reference}".encode("utf-8")
+    message = f"{task_id}\\n{approver_id}\\n{approval_reference}".encode()
     return hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
 
 
