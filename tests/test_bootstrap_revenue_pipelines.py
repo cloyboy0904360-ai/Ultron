@@ -1,4 +1,5 @@
 from scripts.bootstrap_revenue_pipelines import bootstrap
+
 from ultron.execution import ExecutionLedger
 
 
@@ -21,7 +22,7 @@ def test_bootstrap_seeds_five_independent_income_streams_and_is_idempotent(tmp_p
     ledger = ExecutionLedger(database)
     pipelines = {item["name"]: item for item in ledger.list_pipelines()}
     assert set(pipelines) == EXPECTED_STREAMS
-    for name, pipeline in pipelines.items():
+    for pipeline in pipelines.values():
         task = ledger.get(pipeline["current_task_id"])
         assert task.status == "READY"
         assert task.department_id == pipeline["stages"][0]["department_id"]
