@@ -84,13 +84,23 @@ def test_ai_output_is_not_verified_until_auditor_checks_evidence(tmp_path):
     )
 
 
-def test_retries_are_bounded_and_audited(tmp_path):
+def test_retries_are_bounded_backed_off_and_audited(tmp_path, monkeypatch):
+    from ultron import execution
+
+    clock = [1_000.0]
+    monkeypatch.setattr(execution.time, "time", lambda: clock[0])
     ledger, _ = make_layer(tmp_path)
     task = ledger.submit("forge", "Run a safe code check", max_attempts=2)
     first = ledger.claim(task.task_id, "OPERATIONS")
-    ledger.fail(task.task_id, "OPERATIONS", "synthetic failure")
-    second = ledger.claim(task.task_id, "OPERATIONS")
+    failed = ledger.fail(task.task_id, "OPERATIONS", "synthetic failure")
     assert first.attempts == 1
+    assert failed.status == "FAILED"
+    assert ledger.next_ready_task("OPERATIONS") is None
+    with pytest.raises(RuntimeError, match="backoff"):
+        ledger.claim(task.task_id, "OPERATIONS")
+
+    clock[0] += 30
+    second = ledger.claim(task.task_id, "OPERATIONS")
     assert second.attempts == 2
     ledger.fail(task.task_id, "OPERATIONS", "second synthetic failure")
     with pytest.raises(RuntimeError, match="exhausted"):
@@ -128,3 +138,33 @@ def test_only_one_concurrent_output_transition_can_win(tmp_path):
         event for event in ledger.events(task.task_id)
         if event["event"] == "task.output_recorded"
     ]) == 1
+
+
+def test_failure_and_output_race_has_one_atomic_winner(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    ledger, _ = make_layer(tmp_path)
+    task = ledger.submit("sales", "Draft a response")
+    ledger.claim(task.task_id, "REVENUE")
+
+    def record():
+        try:
+            ledger.record_output(task.task_id, "REVENUE", {"draft": "candidate"})
+            return "recorded"
+        except RuntimeError:
+            return "rejected"
+
+    def fail():
+        try:
+            ledger.fail(task.task_id, "REVENUE", "synthetic failure")
+            return "failed"
+        except RuntimeError:
+            return "rejected"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = [pool.submit(record), pool.submit(fail)]
+        results = [future.result() for future in outcomes]
+
+    assert results.count("rejected") == 1
+    assert sorted(results) in (["failed", "rejected"], ["recorded", "rejected"])
+    assert ledger.get(task.task_id).status in {"FAILED", "NOT_VERIFIED"}
