@@ -91,3 +91,25 @@ def test_department_worker_does_not_duplicate_an_existing_ready_task():
     lane = next(lane for lane in build_lanes() if lane.queue_key == "nova:research")
     DepartmentWorker(lane, queue)._seed_if_idle()
     assert queue.created == []
+
+
+def test_department_worker_does_not_seed_over_a_failed_task():
+    from ultron.department_lanes import DepartmentWorker
+
+    class Queue:
+        def __init__(self):
+            self.created = []
+
+        def ensure_labels(self, labels):
+            pass
+
+        def list_department_issues(self, profile_id, department, status):
+            return [{"number": 702}] if status == "failed" else []
+
+        def create_department_issue(self, *args):
+            self.created.append(args)
+
+    queue = Queue()
+    lane = next(lane for lane in build_lanes() if lane.queue_key == "nova:development")
+    DepartmentWorker(lane, queue)._seed_if_idle()
+    assert queue.created == []
