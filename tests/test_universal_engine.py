@@ -92,3 +92,42 @@ def test_browser_gateway_accepts_only_a_healthy_authorized_adapter():
         "reason": "authorized_browser_session_available",
     }
     assert isinstance(gateway.require_session(), AuthorizedSession)
+
+def test_engine_collects_stream_queues_then_executes_only_one_selected_task(monkeypatch):
+    from ultron.universal_engine import UniversalTaskEngine
+
+    class Queue:
+        def __init__(self):
+            self.queried = []
+
+        def list_issues(self, worker, status):
+            self.queried.append((worker, status))
+            if worker == "REVENUE":
+                return [issue(50, "quick_service_revenue", "P0", "agent:growth")]
+            if worker == "OPERATIONS":
+                return [issue(51, "digital_asset_recovery", "P1", "agent:ops")]
+            if worker == "COMMERCE":
+                return [issue(52, "ecommerce_sales", "P2", "agent:product")]
+            return []
+
+    calls = []
+
+    class Worker:
+        def __init__(self, worker, queue):
+            self.worker = worker
+
+        def run_once(self, dry_run, issue_number):
+            calls.append((self.worker, dry_run, issue_number))
+            return {"status": "DRY_RUN", "processed": 0}
+
+    monkeypatch.setattr("ultron.worker.AgentWorker", Worker)
+    queue = Queue()
+    result = UniversalTaskEngine(queue).run_once(dry_run=True)
+
+    assert result["stream"] == "quick_service_revenue"
+    assert calls == [("REVENUE", True, 50)]
+    assert queue.queried == [
+        ("COMMERCE", "ready"),
+        ("OPERATIONS", "ready"),
+        ("REVENUE", "ready"),
+    ]
