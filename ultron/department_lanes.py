@@ -13,8 +13,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ultron.ai_adapter import ALLOWED_PROFILES_BY_AGENT
 from ultron.agents import AGENT_OPERATIONS
+from ultron.ai_adapter import ALLOWED_PROFILES_BY_AGENT
 from ultron.github_queue import GitHubQueue
 from ultron.worker import AgentWorker, parse_task
 
