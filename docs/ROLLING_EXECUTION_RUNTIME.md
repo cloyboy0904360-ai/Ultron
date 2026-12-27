@@ -10,40 +10,24 @@ READY → RUNNING → NOT_VERIFIED → VERIFIED → next stage READY.
 
 ExecutionLedger.verify(..., "auditor", evidence) is the independent-verification gate. Only a successful verification atomically advances the matching pipeline. Incomplete evidence leaves the stage unverified; unrelated pipelines continue independently. A failed or exhausted task does not advance.
 
-## Start a worker against the shared ledger
+## Activation boundary
 
-Use a persistent, private host volume for the SQLite database. Example path:
+This change adds a durable SQLite task/pipeline library and five idempotently seedable pipeline definitions. It does **not** replace or modify the current GitHub Issues worker entry point or the scheduled GitHub Actions runtime. The existing worker still reads the GitHub issue queue; it does not yet dispatch from this SQLite ledger.
 
-    /var/lib/ultron/ledger.sqlite3
+The ledger has not been provisioned on a persistent private host. Do not run it on ephemeral GitHub Actions runners as a production database: their local files disappear when jobs finish. Do not describe the five pipelines as running, AI-executed, market-validated or revenue-generating merely because they have been seeded in a test database.
 
-Run one process for each existing worker, using the same database path:
+Before activation, a separate integration must:
+- connect the four existing bounded workers to the ledger without bypassing the current authority/approval checks;
+- configure a private durable volume, filesystem permissions, service supervision, monitoring, backups and a tested restore;
+- provide a trusted owner-approval service for HMAC-signed approval receipts (the signing secret must never be exposed to ordinary workers);
+- prove concurrency, stale-lease recovery, bounded retry, crash recovery and independent AUDITOR verification end to end;
+- retain the £0-upfront rule and keep AI disabled until a no-cost provider is independently verified.
 
-    python -m ultron.worker --agent REVENUE --ledger-db /var/lib/ultron/ledger.sqlite3 --execute --continuous
-    python -m ultron.worker --agent COMMERCE --ledger-db /var/lib/ultron/ledger.sqlite3 --execute --continuous
-    python -m ultron.worker --agent OPERATIONS --ledger-db /var/lib/ultron/ledger.sqlite3 --execute --continuous
-    python -m ultron.worker --agent FINANCE_CONTROL --ledger-db /var/lib/ultron/ledger.sqlite3 --execute --continuous
+No host, provider, approval service, schedule or production integration is enabled by this change.
 
-For a non-mutating inspection of the next eligible task, omit --execute and --continuous:
+## Lease fencing
 
-    python -m ultron.worker --agent REVENUE --ledger-db /var/lib/ultron/ledger.sqlite3
-
-The --continuous option requires --execute. Workers poll every five seconds by default and can be stopped with the normal process supervisor. Approval-held tasks can be resumed only through `ExecutionLedger.approve_task` with an HMAC-signed approval receipt and `ULTRON_APPROVAL_HMAC_SECRET` (minimum 32 bytes). Keep this secret exclusively in the trusted owner-approval service; never expose it to ordinary workers, GitHub issues, logs or source control. The repository does not yet provision that approval service, so external-action stages remain held until a trusted integration is configured. Configure a service manager (for example systemd) to restart processes after host reboot or crash. Keep the database outside the repository and restrict filesystem permissions.
-
-## Important deployment boundary
-
-GitHub-hosted Actions runners are ephemeral. Their local SQLite files disappear when jobs finish, so the scheduled GitHub Actions workflow must not be treated as a durable production ledger. Do not configure this continuous mode on ephemeral runners.
-
-A persistent host, private durable volume, service supervision, monitoring, backups, and an approved no-spend model/provider configuration have not yet been provisioned by this code change. Until those exist and are tested, the engine is implemented in the repository but is not a continuously running production service.
-
-AI analysis remains fail-closed when provider configuration is absent or disabled. The workers prepare analysis only; external actions, communications, contract acceptance, spending, payments and sensitive disclosure remain subject to the existing approval controls.
-
-## Seed the five approved income-stream pipelines
-
-After the persistent private database is mounted, seed the five owner-approved income-stream pipelines once:
-
-    python scripts/bootstrap_revenue_pipelines.py --database /var/lib/ultron/ledger.sqlite3
-
-The bootstrap is idempotent: existing pipeline names are not duplicated. It creates the first research task for each approved income stream, assigned through the canonical department registry to the existing four workers. The pipelines remain candidates under validation; their presence does not mean the market research, demonstrations, customer demand or revenue have been verified.
+Every claim receives a unique per-attempt lease token. Output and failure transitions must present that exact token while the lease remains valid. When a lease expires and is reclaimed, the previous token is cleared and a new claim receives a different token. A delayed worker from an earlier attempt therefore cannot overwrite the newer attempt's output or failure state. The token is not a substitute for a durable private runtime or independent verification.
 
 ## Pipeline API
 
