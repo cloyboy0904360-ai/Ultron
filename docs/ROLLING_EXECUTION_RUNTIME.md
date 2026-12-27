@@ -19,7 +19,7 @@ The ledger has not been provisioned on a persistent private host. Do not run it 
 Before activation, a separate integration must:
 - connect the four existing bounded workers to the ledger without bypassing the current authority/approval checks;
 - configure a private durable volume, filesystem permissions, service supervision, monitoring, backups and a tested restore;
-- provide a trusted owner-approval service for HMAC-signed approval receipts (the signing secret must never be exposed to ordinary workers);
+- provide separate trusted owner-approval and AUDITOR services using distinct HMAC secrets (`ULTRON_APPROVAL_HMAC_SECRET` and `ULTRON_AUDITOR_HMAC_SECRET`); neither signing secret may be exposed to ordinary workers;
 - prove concurrency, stale-lease recovery, bounded retry, crash recovery and independent AUDITOR verification end to end;
 - retain the £0-upfront rule and keep AI disabled until a no-cost provider is independently verified.
 
