@@ -1,7 +1,6 @@
 """Load the canonical ULTRON operating protocol for every runtime worker."""
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 CORE_PROTOCOL_VERSION = "1.1.0"
@@ -23,8 +22,8 @@ def load_core_protocol() -> str:
     if not content.strip() or len(content) > MAX_CORE_PROTOCOL_CHARS:
         raise RuntimeError("ULTRON core operating protocol is empty or exceeds its size limit")
 
-    match = re.search(r"^\*\*Protocol version:\*\* `([^\`]+)`$", content, re.MULTILINE)
-    if not match or match.group(1) != CORE_PROTOCOL_VERSION:
+    version_marker = f"**Protocol version:** `{CORE_PROTOCOL_VERSION}`"
+    if version_marker not in content.splitlines():
         raise RuntimeError("ULTRON core operating protocol version is missing or unsupported")
 
     required = (
