@@ -728,3 +728,34 @@ def test_worker_rejects_unmarked_bot_issue():
     })
     result = AgentWorker("REVENUE", queue).run_once(dry_run=False, issue_number=42)
     assert result["status"] == "BLOCKED"
+
+
+
+def test_department_work_plan_is_blocked_until_real_output_is_verified():
+    queue = FakeQueue()
+    queue.issue["labels"] = [
+        {"name": "agent:nova"},
+        {"name": "status:ready"},
+    ]
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + json.dumps({"operation": "department_work", "input": {
+            "department": "marketing",
+            "objective": "Prepare AIRWISE UK campaign output",
+            "context": ["Use verified product facts only"],
+            "constraints": ["zero spend", "draft only"],
+        }})
+        + "\\n" + FENCE
+    )
+
+    result = AgentWorker("REVENUE", queue).run_once(
+        dry_run=False, issue_number=42
+    )
+
+    assert result["status"] == "NOT_VERIFIED"
+    assert queue.issue_status == "blocked"
+    evidence = next(
+        item["body"] for item in queue._comments
+        if "ULTRON_RESULT" in item["body"]
+    )
+    assert '"status": "NOT_VERIFIED"' in evidence
