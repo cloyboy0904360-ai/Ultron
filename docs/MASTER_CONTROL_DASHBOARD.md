@@ -42,7 +42,7 @@ The eight owner-defined roles have instructions, permissions, prohibited actions
 
 ## Employment pilot — NOVA (separate from commercial income lanes)
 
-**Current status:** INTEGRATION TESTING — NOT ACTIVATED.
+**Current status:** ACTIVE — MANUAL PUBLIC-SOURCE INTAKE ONLY. Automated vacancy discovery is not yet implemented.
 
 | Control | Integrated route | Dashboard evidence |
 |---|---|---|
@@ -55,6 +55,14 @@ The eight owner-defined roles have instructions, permissions, prohibited actions
 The issue lifecycle label reports whether ULTRON processed and recorded the task. The separate `screening_status` field reports the deterministic outcome (`QUALIFIED`, `NOT_VERIFIED` or `REJECTED`). A `QUALIFIED` result means the supplied record passed the configured rules; it is not independent confirmation that the employer, vacancy or pay terms are genuine. NOVA does not currently discover or fetch job listings itself.
 
 Activation gate: integration CI green → controlled end-to-end smoke test through the real GitHub issue worker and dashboard → inspect the resulting labels and evidence comment → only then enable a real public-source screening task. No application, employer contact, account creation, contract, payment or paid service is permitted.
+
+
+### First activation evidence — 27 December 2026
+
+- Integration PR #159 merged to `main` at `df8886412711a814dd180a9ffd002c314928fe6c` after all observed CI/security checks passed.
+- Synthetic end-to-end smoke test: issue [#160](https://github.com/cloyboy0904360-ai/Ultron/issues/160), workflow run `52132407563` succeeded, lifecycle label reached `status:verified`, and structured evidence was recorded.
+- First public-source intake: issue [#161](https://github.com/cloyboy0904360-ai/Ultron/issues/161), workflow run `52132570396` succeeded. The PlaytestCloud candidate was processed as `screening_status=NOT_VERIFIED` because device overlay permission and participant suitability remain unconfirmed.
+- No account was created, no onboarding was completed, no employer was contacted, and no application or payment action was taken.
 
 ## Six income lanes — operational register
 
