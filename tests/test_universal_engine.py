@@ -65,3 +65,30 @@ def test_browser_gateway_fails_closed_without_authorized_session():
     result = gateway.status()
     assert result["status"] == "BLOCKED"
     assert result["reason"] == "authorized_browser_session_not_configured"
+
+def test_each_income_stream_selects_its_own_queue_identity():
+    stream_agents = {
+        "business_turnaround_deals": "agent:sales",
+        "digital_asset_recovery": "agent:ops",
+        "quick_service_revenue": "agent:growth",
+        "ecommerce_sales": "agent:product",
+        "digital_products_content": "agent:pixel",
+    }
+    for number, (stream, agent) in enumerate(stream_agents.items(), start=10):
+        selected = select_next_task([issue(number, stream, "P1", agent)])
+        assert selected is not None
+        assert selected["stream"] == stream
+        assert selected["worker"] == INCOME_STREAMS[stream]
+
+
+def test_browser_gateway_accepts_only_a_healthy_authorized_adapter():
+    class AuthorizedSession:
+        def healthcheck(self):
+            return True
+
+    gateway = BrowserAgentGateway(AuthorizedSession())
+    assert gateway.status() == {
+        "status": "READY",
+        "reason": "authorized_browser_session_available",
+    }
+    assert isinstance(gateway.require_session(), AuthorizedSession)
