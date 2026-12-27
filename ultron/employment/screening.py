@@ -22,10 +22,8 @@ _PROHIBITED_AI_TERMS = ("ai tools prohibited", "no ai assistance", "generative a
 
 
 def screen_opportunity(record: OpportunityRecord) -> ScreeningResult:
-    reasons: list[str] = []
     risks = list(record.risk_flags)
-    text = " ".join((record.description, record.evidence_excerpt, record.eligibility,
-                     record.device_requirements, record.payout_timing)).lower()
+    text = f"{record.description} {record.evidence_excerpt} {record.eligibility} {record.device_requirements} {record.payout_timing}".lower()
 
     if any(term in text for term in _FEE_TERMS):
         return ScreeningResult("REJECTED", ("UPFRONT_FEE_OR_MONEY_TRANSFER",),
