@@ -33,7 +33,7 @@ from ultron.authority import (
     transition_workflow,
 )
 from ultron.commands import parse_command
-from ultron.github_queue import GitHubAPIError, GitHubQueue
+from ultron.github_queue import GitHubAPIError, GitHubQueue, is_trusted_issue_author
 
 FENCE = chr(96) * 3
 TASK_BLOCK = re.compile(re.escape(FENCE + "ultron-task") + r"\s*(\{.*?\})\s*" + re.escape(FENCE), re.DOTALL)
@@ -118,7 +118,7 @@ class AgentWorker:
             status_labels = [name for name in issue_labels if name.startswith("status:")]
             if "pull_request" in issue or issue.get("state") != "open":
                 return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target must be an open issue"}
-            if issue.get("author_association") not in {"OWNER", "COLLABORATOR", "MEMBER"}:
+            if not is_trusted_issue_author(issue):
                 return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target author is not trusted"}
             if len(agent_labels) != 1 or agent_labels[0] not in AGENT_LABELS[self.agent]:
                 return {"agent": self.agent, "status": "BLOCKED", "issue": issue_number, "processed": 0, "reason": "target must have exactly one matching agent label"}
