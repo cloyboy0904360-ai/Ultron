@@ -27,7 +27,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency:
-      group: ultron-issue-worker-${{ github.event.issue.number }}
+      # Share the same profile/department lock as the scheduled 27-lane matrix.
+      group: >-
+        ultron-department-${{
+          (contains(github.event.issue.labels.*.name, 'agent:nova') && 'nova') ||
+          (contains(github.event.issue.labels.*.name, 'agent:forge') && 'forge') ||
+          (contains(github.event.issue.labels.*.name, 'agent:sales') && 'sales') ||
+          (contains(github.event.issue.labels.*.name, 'agent:ops') && 'ops') ||
+          (contains(github.event.issue.labels.*.name, 'agent:finance') && 'finance') ||
+          (contains(github.event.issue.labels.*.name, 'agent:pixel') && 'pixel') ||
+          (contains(github.event.issue.labels.*.name, 'agent:pm') && 'pm') ||
+          (contains(github.event.issue.labels.*.name, 'agent:guardian') && 'guardian') ||
+          (contains(github.event.issue.labels.*.name, 'agent:seo') && 'seo')
+        }}-${{ github.event.label.name }}
       cancel-in-progress: false
     steps:
       - name: Checkout
@@ -101,7 +113,7 @@ jobs:
         profile: [nova, forge, sales, ops, finance, pixel, pm, guardian, seo]
         department: [marketing, research, development]
     concurrency:
-      group: ultron-department-${{ matrix.profile }}-${{ matrix.department }}
+      group: ultron-department-${{ matrix.profile }}-department:${{ matrix.department }}
       cancel-in-progress: false
     steps:
       - name: Checkout
