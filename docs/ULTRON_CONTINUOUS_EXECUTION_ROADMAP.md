@@ -50,7 +50,7 @@ Current evidence:
 - Failed tasks now receive bounded exponential retry delay (30 seconds, doubling to a 15-minute maximum) and are not redispatched before the delay expires.
 - Claimed tasks receive a five-minute lease; expired RUNNING tasks are atomically recovered to FAILED, audited and retried only after backoff.
 - Approval-held tasks now require a signed HMAC receipt before they can resume; the trusted approval service and secret provisioning are not deployed.
-- Latest head `5b89f6b9827d6a567ccec4293c04642e773bbcf8` passed CI lint, the full test suite, synthetic finance/publishing controls and repository policy validation (run `52088932952`). Security scanning is still running. Persistent production host, backup/restore and live multi-worker service remain NOT VERIFIED.
+- Latest verified code head `1c8ef50124ef21738ad059ce15674bf4d28c62f5` passed CI lint, the full test suite, synthetic finance/publishing controls and repository policy validation (run `52089906160`). The security scan for this head is still running. Persistent production host, backup/restore and live multi-worker service remain NOT VERIFIED.
 
 ### 2. Shared AI inference and monthly budget
 
@@ -138,10 +138,10 @@ Current evidence:
 ## Current release status (2026-12-27)
 
 - Stage 0: PARTIAL — repository baseline and workflow checks inspected; production branch protection still requires verification.
-- Stage 1: VERIFIED ON FEATURE BRANCH — atomic failure transition, retry backoff, five-minute leases and stale-lease recovery added; CI lint, full tests, safety dry-run and repository policy checks passed. Security scan remains pending; merge/release is not approved by this status.
+- Stage 1: VERIFIED ON FEATURE BRANCH — atomic failure transition, bounded retry backoff, five-minute leases, stale-lease recovery and HMAC-signed approval resumption added; CI lint, full tests, safety dry-run and repository policy checks passed on `1c8ef50124ef21738ad059ce15674bf4d28c62f5`. Security scan remains pending; merge/release is not approved by this status.
 - Stage 2: BLOCKED — provider credit unit and authoritative monthly allowance semantics are not established.
-- Stage 3: BLOCKED — persistent production host, lease recovery and operational controls are not provisioned.
-- Stage 4: NOT VERIFIED — five-stream opportunity discovery/allocation and live continuous discovery evidence are outstanding.
+- Stage 3: BLOCKED — task-level lease recovery and approval-resumption code are implemented and tested, but the persistent production host, trusted approval service, durable backups, monitoring and process supervision are not provisioned.
+- Stage 4: PARTIAL — five approved stream definitions and an idempotent bootstrap are implemented and tested; live source adapters, continuous discovery, evidence-backed scoring, deduplication and autonomous allocation remain NOT VERIFIED.
 - Stage 5: NOT VERIFIED — no live customer/payment reconciliation evidence.
 - Stage 6: NOT VERIFIED — no live platform permission or publishing receipt evidence.
 - Stage 7: NOT COMPLETE — requires all preceding acceptance gates.
