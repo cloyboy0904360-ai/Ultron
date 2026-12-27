@@ -30,6 +30,9 @@ python scripts/validate_repository.py
 
 ## Operations control documents
 
+- `AGENTS.md` — mandatory entry point for every agent and workflow
+- `docs/GLOBAL_AGENT_OPERATING_STANDARD.md` — canonical versioned core protocol
+
 - `docs/MASTER_CONTROL_DASHBOARD.md`
 - `docs/ACTIVE_FIVE_STREAM_PORTFOLIO.md`
 - `docs/ASSET_AUDIT.md`
