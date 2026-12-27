@@ -1,0 +1,71 @@
+from dataclasses import replace
+
+from ultron.employment.models import validate_opportunity_record
+from ultron.employment.screening import screen_opportunity
+
+
+def record(**changes):
+    data = {
+        "opportunity_id": "job-uk-002",
+        "source_url": "https://careers.example.org/jobs/uk-002",
+        "captured_at": "2026-12-27T14:00:00+00:00",
+        "platform": "Employer careers",
+        "employer": "Example Employer",
+        "title": "Remote Content Reviewer",
+        "description": "Review content remotely.",
+        "eligibility": "United Kingdom applicants may apply.",
+        "remote_status": "remote",
+        "device_requirements": "Smartphone and browser",
+        "pay_currency": "GBP",
+        "pay_min_minor": 1200,
+        "pay_max_minor": 1800,
+        "pay_basis": "hour",
+        "payout_timing": "Weekly",
+        "deadline": "2027-01-15",
+        "evidence_excerpt": "Remote role; UK applicants may apply.",
+        "verification_status": "VERIFIED",
+        "risk_flags": [],
+    }
+    data.update(changes)
+    return validate_opportunity_record(data)
+
+
+def test_qualified_when_all_required_evidence_is_present():
+    result = screen_opportunity(record())
+    assert result.status == "QUALIFIED"
+    assert result.priority_score is not None
+
+
+def test_upfront_fee_is_rejected():
+    result = screen_opportunity(record(description="Pay an application fee to apply."))
+    assert result.status == "REJECTED"
+    assert "UPFRONT_FEE_OR_MONEY_TRANSFER" in result.reasons
+
+
+def test_in_person_role_is_rejected():
+    result = screen_opportunity(record(remote_status="onsite"))
+    assert result.status == "REJECTED"
+
+
+def test_unknown_phone_compatibility_is_not_verified():
+    result = screen_opportunity(record(device_requirements="Desktop browser required"))
+    assert result.status == "NOT_VERIFIED"
+    assert "PHONE_COMPATIBILITY_UNCONFIRMED" in result.reasons
+
+
+def test_unknown_payout_is_not_qualified():
+    result = screen_opportunity(record(payout_timing="Not stated", verification_status="PARTIAL"))
+    assert result.status == "NOT_VERIFIED"
+    assert "PAYOUT_TIMING_UNCONFIRMED" in result.reasons
+
+
+def test_ai_prohibition_is_flagged_and_rejected():
+    result = screen_opportunity(record(description="AI tools prohibited for this role."))
+    assert result.status == "REJECTED"
+    assert "AI_RESTRICTION" in result.risk_flags
+
+
+def test_missing_uk_eligibility_is_not_qualified():
+    result = screen_opportunity(record(eligibility="Applicants worldwide; location details not specified."))
+    assert result.status == "NOT_VERIFIED"
+    assert "UK_ELIGIBILITY_UNCONFIRMED" in result.reasons
