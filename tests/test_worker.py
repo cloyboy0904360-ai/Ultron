@@ -728,3 +728,47 @@ def test_worker_rejects_unmarked_bot_issue():
     })
     result = AgentWorker("REVENUE", queue).run_once(dry_run=False, issue_number=42)
     assert result["status"] == "BLOCKED"
+
+
+
+def test_worker_supports_approved_non_openrouter_provider_without_openrouter_key(monkeypatch):
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("ULTRON_LLM_PROVIDER", "groq")
+    monkeypatch.setenv("ULTRON_LLM_MODEL", "openai/gpt-oss-20b")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("ULTRON_LLM_ZERO_COST_CONFIRMED_GROQ", "true")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("ULTRON_OPENROUTER_FREE_MODELS", raising=False)
+
+    queue = FakeQueue()
+    queue.issue["labels"] = [
+        {"name": "agent:nova"},
+        {"name": "status:ready"},
+    ]
+    queue.issue["body"] = (
+        FENCE + "ultron-task\\n"
+        + json.dumps({"operation": "ai_analysis", "input": {
+            "profile_id": "nova",
+            "prompt": "Research a public UK market opportunity",
+        }})
+        + "\\n" + FENCE
+    )
+    analysis = {
+        "summary": "A bounded research summary",
+        "findings": ["Public source evidence identified"],
+        "next_steps": ["Review the source"],
+        "limitations": ["Not independently verified"],
+        "status": "NOT_VERIFIED",
+        "external_actions_performed": False,
+    }
+
+    with patch("ultron.worker.run_analysis", return_value=analysis) as run:
+        result = AgentWorker("REVENUE", queue).run_once(
+            dry_run=False, issue_number=42
+        )
+
+    run.assert_called_once_with(
+        "REVENUE", "nova", "Research a public UK market opportunity"
+    )
+    assert result["status"] == "NOT_VERIFIED"
+    assert queue.issue_status == "blocked"
