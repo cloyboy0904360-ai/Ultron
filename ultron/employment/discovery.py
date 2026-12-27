@@ -8,10 +8,8 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
-import html
 from html.parser import HTMLParser
 import json
-import os
 import re
 import sys
 import urllib.error
@@ -265,8 +263,16 @@ def fetch_public_page(url: str) -> str:
     if parsed.scheme != "https" or parsed.hostname not in {ALLOWED_HOST}:
         raise ValueError("public source URL is outside the allowlisted host")
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
+    class SameHostRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            target = urllib.parse.urlsplit(newurl)
+            if target.scheme != "https" or target.hostname != ALLOWED_HOST:
+                raise urllib.error.HTTPError(newurl, code, "redirect outside allowlisted source", headers, fp)
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+    opener = urllib.request.build_opener(SameHostRedirect)
     try:
-        with urllib.request.urlopen(request, timeout=20) as response:
+        with opener.open(request, timeout=20) as response:
             if response.status != 200:
                 raise RuntimeError(f"public source returned HTTP {response.status}")
             body = response.read(MAX_RESPONSE_BYTES + 1)
@@ -303,15 +309,16 @@ def discover_records(fetcher: Callable[[str], str] = fetch_public_page) -> list[
 
 def _task_body(record: dict[str, Any]) -> str:
     task = {"operation": "screen_employment_opportunity", "input": {"record": record}}
+    fence = chr(96) * 3
     return (
         SOURCE_MARKER + "\n"
+        + "<!-- NOVA_OPPORTUNITY_ID: " + record["opportunity_id"] + " -->\n"
         + "Public vacancy metadata collected from the official GOV.UK Find a job service. "
           "This is a screening record only; no application or employer contact is authorised.\n\n"
-        + "```ultron-task\n"
+        + fence + "ultron-task\n"
         + json.dumps(task, ensure_ascii=False, separators=(",", ":"))
-        + "\n```"
+        + "\n" + fence
     )
-
 
 def queue_and_screen(records: list[dict[str, Any]], queue: GitHubQueue, limit: int = MAX_NEW_ISSUES) -> dict[str, Any]:
     """Create deduplicated public dashboard issues and run NOVA's safe screen."""
