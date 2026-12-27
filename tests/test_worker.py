@@ -679,3 +679,52 @@ def test_nova_worker_screens_public_opportunity_and_updates_dashboard():
     assert '"external_actions_performed": false' in evidence
     assert '"application_submitted": false' in evidence
     assert '"employer_contacted": false' in evidence
+
+def test_worker_accepts_only_marked_github_actions_discovery_issue():
+    queue = FakeQueue(issue={
+        "number": 42,
+        "state": "open",
+        "author_association": "NONE",
+        "user": {"login": "github-actions[bot]"},
+        "body": "<!-- ULTRON_DISCOVERY_SOURCE: govuk-find-a-job -->\\n" + FENCE + "ultron-task\\n" + json.dumps({
+            "operation": "screen_employment_opportunity",
+            "input": {"record": {
+                "opportunity_id": "govuk-bot-001",
+                "source_url": "https://www.jobs.service.gov.uk/jobs/bot-001",
+                "captured_at": "2026-12-27T16:00:00+00:00",
+                "platform": "GOV.UK Find a job",
+                "employer": "Example",
+                "title": "Remote Reviewer",
+                "description": "Review content.",
+                "eligibility": "Applicants based in the United Kingdom",
+                "remote_status": "remote",
+                "device_requirements": "Smartphone compatibility not stated in advert; confirm before applying.",
+                "pay_currency": "GBP",
+                "pay_min_minor": 1200,
+                "pay_max_minor": 1500,
+                "pay_basis": "HOUR",
+                "payout_timing": "Not stated in the public advert; confirm before applying",
+                "deadline": "Not stated",
+                "evidence_excerpt": "Public listing only.",
+                "verification_status": "PARTIAL",
+                "risk_flags": [],
+            }},
+        }) + "\\n" + FENCE,
+        "labels": [{"name": "agent:nova"}, {"name": "status:ready"}],
+    })
+    result = AgentWorker("REVENUE", queue).run_once(dry_run=False, issue_number=42)
+    assert result["status"] == "COMPLETED"
+    assert queue.issue_status == "verified"
+
+
+def test_worker_rejects_unmarked_bot_issue():
+    queue = FakeQueue(issue={
+        "number": 42,
+        "state": "open",
+        "author_association": "NONE",
+        "user": {"login": "github-actions[bot]"},
+        "body": FENCE + "ultron-task\\n" + '{"operation":"screen_employment_opportunity","input":{}}' + "\\n" + FENCE,
+        "labels": [{"name": "agent:nova"}, {"name": "status:ready"}],
+    })
+    result = AgentWorker("REVENUE", queue).run_once(dry_run=False, issue_number=42)
+    assert result["status"] == "BLOCKED"
