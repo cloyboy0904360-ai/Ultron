@@ -13,11 +13,11 @@ EXPECTED_STREAMS = {
 def test_bootstrap_seeds_five_independent_income_streams_and_is_idempotent(tmp_path):
     database = tmp_path / "ultron.sqlite3"
 
-    first = pipeline_bootstrap.pipeline_bootstrap.bootstrap(database)
+    first = pipeline_bootstrap.bootstrap(database)
     assert {item["name"] for item in first} == EXPECTED_STREAMS
     assert all(item["status"] == "CREATED" for item in first)
 
-    ledger = execution.execution.ExecutionLedger(database)
+    ledger = execution.ExecutionLedger(database)
     pipelines = {item["name"]: item for item in ledger.list_pipelines()}
     assert set(pipelines) == EXPECTED_STREAMS
     for pipeline in pipelines.values():
