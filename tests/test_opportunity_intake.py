@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime, timedelta
-from urllib.parse import urlparse
 
 from ultron.execution import ExecutionLedger
 from ultron.opportunity_intake import (
@@ -132,3 +131,12 @@ def test_source_failure_is_visible_and_does_not_prevent_other_source(tmp_path):
     assert "GitHub Search" in result["source_errors"]
     assert result["new_opportunities"] == 1
     assert len(ledger.list_pipelines()) == 1
+
+def test_keyword_routing_covers_all_five_approved_streams():
+    from ultron.opportunity_intake import _stream_for
+
+    assert _stream_for("AI trucking fleet logistics") == "trucks-ai"
+    assert _stream_for("construction contractor workflow") == "builderflow-ai"
+    assert _stream_for("remote job career vacancy") == "remote-employment"
+    assert _stream_for("Shark NeverChange5 air purifier") == "airwise-uk"
+    assert _stream_for("SME website marketing automation") == "airwise-agency"
