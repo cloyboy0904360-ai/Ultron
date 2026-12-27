@@ -162,5 +162,8 @@ def is_trusted_issue_author(issue: dict[str, Any]) -> bool:
     return (
         isinstance(user, dict)
         and user.get("login") == "github-actions[bot]"
-        and "<!-- ULTRON_DISCOVERY_SOURCE: govuk-find-a-job -->" in str(issue.get("body", ""))
+        and any(marker in str(issue.get("body", "")) for marker in (
+            "<!-- ULTRON_DISCOVERY_SOURCE: govuk-find-a-job -->",
+            "<!-- ULTRON_DISCOVERY_SOURCE: devitjobs-uk -->",
+        ))
     )
