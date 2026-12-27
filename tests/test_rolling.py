@@ -20,7 +20,7 @@ def auditor_signature(task_id, evidence, secret=AUDITOR_SECRET):
 
 
 
-def test_verified_stage_automatically_creates_next_stage_for_existing_worker(tmp_path):
+def test_verified_stage_automatically_creates_next_stage_for_existing_worker(tmp_path, monkeypatch):
     ledger = ExecutionLedger(tmp_path / "rolling.sqlite3")
     pipeline = ledger.create_pipeline(
         "lead-generation",
@@ -54,8 +54,7 @@ def test_verified_stage_automatically_creates_next_stage_for_existing_worker(tmp
         provider=lambda worker, profile, prompt: {"summary": "Market reviewed"},
     )
     evidence = {"source_url": "https://example.org/market"}
-    import os
-    os.environ["ULTRON_AUDITOR_HMAC_SECRET"] = AUDITOR_SECRET
+    monkeypatch.setenv("ULTRON_AUDITOR_HMAC_SECRET", AUDITOR_SECRET)
     advanced = ledger.verify(
         first.task_id, "auditor", evidence,
         signature=auditor_signature(first.task_id, evidence),
@@ -141,7 +140,7 @@ def test_pipeline_does_not_advance_without_independent_verification(tmp_path):
     assert snapshot["current_task_id"] == task.task_id
 
 
-def test_final_verified_stage_completes_only_its_own_pipeline(tmp_path):
+def test_final_verified_stage_completes_only_its_own_pipeline(tmp_path, monkeypatch):
     ledger = ExecutionLedger(tmp_path / "complete.sqlite3")
     pipeline = ledger.create_pipeline(
         "single-stage",
