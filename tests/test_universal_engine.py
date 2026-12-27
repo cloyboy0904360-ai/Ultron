@@ -20,15 +20,14 @@ def issue(number, stream, priority="P2", agent="agent:ops", status="status:ready
     }
 
 
-def test_all_five_income_streams_have_independent_worker_routes():
-    assert set(INCOME_STREAMS) == {
-        "airwise_agency",
-        "remote_employment",
-        "builderflow_ai",
-        "airwise_uk",
-        "trucks_ai",
+def test_all_five_income_streams_have_exact_worker_routes():
+    assert INCOME_STREAMS == {
+        "airwise_uk": "COMMERCE",
+        "trucks_ai": "COMMERCE",
+        "airwise_agency": "REVENUE",
+        "builderflow_ai": "REVENUE",
+        "remote_employment": "REVENUE",
     }
-    assert all(INCOME_STREAMS.values())
 
 
 def test_global_selector_picks_highest_priority_ready_task_across_streams():
@@ -66,6 +65,7 @@ def test_browser_gateway_fails_closed_without_authorized_session():
     assert result["status"] == "BLOCKED"
     assert result["reason"] == "authorized_browser_session_not_configured"
 
+
 def test_each_income_stream_selects_its_own_queue_identity():
     stream_agents = {
         "airwise_uk": "agent:product",
@@ -93,6 +93,7 @@ def test_browser_gateway_accepts_only_a_healthy_authorized_adapter():
     }
     assert isinstance(gateway.require_session(), AuthorizedSession)
 
+
 def test_engine_collects_stream_queues_then_executes_only_one_selected_task(monkeypatch):
     from ultron.universal_engine import UniversalTaskEngine
 
@@ -104,8 +105,6 @@ def test_engine_collects_stream_queues_then_executes_only_one_selected_task(monk
             self.queried.append((worker, status))
             if worker == "REVENUE":
                 return [issue(50, "builderflow_ai", "P0", "agent:sales")]
-            if worker == "OPERATIONS":
-                return []
             if worker == "COMMERCE":
                 return [issue(52, "airwise_uk", "P2", "agent:product")]
             return []
@@ -128,6 +127,5 @@ def test_engine_collects_stream_queues_then_executes_only_one_selected_task(monk
     assert calls == [("REVENUE", True, 50)]
     assert queue.queried == [
         ("COMMERCE", "ready"),
-        ("OPERATIONS", "ready"),
         ("REVENUE", "ready"),
     ]
