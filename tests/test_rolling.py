@@ -15,7 +15,7 @@ AUDITOR_SECRET = "test-only-auditor-signing-secret-32-bytes"
 def auditor_signature(task_id, evidence, secret=AUDITOR_SECRET):
     canonical = json.dumps(evidence, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
-    message = f"{task_id}\\nauditor\\n{digest}".encode("utf-8")
+    message = f"{task_id}\\nauditor\\n{digest}".encode()
     return hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
 
 
@@ -242,7 +242,7 @@ def test_continuous_worker_entrypoint_reports_idle(tmp_path):
     assert result == {"agent": "COMMERCE", "status": "IDLE", "processed": 0}
 
 
-def test_revenue_pipeline_bootstrap_is_idempotent(tmp_path):
+def test_revenue_pipeline_bootstrap_is_idempotent(tmp_path):\n    import importlib.util
     bootstrap_path = Path(__file__).resolve().parents[1] / "scripts" / "bootstrap_revenue_pipelines.py"
     spec = importlib.util.spec_from_file_location("bootstrap_revenue_pipelines", bootstrap_path)
     assert spec is not None and spec.loader is not None
