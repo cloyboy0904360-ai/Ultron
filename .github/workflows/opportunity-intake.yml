@@ -1,0 +1,46 @@
+name: ULTRON Opportunity Intake
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ultron-opportunity-intake
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ULTRON
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+
+      - name: Collect, score and queue research-only opportunities
+        run: python scripts/run_opportunity_intake.py
+
+      - name: Upload opportunity evidence report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ultron-opportunity-intake-${{ github.run_id }}
+          path: |
+            reports/opportunity-intake.md
+            data/opportunities.sqlite3
+            data/ultron.sqlite3
+          if-no-files-found: warn
+          retention-days: 14
