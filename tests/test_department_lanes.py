@@ -13,7 +13,7 @@ def test_every_registered_profile_has_three_independent_lanes():
     assert len({lane.queue_key for lane in lanes}) == 27
     assert {(lane.profile_id, lane.department) for lane in lanes} == {
         (profile, department)
-        for profile in {"nova", "forge", "sales", "ops", "finance", "pixel", "pm", "guardian", "seo"}
+        for profile in ("nova", "forge", "sales", "ops", "finance", "pixel", "pm", "guardian", "seo")
         for department in DEPARTMENTS
     }
 
