@@ -15,7 +15,7 @@ def test_fifteen_minute_schedule_runs_all_27_specialist_department_lanes():
     assert "max-parallel: 9" in workflow
     assert "profile: [nova, forge, sales, ops, finance, pixel, pm, guardian, seo]" in workflow
     assert "department: [marketing, research, development]" in workflow
-    assert "ultron-department-${{ matrix.profile }}-${{ matrix.department }}" in workflow
+    assert "ultron-department-${{ matrix.profile }}-department:${{ matrix.department }}" in workflow
     assert (
         'python -m ultron.department_lanes --profile "$ULTRON_PROFILE" '
         '--department "$ULTRON_DEPARTMENT" --execute'
