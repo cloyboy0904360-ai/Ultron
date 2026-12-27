@@ -117,7 +117,7 @@ class DepartmentWorker:
         self.queue = queue
 
     def run_once(self, dry_run: bool = True) -> dict[str, Any]:
-        for issue in self.queue.list_issues(self.lane.core_worker, "ready"):
+        for issue in self.queue.list_department_issues(\n            self.lane.profile_id, self.lane.department, "ready"\n        ):
             labels = [
                 item.get("name", "")
                 for item in issue.get("labels", [])
