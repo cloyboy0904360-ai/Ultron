@@ -78,6 +78,7 @@
 - Produces: one compatible implementation with no competing queue or duplicated scheduler.
 
 - [ ] Check PR #171's department label trigger, issue author trust marker, profile/department isolation, task seeding, duplicate prevention, lease recovery and retry idempotency.
+- [ ] Verify that the `*/15 * * * *` schedule actually invokes the department worker matrix; a schedule declaration plus four core workers does not prove the 27 specialist queues run. Regression test must assert all 9 registered profiles × 3 departments, unique per-lane concurrency and the exact `ultron.department_lanes` invocation.
 - [ ] Confirm the stated 9 profiles × 3 departments = 27 lanes from the actual registry; reject hard-coded counts that drift from profile data.
 - [ ] Check whether task completion is based on real handler output and evidence, not heartbeat or a synthetic success object.
 - [ ] Review PR #154 for atomic task claims, persistence, append-only audit events, lease recovery, retry bounds and independent verification.
