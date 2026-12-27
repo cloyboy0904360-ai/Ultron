@@ -29,7 +29,7 @@ SEARCH_URLS = (
 )
 ALLOWED_HOST = "www.jobs.service.gov.uk"
 MAX_RESPONSE_BYTES = 2_000_000
-MAX_DETAIL_PAGES = 20
+MAX_DETAIL_PAGES = 8
 MAX_NEW_ISSUES = 5
 USER_AGENT = "ULTRON-NOVA-public-job-discovery/1.0 (read-only; contact: repository owner)"
 
@@ -274,7 +274,7 @@ def fetch_public_page(url: str) -> str:
 
     opener = urllib.request.build_opener(SameHostRedirect)
     try:
-        with opener.open(request, timeout=20) as response:
+        with opener.open(request, timeout=12) as response:
             if response.status != 200:
                 raise RuntimeError(f"public source returned HTTP {response.status}")
             body = response.read(MAX_RESPONSE_BYTES + 1)
