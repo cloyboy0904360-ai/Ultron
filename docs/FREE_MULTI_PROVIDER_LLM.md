@@ -23,11 +23,11 @@ AI remains disabled unless the repository variable `ULTRON_AI_ENABLED` is explic
 - `ULTRON_AI_ENABLED=true`
 - `ULTRON_LLM_PROVIDER=groq` (or another exact provider key from the table)
 - `ULTRON_LLM_MODEL=<exact model ID enabled on that provider account>`
-- `ULTRON_LLM_ZERO_COST_CONFIRMED=true` only after independently checking the provider's current account terms, model price, quota and overage behaviour.
+- `ULTRON_LLM_ZERO_COST_CONFIRMED_GROQ=true` (or the matching provider-specific variable, e.g. `ULTRON_LLM_ZERO_COST_CONFIRMED_NVIDIA_NIM=true`) only after independently checking the provider's current account terms, model price, quota and overage behaviour.
 
 Add only the selected provider's API key as a GitHub Actions repository secret. The workflow conditionally exposes only the selected provider's secret to the worker job; no key belongs in source, issue text, logs or task input.
 
-The zero-cost variable is an explicit owner attestation, not an automated price check. Do not set it if any charge, paid credit, card requirement, automatic top-up or uncertain overage can occur. If free access cannot be verified, leave the provider disabled.
+The provider-specific zero-cost variable is an explicit owner attestation, not an automated price check. Do not set it if any charge, paid credit, card requirement, automatic top-up or uncertain overage can occur. If free access cannot be verified, leave the provider disabled.
 
 ## Behaviour and safety
 
