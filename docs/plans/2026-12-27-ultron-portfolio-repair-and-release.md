@@ -274,3 +274,8 @@ PR #5 was marked ready after route-by-route review and successful CI, then squas
 ### AIRWISE scheduling integration
 
 PR #173 passed its CI, security and approval-control checks and was squash-merged into PR #171's feature branch as commit 2ee9f87e28dfd94e74eff27adf35d4780ceba58a. This integrates the 15-minute 27-lane department matrix into the workforce branch. PR #171 remains a draft against main; the new merged head must receive fresh CI and the wider workforce implementation still needs its own release review. No workflow was manually dispatched and no publishing or external action was enabled.
+
+
+### ULTRON- clean mainline integration
+
+To avoid forcing a merge of the diverged PR #4 branch, a fresh integration branch was created from secured main (commit ad4b4f4149a37564bcb7832506d1aaf0b8829fb1). The 27 workforce files were overlaid onto that current main tree, the README was manually reconciled to preserve the main-branch free-revenue research documentation, and the fail-closed API security fix was retained. This is open as [PR #6](https://github.com/cloyboy0904360-ai/ULTRON-/pull/6), draft, with its own CI run [52165751387](https://github.com/cloyboy0904360-ai/ULTRON-/actions/runs/52165751387) queued. It must pass its own complete test, security, container and persistence checks before merge. The old PR #4 remains open and is not to be merged separately if PR #6 supersedes it.
