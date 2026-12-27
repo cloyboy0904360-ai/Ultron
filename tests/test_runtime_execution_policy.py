@@ -12,13 +12,22 @@ def test_ops_role_is_routed_to_the_operations_worker() -> None:
     assert "agent:ops" not in AGENT_LABELS["COMMERCE"]
 
 
-def test_runtime_executes_ready_tasks_without_enabling_external_providers() -> None:
+def test_runtime_keeps_ai_opt_in_and_scopes_provider_credentials() -> None:
     workflow = WORKFLOW.read_text(encoding="utf-8")
 
     assert workflow.count("--execute") == 2
-    assert workflow.count("ULTRON_AI_ENABLED: 'false'") == 2
+    assert workflow.count("ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}") == 2
+    assert workflow.count("ULTRON_LLM_PROVIDER: ${{ vars.ULTRON_LLM_PROVIDER || '' }}") == 2
     assert workflow.count("ULTRON_HEARTBEAT_ENABLED: 'false'") == 2
-    assert "secrets.OPENROUTER_API_KEY" not in workflow
+    for provider, secret in (
+        ("groq", "GROQ_API_KEY"),
+        ("nvidia_nim", "NVIDIA_API_KEY"),
+        ("ovhcloud", "OVHCLOUD_AI_API_KEY"),
+        ("chutes", "CHUTES_API_KEY"),
+        ("llm7", "LLM7_API_KEY"),
+    ):
+        expression = f"${{{{ vars.ULTRON_LLM_PROVIDER == '{provider}' && secrets.{secret} || '' }}}}"
+        assert workflow.count(f"{secret}: {expression}") == 2
     assert "secrets.ULTRON_HEARTBEAT_URL" not in workflow
 
 

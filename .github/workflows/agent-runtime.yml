@@ -39,7 +39,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          ULTRON_AI_ENABLED: 'false'
+          ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
+          ULTRON_LLM_PROVIDER: ${{ vars.ULTRON_LLM_PROVIDER || '' }}
+          ULTRON_LLM_MODEL: ${{ vars.ULTRON_LLM_MODEL || '' }}
+          ULTRON_LLM_ZERO_COST_CONFIRMED_GROQ: ${{ vars.ULTRON_LLM_ZERO_COST_CONFIRMED_GROQ || 'false' }}
+          ULTRON_LLM_ZERO_COST_CONFIRMED_NVIDIA_NIM: ${{ vars.ULTRON_LLM_ZERO_COST_CONFIRMED_NVIDIA_NIM || 'false' }}
+          ULTRON_LLM_ZERO_COST_CONFIRMED_OVHCLOUD: ${{ vars.ULTRON_LLM_ZERO_COST_CONFIRMED_OVHCLOUD || 'false' }}
+          ULTRON_LLM_ZERO_COST_CONFIRMED_CHUTES: ${{ vars.ULTRON_LLM_ZERO_COST_CONFIRMED_CHUTES || 'false' }}
+          ULTRON_LLM_ZERO_COST_CONFIRMED_LLM7: ${{ vars.ULTRON_LLM_ZERO_COST_CONFIRMED_LLM7 || 'false' }}
+          ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS || '' }}
+          OPENROUTER_API_KEY: ${{ vars.ULTRON_LLM_PROVIDER == '' && secrets.OPENROUTER_API_KEY || '' }}
+          GROQ_API_KEY: ${{ vars.ULTRON_LLM_PROVIDER == 'groq' && secrets.GROQ_API_KEY || '' }}
+          NVIDIA_API_KEY: ${{ vars.ULTRON_LLM_PROVIDER == 'nvidia_nim' && secrets.NVIDIA_API_KEY || '' }}
+          OVHCLOUD_AI_API_KEY: ${{ vars.ULTRON_LLM_PROVIDER == 'ovhcloud' && secrets.OVHCLOUD_AI_API_KEY || '' }}
+          CHUTES_API_KEY: ${{ vars.ULTRON_LLM_PROVIDER == 'chutes' && secrets.CHUTES_API_KEY || '' }}
+          LLM7_API_KEY: ${{ vars.ULTRON_LLM_PROVIDER == 'llm7' && secrets.LLM7_API_KEY || '' }}
           ULTRON_HEARTBEAT_ENABLED: 'false'
           ULTRON_OWNER_GITHUB_LOGIN: ${{ vars.ULTRON_OWNER_GITHUB_LOGIN || github.repository_owner }}
           ULTRON_AGENT_LABEL: ${{ github.event.label.name }}
@@ -78,7 +92,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          ULTRON_AI_ENABLED: 'false'
+          ULTRON_AI_ENABLED: ${{ vars.ULTRON_AI_ENABLED || 'false' }}
+          ULTRON_LLM_PROVIDER: ${{ vars.ULTRON_LLM_PROVIDER || '' }}
+          ULTRON_LLM_MODEL: ${{ vars.ULTRON_LLM_MODEL || '' }}
+          ULTRON_LLM_ZERO_COST_CONFIRMED_GROQ: ${{ vars.ULTRON_LLM_ZERO_COST_CONFIRMED_GROQ || 'false' }}
+          ULTRON_LLM_ZERO_COST_CONFIRMED_NVIDIA_NIM: ${{ vars.ULTRON_LLM_ZERO_COST_CONFIRMED_NVIDIA_NIM || 'false' }}
+          ULTRON_LLM_ZERO_COST_CONFIRMED_OVHCLOUD: ${{ vars.ULTRON_LLM_ZERO_COST_CONFIRMED_OVHCLOUD || 'false' }}
+          ULTRON_LLM_ZERO_COST_CONFIRMED_CHUTES: ${{ vars.ULTRON_LLM_ZERO_COST_CONFIRMED_CHUTES || 'false' }}
+          ULTRON_LLM_ZERO_COST_CONFIRMED_LLM7: ${{ vars.ULTRON_LLM_ZERO_COST_CONFIRMED_LLM7 || 'false' }}
+          ULTRON_OPENROUTER_FREE_MODELS: ${{ vars.ULTRON_OPENROUTER_FREE_MODELS || '' }}
+          OPENROUTER_API_KEY: ${{ vars.ULTRON_LLM_PROVIDER == '' && secrets.OPENROUTER_API_KEY || '' }}
+          GROQ_API_KEY: ${{ vars.ULTRON_LLM_PROVIDER == 'groq' && secrets.GROQ_API_KEY || '' }}
+          NVIDIA_API_KEY: ${{ vars.ULTRON_LLM_PROVIDER == 'nvidia_nim' && secrets.NVIDIA_API_KEY || '' }}
+          OVHCLOUD_AI_API_KEY: ${{ vars.ULTRON_LLM_PROVIDER == 'ovhcloud' && secrets.OVHCLOUD_AI_API_KEY || '' }}
+          CHUTES_API_KEY: ${{ vars.ULTRON_LLM_PROVIDER == 'chutes' && secrets.CHUTES_API_KEY || '' }}
+          LLM7_API_KEY: ${{ vars.ULTRON_LLM_PROVIDER == 'llm7' && secrets.LLM7_API_KEY || '' }}
           ULTRON_HEARTBEAT_ENABLED: 'false'
           ULTRON_OWNER_GITHUB_LOGIN: ${{ vars.ULTRON_OWNER_GITHUB_LOGIN || github.repository_owner }}
           ULTRON_AGENT: ${{ matrix.agent }}

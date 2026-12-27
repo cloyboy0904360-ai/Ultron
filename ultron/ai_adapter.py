@@ -118,6 +118,10 @@ def run_analysis(
     agent: str, profile_id: str, prompt: str, skill_id: str | None = None
 ) -> dict[str, Any]:
     """Run one opt-in analysis request; this function never invokes tools or external actions."""
+    if os.environ.get("ULTRON_LLM_PROVIDER", "").strip():
+        from ultron.multi_provider_adapter import run_provider_analysis
+
+        return run_provider_analysis(agent, profile_id, prompt, skill_id)
     if os.environ.get("ULTRON_AI_ENABLED", "").lower() != "true":
         raise RuntimeError("ULTRON AI is disabled")
     core_agent = agent.upper()

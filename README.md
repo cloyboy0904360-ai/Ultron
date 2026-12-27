@@ -35,6 +35,7 @@ python scripts/validate_repository.py
 - `docs/ASSET_AUDIT.md`
 - `docs/TASK_REGISTER.md`
 - `docs/AGENT_NETWORK.md`
+- `docs/FREE_MULTI_PROVIDER_LLM.md`
 - `docs/CORE_RELEASE_GATE.md`
 - `docs/GITHUB_ACTIONS_RUNTIME.md`
 - `docs/COMMAND_SYSTEM.md`

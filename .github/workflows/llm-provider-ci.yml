@@ -1,0 +1,42 @@
+name: ULTRON Python CI
+
+on:
+  push:
+    branches: [feature/free-multi-provider-llm]
+    paths:
+      - "ultron/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - ".github/workflows/llm-provider-ci.yml"
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "ultron/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - ".github/workflows/llm-provider-ci.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Unit tests and Python compilation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pytest
+      - name: Compile Python modules
+        run: python -m compileall -q ultron tests
+      - name: Run full test suite
+        run: python -m pytest -q
