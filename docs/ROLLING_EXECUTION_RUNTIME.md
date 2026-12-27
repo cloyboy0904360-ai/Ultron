@@ -14,7 +14,7 @@ ExecutionLedger.verify(..., "auditor", evidence) is the independent-verification
 
 This change adds a durable SQLite task/pipeline library and five idempotently seedable pipeline definitions. It does **not** replace or modify the current GitHub Issues worker entry point or the scheduled GitHub Actions runtime. The existing worker still reads the GitHub issue queue; it does not yet dispatch from this SQLite ledger.
 
-The ledger has not been provisioned on a persistent private host. Do not run it on ephemeral GitHub Actions runners as a production database: their local files disappear when jobs finish. Do not describe the five pipelines as running, AI-executed, market-validated or revenue-generating merely because they have been seeded in a test database.
+The ledger has not been provisioned on a persistent private host. On POSIX systems, the ledger enforces a private parent directory (no group/world permissions) and a `0600` database file; an insecure directory is rejected. Do not run it on ephemeral GitHub Actions runners as a production database: their local files disappear when jobs finish. Do not describe the five pipelines as running, AI-executed, market-validated or revenue-generating merely because they have been seeded in a test database.
 
 Before activation, a separate integration must:
 - connect the four existing bounded workers to the ledger without bypassing the current authority/approval checks;
