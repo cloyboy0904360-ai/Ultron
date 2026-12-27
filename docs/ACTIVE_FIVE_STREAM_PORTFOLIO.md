@@ -1,16 +1,29 @@
 # ULTRON — Active Five-Stream Portfolio Control
 
-**Snapshot:** 26 December 2026, 17:12 UTC  
+**Snapshot:** 27 December 2026, 23:27 UTC  
 **Canonical controller:** `cloyboy0904360-ai/Ultron`  
 **Portfolio scope:** Five user-approved operating workstreams. This document is the current mission overlay; it does not silently rewrite the legacy six-lane schema in `config/ultron2/operating_system.json`.
 
 ## 1. Executive control status
 
-**Stage 1: PARTIALLY COMPLETE — CONTROL PLANE EXISTS; PORTFOLIO ALIGNMENT AND CONNECTOR READINESS REMAIN BLOCKED.**
+**Stage 1: PARTIALLY COMPLETE — CORE CONTROL PLANE AND ADDITIONAL ENGINEERING BRANCHES VERIFIED; PRODUCTION CONNECTORS, DURABLE HOSTING AND REVENUE OPERATIONS REMAIN BLOCKED.**
 
 The GitHub-first command structure, four bounded worker roles, issue-based task queue, status vocabulary, completion gates, financial controls and audit trail already exist. The five current workstreams are mapped below.
 
 The four core workers are deterministic Python handlers executed through GitHub Actions. They are not independent LLM agents, and the runtime is not an always-on 24/7 controller. AI-provider execution is disabled by default. Do not describe role profiles as independently autonomous until each passes its own acceptance tests.
+
+## 2. Latest engineering evidence — 27 December 2026
+
+The following are verified repository facts, not production revenue or live-service claims:
+
+- **PR #144:** the universal GitHub-first operating standard is merged.
+- **PR #174:** the universal five-stream core engine has current-head CI, Python, security, approval-control and provider-free CLI checks passing. It remains draft; durable shared state, recovery, browser bridge, monitoring and release gates are not all complete.
+- **PR #171:** the AIRWISE workforce branch has current-head lint, full tests, controls dry-run, policy, security, approval and provider-free CLI checks passing. It includes 27 profile/department lanes and a shared concurrency lock between issue-triggered and scheduled department work. The 15-minute schedule is still explicitly disabled. Department work remains plan-only and NOT VERIFIED; no publishing is enabled.
+- **PR #182:** the durable five-stream SQLite ledger and pipeline definitions have current-head CI, Python, security, approval and provider-free CLI checks passing. It includes bounded retries, stale-lease fencing, signed AUDITOR receipts and private database permissions. It remains draft and is not connected to the live GitHub worker or a persistent private host.
+- **PR #181:** its earlier core-worker concurrency approach is superseded by the more precise profile/department lock in PR #171.
+- **Private-repository CI:** Ultron-2, CortexPrism-Cloud and OneMaster-MCP Actions runs have failed before any job steps (\`runner_id: 0\`, zero steps). Their application tests are NOT VERIFIED by hosted CI. CortexPrism-Cloud's local Node 22 suite passed 34/34 tests, but its Cortex process still uses \`deno run --allow-all\` and has egress; deployment remains blocked.
+
+These pull requests remain drafts pending independent review and their individual activation gates. A green CI result verifies code checks only; it does not prove continuous operation, publishing permissions, live model execution or cleared revenue.
 
 ## 2. The five active income workstreams
 
