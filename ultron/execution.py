@@ -585,9 +585,14 @@ class ExecutionLedger:
         return self.get(task_id)
 
     def verify(
-        self, task_id: str, verifier_department_id: str, evidence: dict[str, Any]
+        self,
+        task_id: str,
+        verifier_department_id: str,
+        evidence: dict[str, Any],
+        *,
+        signature: str,
     ) -> StoredTask:
-        """Independently verify evidence and atomically trigger the next pipeline stage."""
+        """Verify evidence using a receipt signed by the separately trusted auditor service."""
         verifier = get_agent_contract(verifier_department_id)
         task = self.get(task_id)
         if verifier.id != "auditor":
@@ -598,6 +603,18 @@ class ExecutionLedger:
             raise RuntimeError("task must have recorded output awaiting verification")
         if not isinstance(evidence, dict):
             raise TypeError("verification evidence must be an object")
+        secret = os.environ.get("ULTRON_AUDITOR_HMAC_SECRET", "")
+        if len(secret.encode("utf-8")) < 32:
+            raise RuntimeError("trusted auditor signing secret is not configured")
+        evidence_digest = hashlib.sha256(_encode(evidence).encode("utf-8")).hexdigest()
+        message = f"{task_id}\\nauditor\\n{evidence_digest}".encode("utf-8")
+        expected_signature = hmac.new(
+            secret.encode("utf-8"), message, hashlib.sha256
+        ).hexdigest()
+        if not isinstance(signature, str) or not hmac.compare_digest(
+            signature, expected_signature
+        ):
+            raise PermissionError("auditor verification signature is invalid")
         missing = [
             item for item in task.required_evidence
             if item not in evidence or evidence[item] in (None, "", [], {})
@@ -608,6 +625,7 @@ class ExecutionLedger:
             "verifier": verifier.id,
             "missing_evidence": missing,
             "evidence_keys": sorted(evidence),
+            "evidence_sha256": evidence_digest,
         }
         with self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
