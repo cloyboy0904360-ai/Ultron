@@ -25,7 +25,7 @@ def test_provider_requires_explicit_zero_cost_confirmation(monkeypatch):
         get_provider_config()
 
 
-def test_provider_config_uses_fixed_endpoint_and_explicit_model(monkeypatch):
+def test_provider_config_uses_fixed_endpoint_and_explicit_free_model(monkeypatch):
     monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
     monkeypatch.setenv("ULTRON_LLM_PROVIDER", "groq")
     monkeypatch.setenv("ULTRON_LLM_MODEL", "openai/gpt-oss-20b")
@@ -38,6 +38,26 @@ def test_provider_config_uses_fixed_endpoint_and_explicit_model(monkeypatch):
         "model": "openai/gpt-oss-20b",
         "api_key": "test-key",
     }
+
+
+def test_provider_rejects_model_not_approved_for_free_tier(monkeypatch):
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("ULTRON_LLM_PROVIDER", "groq")
+    monkeypatch.setenv("ULTRON_LLM_MODEL", "qwen/qwen3.8-27b")
+    monkeypatch.setenv("GROQ_API_KEY", "test-key")
+    monkeypatch.setenv("ULTRON_LLM_ZERO_COST_CONFIRMED_GROQ", "true")
+    with pytest.raises(ValueError, match="not approved for free-tier use"):
+        get_provider_config()
+
+
+def test_unverified_provider_has_no_approved_free_model(monkeypatch):
+    monkeypatch.setenv("ULTRON_AI_ENABLED", "true")
+    monkeypatch.setenv("ULTRON_LLM_PROVIDER", "nvidia_nim")
+    monkeypatch.setenv("ULTRON_LLM_MODEL", "z-ai/glm-5.3-flash")
+    monkeypatch.setenv("NVIDIA_API_KEY", "test-key")
+    monkeypatch.setenv("ULTRON_LLM_ZERO_COST_CONFIRMED_NVIDIA_NIM", "true")
+    with pytest.raises(ValueError, match="not approved for free-tier use"):
+        get_provider_config()
 
 
 def test_provider_rejects_arbitrary_provider_and_missing_key(monkeypatch):
