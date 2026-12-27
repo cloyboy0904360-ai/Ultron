@@ -12,6 +12,8 @@ from ultron.ai_adapter import (
     MAX_PROMPT_CHARS,
     PERSONAL_DATA_PATTERN,
     SECRET_PATTERN,
+    ALLOWED_PROFILES_BY_AGENT,
+    ALLOWED_SKILLS_BY_AGENT,
     load_profile,
     load_skill,
     validate_analysis_result,
@@ -60,6 +62,14 @@ def run_provider_analysis(
         raise ValueError("prompt appears to contain a credential; remove sensitive data")
     if PERSONAL_DATA_PATTERN.search(prompt):
         raise ValueError("prompt appears to contain direct personal contact data; remove it")
+
+    core_agent = agent.upper()
+    if profile_id not in ALLOWED_PROFILES_BY_AGENT.get(core_agent, frozenset()):
+        raise PermissionError("core agent is not authorised for this specialist profile")
+    if skill_id is not None and skill_id not in ALLOWED_SKILLS_BY_AGENT.get(
+        core_agent, frozenset()
+    ):
+        raise PermissionError("core agent is not authorised for this skill")
 
     config = get_provider_config()
     profile = load_profile(profile_id)
