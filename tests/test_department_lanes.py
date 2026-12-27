@@ -113,3 +113,25 @@ def test_department_worker_does_not_seed_over_a_failed_task():
     lane = next(lane for lane in build_lanes() if lane.queue_key == "nova:development")
     DepartmentWorker(lane, queue)._seed_if_idle()
     assert queue.created == []
+
+
+def test_department_worker_does_not_seed_over_a_blocked_not_verified_task():
+    from ultron.department_lanes import DepartmentWorker
+
+    class Queue:
+        def __init__(self):
+            self.created = []
+
+        def ensure_labels(self, labels):
+            pass
+
+        def list_department_issues(self, profile_id, department, status):
+            return [{"number": 703}] if status == "blocked" else []
+
+        def create_department_issue(self, *args):
+            self.created.append(args)
+
+    queue = Queue()
+    lane = next(lane for lane in build_lanes() if lane.queue_key == "nova:marketing")
+    DepartmentWorker(lane, queue)._seed_if_idle()
+    assert queue.created == []
