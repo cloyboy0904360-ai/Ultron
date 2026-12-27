@@ -79,7 +79,7 @@ def test_repeat_discovery_deduplicates_and_does_not_create_duplicate_pipelines(t
     ledger = ExecutionLedger(tmp_path / "ledger.sqlite3")
     db = tmp_path / "opportunities.sqlite3"
     first = discover_and_allocate(ledger, db, fetcher=fetcher, now=now)
-    second = discover_and_allocate(ledger, db, fetcher=fetcher, now=now)
+    second = discover_and_allocate(ledger, db, fetcher=fetcher, now=now + timedelta(hours=6))
 
     assert first["new_opportunities"] == 1
     assert second["new_opportunities"] == 0
@@ -140,3 +140,22 @@ def test_keyword_routing_covers_all_five_approved_streams():
     assert _stream_for("remote job career vacancy") == "remote-employment"
     assert _stream_for("Shark NeverChange5 air purifier") == "airwise-uk"
     assert _stream_for("SME website marketing automation") == "airwise-agency"
+
+def test_source_rate_cap_is_persisted_and_enforced(tmp_path):
+    now = datetime(2026, 12, 27, 9, 0, tzinfo=UTC)
+    calls = []
+
+    def fetcher(url: str) -> str:
+        calls.append(url)
+        return """<rss><channel /></rss>""" if "news.ycombinator.com" in url else json.dumps({"items": []})
+
+    ledger = ExecutionLedger(tmp_path / "ledger.sqlite3")
+    db = tmp_path / "opportunities.sqlite3"
+    discover_and_allocate(ledger, db, fetcher=fetcher, now=now)
+    second = discover_and_allocate(
+        ledger, db, fetcher=fetcher, now=now + timedelta(hours=1)
+    )
+
+    assert len(calls) == 2
+    assert "Client rate cap" in second["source_errors"]["Hacker News"]
+    assert "Client rate cap" in second["source_errors"]["GitHub Search"]
