@@ -350,11 +350,15 @@ def fetch_public_page(url: str) -> str:
     parsed = urllib.parse.urlsplit(url)
     if parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS:
         raise ValueError("public source URL is outside the allowlisted host")
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html, application/rss+xml, application/atom+xml, application/xml"})
+    allowed_redirect_hosts = {parsed.hostname}
+    if parsed.hostname in {"devitjobs.uk", "www.devitjobs.uk"}:
+        allowed_redirect_hosts.update({"devitjobs.uk", "www.devitjobs.uk"})
+
     class SameHostRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, req, fp, code, msg, headers, newurl):
             target = urllib.parse.urlsplit(newurl)
-            if target.scheme != "https" or target.hostname != parsed.hostname:
+            if target.scheme != "https" or target.hostname not in allowed_redirect_hosts:
                 raise urllib.error.HTTPError(newurl, code, "redirect outside allowlisted source", headers, fp)
             return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -380,7 +384,8 @@ def discover_records(
     metrics = stats if stats is not None else {}
     metrics.update({"search_pages_succeeded": 0, "job_links_found": 0,
                     "detail_pages_fetched": 0, "job_postings_parsed": 0,
-                    "remote_records": 0})
+                    "remote_records": 0, "rss_feed_succeeded": 0,
+                    "rss_records_parsed": 0})
     seen: set[str] = set()
     records: list[dict[str, Any]] = []
     successful_searches = 0
@@ -435,11 +440,17 @@ def discover_records(
 def _task_body(record: dict[str, Any]) -> str:
     task = {"operation": "screen_employment_opportunity", "input": {"record": record}}
     fence = chr(96) * 3
+    is_rss = record["platform"] == RSS_SOURCE_NAME
+    source_marker = RSS_SOURCE_MARKER if is_rss else SOURCE_MARKER
+    source_description = (
+        "Public vacancy metadata collected from the DevITjobs UK public XML feed. "
+        if is_rss else "Public vacancy metadata collected from the official GOV.UK Find a job service. "
+    )
     return (
-        SOURCE_MARKER + "\n"
+        source_marker + "\n"
         + "<!-- NOVA_OPPORTUNITY_ID: " + record["opportunity_id"] + " -->\n"
-        + "Public vacancy metadata collected from the official GOV.UK Find a job service. "
-          "This is a screening record only; no application or employer contact is authorised.\n\n"
+        + source_description
+        + "This is a screening record only; no application or employer contact is authorised.\n\n"
         + fence + "ultron-task\n"
         + json.dumps(task, ensure_ascii=False, separators=(",", ":"))
         + "\n" + fence
