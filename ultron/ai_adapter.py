@@ -9,8 +9,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from ultron.model_policy import select_free_model
 from ultron.core_protocol import load_core_protocol
+from ultron.model_policy import select_free_model
 
 API_BASE = "https://openrouter.ai/api/v1"
 PROFILE_FILE = Path(__file__).resolve().parents[1] / "config" / "agents" / "profiles.json"
