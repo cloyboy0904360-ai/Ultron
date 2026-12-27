@@ -212,6 +212,29 @@ def test_continuous_worker_entrypoint_uses_existing_worker_and_ledger(tmp_path):
     assert result["agent"] == "REVENUE"
 
 
+
+def test_ledger_worker_dry_run_does_not_claim_or_recover_tasks(tmp_path):
+    from ultron.worker import run_ledger_once
+
+    database = tmp_path / "dry-run.sqlite3"
+    ledger = ExecutionLedger(database)
+    task = ledger.submit("nova", "Preview a research task")
+
+    result = run_ledger_once("REVENUE", str(database), execute=False)
+
+    assert result == {
+        "agent": "REVENUE",
+        "status": "DRY_RUN",
+        "task_id": task.task_id,
+        "department_id": "nova",
+        "processed": 0,
+    }
+    unchanged = ledger.get(task.task_id)
+    assert unchanged.status == "READY"
+    assert unchanged.attempts == 0
+    assert unchanged.lease_token is None
+
+
 def test_continuous_worker_entrypoint_reports_idle(tmp_path):
     from ultron.worker import run_ledger_once
 
