@@ -279,3 +279,21 @@ PR #173 passed its CI, security and approval-control checks and was squash-merge
 ### ULTRON- clean mainline integration
 
 To avoid forcing a merge of the diverged PR #4 branch, a fresh integration branch was created from secured main (commit ad4b4f4149a37564bcb7832506d1aaf0b8829fb1). The 27 workforce files were overlaid onto that current main tree, the README was manually reconciled to preserve the main-branch free-revenue research documentation, and the fail-closed API security fix was retained. This was opened as [PR #6](https://github.com/cloyboy0904360-ai/ULTRON-/pull/6), passed its own complete CI run [52165751387](https://github.com/cloyboy0904360-ai/ULTRON-/actions/runs/52165751387) (compile, tests, pip-audit, Compose validation, Docker build and SQLite persistence smoke test), and was squash-merged to main as commit `1735fb9166a8681ca0a742336bca93e224e66474`. The older diverged PR #4 was closed as superseded; its commits remain in history. Post-merge main CI run [52165907027](https://github.com/cloyboy0904360-ai/ULTRON-/actions/runs/52165907027) is running and must complete before declaring the merge commit fully verified.
+
+
+## Progress checkpoint — 2026-12-27 20:20 UTC
+
+These are conservative estimates of repository-level implementation and verification progress, not revenue or production readiness.
+
+| Workstream / repository | Estimated progress | Evidence and remaining gate |
+|---|---:|---|
+| AIRWISE workforce scheduling | 85% | 27-lane schedule integrated into PR #171 feature branch; all integrated-head CI, approval-control, CLI, lint/test and security runs passed. PR #171 remains draft and unmerged to main. |
+| ULTRON- workforce/API foundation | 60% | Fail-closed auth fix and workforce integration merged to main. PR #6 pre-merge CI passed full tests, pip-audit, Compose, Docker build and persistence smoke test. Post-merge CI is pending. No production deployment or external credentials. |
+| Ultron-2 executor | 40% | Fail-closed execution and generic external-action approval protections implemented with regression tests. CI fails before steps with runner ID 0; tests NOT VERIFIED. |
+| CortexPrism-Cloud | 35% | Read-only gateway boundary tests added; security architecture and fixed allowlist reviewed. CI fails before steps with runner ID 0; OAuth, host and runtime remain NOT VERIFIED. |
+| OneMaster-MCP | 45% | Atomic approval decisions and 1 MiB MCP request cap implemented with regression tests. CI fails before steps with runner ID 0; OAuth and live marketplace adapters remain unimplemented. |
+
+**Portfolio estimate: approximately 45%**, up from the previous 35% estimate. The 60% target has been reached for the ULTRON- technical foundation only; it has not been reached across all remaining low-progress repositories. Do not inflate the other figures while their tests cannot execute.
+
+### Shared runner action required
+Ultron-2, CortexPrism-Cloud and OneMaster-MCP all fail before any job step, with runner ID 0, even after pinning to ubuntu-24.04. Inspect account Actions minutes/usage and each repository's Settings → Actions → General policy. Keep the £0 constraint: do not upgrade, buy minutes or select paid runners. If free minutes are exhausted, wait for reset or use an already available free owner-controlled runner; do not expose private repositories publicly to obtain free CI.
