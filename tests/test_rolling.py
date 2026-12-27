@@ -210,9 +210,9 @@ def test_revenue_pipeline_bootstrap_is_idempotent(tmp_path):
     database = tmp_path / "seeded.sqlite3"
     first = bootstrap(database)
     second = bootstrap(database)
-    assert [item["status"] for item in first] == ["CREATED", "CREATED", "CREATED"]
-    assert [item["status"] for item in second] == ["EXISTS", "EXISTS", "EXISTS"]
+    assert [item["status"] for item in first] == ["CREATED"] * 5
+    assert [item["status"] for item in second] == ["EXISTS"] * 5
     ledger = ExecutionLedger(database)
     assert {item["name"] for item in ledger.list_pipelines()} == {
-        "lead-generation", "website-seo-auditing", "tender-intelligence"
+        "airwise-uk", "trucks-ai", "airwise-agency", "builderflow-ai", "remote-employment"
     }
