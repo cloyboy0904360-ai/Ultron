@@ -6,7 +6,7 @@ ULTRON CORE coordinates four active worker identities. The sixteen existing capa
 
 | Core agent | Retained capabilities | Operations |
 | --- | --- | --- |
-| REVENUE | NOVA, SALES, SEO, GROWTH, CUSTOMER | `break_down_objective`, `draft_reply`, `keyword_brief`, `draft_growth_experiment`, `draft_customer_response` |
+| REVENUE | NOVA, SALES, SEO, GROWTH, CUSTOMER | `break_down_objective`, `draft_reply`, `keyword_brief`, `draft_growth_experiment`, `draft_customer_response`, `screen_employment_opportunity` (NOVA only) |
 | COMMERCE | PRODUCT, SOURCING, PRICING, PIXEL, OPS | `draft_product_listing`, `product_quality_check`, `supplier_evidence_check`, `calculate_unit_economics`, `fulfilment_readiness` |
 | OPERATIONS | FORGE, PM, AUTOMATION | `code_review_checklist`, `prioritise_tasks`, `workflow_readiness_check` |
 | FINANCE_CONTROL | FINANCE, GUARDIAN, ANALYTICS | `calculate_margin`, `security_gate`, `summarise_kpis` |
@@ -22,7 +22,7 @@ ULTRON CORE is the orchestrator, approval gate and shared status authority. It i
 - Issue-triggered runs map the existing capability label to one of four core agents and process one bounded task. Scheduled/manual runs poll the mapped legacy labels once per core agent every fifteen minutes or on manual dispatch.
 - Every worker acquires one task, records a lease/attempt and writes structured evidence.
 - Only trusted repository members' issues are eligible.
-- The four core agent allowlists in `ultron/agents.py` are the execution authority.
+- The four core agent allowlists in `ultron/agents.py` are the execution authority. NOVA's `screen_employment_opportunity` operation validates one public opportunity record, applies deterministic checks and returns a minimal evidence summary; it does not fetch sources, submit applications or contact employers.\n- Employment work enters the same queue through exactly `agent:nova` plus one lifecycle label. The worker changes the lifecycle label and writes a structured `ULTRON_RESULT` comment; that issue is the operational dashboard record. The lifecycle label describes task processing, while `screening_status` separately describes the opportunity outcome.
 
 ## Delegated business authority and approval boundaries
 
