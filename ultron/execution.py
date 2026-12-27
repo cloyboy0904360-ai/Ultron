@@ -12,6 +12,7 @@ import hmac
 import json
 import os
 import sqlite3
+import stat
 import time
 import uuid
 from collections.abc import Callable
@@ -50,7 +51,25 @@ class ExecutionLedger:
 
     def __init__(self, database: str | Path):
         self.database = str(database)
-        Path(self.database).parent.mkdir(parents=True, exist_ok=True)
+        database_path = Path(self.database)
+        parent = database_path.parent
+        parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if os.name == "posix":
+            if parent.is_symlink():
+                raise PermissionError("ledger parent directory must not be a symlink")
+            parent_mode = stat.S_IMODE(parent.stat().st_mode)
+            if parent_mode & 0o077:
+                raise PermissionError("ledger parent directory must be private (0700)")
+            flags = os.O_CREAT | os.O_RDWR
+            if hasattr(os, "O_NOFOLLOW"):
+                flags |= os.O_NOFOLLOW
+            descriptor = os.open(self.database, flags, 0o600)
+            try:
+                if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+                    raise PermissionError("ledger database must be a regular file")
+                os.fchmod(descriptor, 0o600)
+            finally:
+                os.close(descriptor)
         with self._connect() as connection:
             connection.executescript(
                 """
