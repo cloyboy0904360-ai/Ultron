@@ -209,6 +209,66 @@ The 80% checkpoint requires:
 
 For each of the 20 controls record: `control_id`, `workstream`, `status` (READY/RUNNING/VERIFIED/BLOCKED/NOT VERIFIED), evidence URL or test name, commit SHA, last verified timestamp, blocker and next action. Report both the weighted score and the count of controls passed. Keep engineering readiness separate from live-revenue, live-publishing and production-autonomy status.
 
+## Fresh 80% milestone evidence audit (2026-12-27)
+
+**Audited branch head:** `c4d1903bad5e8f2c46ffc4659316c9b6f222057b`
+
+**Fresh GitHub Actions evidence on this head:**
+- CI: PASS — run [52090815631](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/52090815631).
+- Security: PASS — run [52090815652](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/52090815652).
+- Approval Controls: PASS — run [52090815637](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/52090815637).
+- Optional LLM CLI Install Check: PASS — run [52090815609](https://github.com/cloyboy0904360-ai/Ultron/actions/runs/52090815609).
+
+These are repository/CI checks. They do not prove production hosting, live provider access, external account permissions, customer activity or receipts.
+
+### Evidence-backed score
+
+**Current verified controls: 3 of 20 = 15%.** The score is intentionally conservative. Each control is worth five percentage points and is counted only when its complete acceptance statement has evidence.
+
+| Workstream | Verified controls | Score | Status |
+|---|---:|---:|---|
+| Agent network and shared state | 3/4 | 15/20 | PARTIAL |
+| Shared inference and 7,000-credit budget | 0/4 | 0/20 | BLOCKED / NOT VERIFIED |
+| Opportunity discovery and allocation | 0/4 | 0/20 | NOT VERIFIED |
+| Revenue lifecycle and payment evidence | 0/4 | 0/20 | NOT VERIFIED |
+| Publishing integrations | 0/4 | 0/20 | NOT VERIFIED |
+| **Total** | **3/20** | **15/100** | **NOT AT 80%** |
+
+### Control-by-control evidence
+
+| Control | Status | Evidence / blocker |
+|---|---|---|
+| Agent 1 — concurrent atomic task state transitions | VERIFIED | `tests/test_execution.py::test_only_one_concurrent_output_transition_can_win` and `test_failure_and_output_race_has_one_atomic_winner`; transaction-guarded state changes in `ultron/execution.py`. |
+| Agent 2 — bounded retry and expired-lease recovery | VERIFIED | `tests/test_execution.py::test_retries_are_bounded_backed_off_and_audited`, `test_expired_worker_lease_is_recovered_and_retried_after_backoff`, and `test_unexpired_worker_lease_is_not_recovered`. |
+| Agent 3 — verified stage auto-advance and failed-verification hold | VERIFIED | `tests/test_rolling.py::test_verified_stage_automatically_creates_next_stage_for_existing_worker` and `test_pipeline_does_not_advance_without_independent_verification`. |
+| Agent 4 — persistent production volume, restart and backup/restore | NOT VERIFIED | Local temporary-database tests are not production volume, backup/restore or host-restart evidence. |
+| Budget 1 — provider, exact credit unit, allowance and reset boundary | BLOCKED | Owner has not yet identified the provider and authoritative meaning of one credit. |
+| Budget 2 — atomic shared reservations | NOT VERIFIED | No shared budget reservation ledger exists. |
+| Budget 3 — provider usage reconciliation | NOT VERIFIED | No authoritative provider credit-usage reconciliation exists. |
+| Budget 4 — cap enforcement and fail-closed budget tests | NOT VERIFIED | Free-model allowlisting is not a 7,000-credit budget controller. |
+| Opportunity 1 — two permitted source adapters with terms/rate/freshness | NOT VERIFIED | Existing Hacker News RSS and GitHub Trending collectors exist, but source terms, rate limits and freshness policy are not documented and verified as a compliant adapter contract. |
+| Opportunity 2 — complete persisted opportunity evidence schema | NOT VERIFIED | Existing market signals and static opportunity hypotheses do not persist all required eligibility, confidence, effort, risk and stream ownership fields. |
+| Opportunity 3 — deterministic deduplication and idempotent pipeline allocation | NOT VERIFIED | Deterministic static ranking exists; end-to-end deduplication and idempotent allocation to pipeline records do not. |
+| Opportunity 4 — discovery-to-queue end-to-end run | NOT VERIFIED | No inspectable end-to-end discovery, validation, scoring and allocation run exists. |
+| Revenue 1 — complete lifecycle states and durable records | NOT VERIFIED | Existing GTM states do not yet represent the full customer, proposal, delivery, invoice and payment lifecycle. |
+| Revenue 2 — customer/invoice/payment idempotency | NOT VERIFIED | Duplicate GTM record IDs and finance receipts are rejected, but customer, invoice and payment integration idempotency is not implemented. |
+| Revenue 3 — synthetic payment edge cases | NOT VERIFIED | Partial payment, failed payment, refund and chargeback coverage is incomplete. |
+| Revenue 4 — authoritative payment reconciliation | NOT VERIFIED | Current evidence fields can be supplied by an operator; no authoritative provider/bank read-only reconciliation is connected. |
+| Publishing 1 — per-platform identity, scopes and token expiry | NOT VERIFIED | No live account permission/token evidence for the approved platforms. |
+| Publishing 2 — content validation and approval holds | NOT VERIFIED | Basic publication authorisation/disclosure checks exist; full media, caption, link and per-account approval validation is incomplete. |
+| Publishing 3 — draft/test submission receipt | NOT VERIFIED | No platform draft/private/test submission receipt is captured. |
+| Publishing 4 — idempotent retries and outcome reconciliation | NOT VERIFIED | No live platform adapter with duplicate protection, token-expiry and unknown-outcome reconciliation is verified. |
+
+### Next eligible work and blockers
+
+1. Continue agent-network integration work that does not require a production host; add a true concurrent claim test and prepare deployment/backup evidence requirements. The production-host control remains NOT VERIFIED until a persistent private host and restore test exist.
+2. Keep the 7,000-credit budget workstream BLOCKED at provider semantics. Do not guess a provider, credit conversion or reset timezone. Once the owner identifies the provider and unit, inspect its authoritative usage API before enabling inference.
+3. Extend the existing no-cost market signal collectors into a documented, source-compliant opportunity intake with durable evidence, deterministic deduplication and idempotent allocation into the five existing stream pipelines.
+4. Extend GTM records and tests for customer/proposal/delivery/invoice/payment states, duplicate handling and payment edge cases; keep authoritative receipt reconciliation NOT VERIFIED until a read-only provider source is connected.
+5. Extend publishing preparation and test adapters for permission checks, draft/private receipts, idempotency and token failure states. Keep all public publishing behind explicit approval.
+
+**80% gate remains unmet.** The milestone cannot be claimed until at least 16/20 controls pass and every workstream has at least 3/4 verified controls, with all critical safety controls passing. This audit does not change production or external integrations.
+
 ## Required status vocabulary
 
 - **READY:** prerequisites and permissions are present; work can start.
