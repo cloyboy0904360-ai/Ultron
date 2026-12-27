@@ -237,7 +237,7 @@ def _parse_visible_job_page(
         return None
     employer = "Employer not stated"
     for paragraph in parser.paragraphs:
-        match = re.search(r"(?:employer|organisation|organization|company)\\s*[:\\-]\\s*(.{2,100})", paragraph, re.IGNORECASE)
+        match = re.search(r"(?:employer|organisation|organization|company)\s*[:\-]\s*(.{2,100})", paragraph, re.IGNORECASE)
         if match:
             employer = match.group(1).strip(" .")
             break
@@ -252,7 +252,7 @@ def _parse_visible_job_page(
         eligibility = "UK applicants may apply; verify exact eligibility in the advert"
     else:
         eligibility = "Not stated in the public advert"
-    amounts = re.findall(r"£\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)", description)
+    amounts = re.findall(r"£\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)", description)
     pay_values = [_money_minor(value.replace(",", "")) for value in amounts[:2]]
     pay_values = [value for value in pay_values if value is not None]
     pay_min = min(pay_values) if pay_values else None
