@@ -64,7 +64,7 @@ def test_external_action_stays_awaiting_approval(tmp_path):
         ledger.claim(task.task_id, "COMMERCE")
 
 
-def test_ai_output_is_not_verified_until_auditor_checks_evidence(tmp_path):
+def test_ai_output_is_not_verified_until_auditor_checks_evidence(tmp_path, monkeypatch):
     ledger, layer = make_layer(tmp_path)
     task = ledger.submit(
         "nova", "Find a qualifying opportunity",
@@ -108,7 +108,7 @@ def test_ai_output_is_not_verified_until_auditor_checks_evidence(tmp_path):
 
 def test_auditor_signature_is_required_and_bound_to_exact_evidence(tmp_path, monkeypatch):
     ledger, layer = make_layer(tmp_path)
-    task = ledger.submit("nova", "Research a bounded opportunity")
+    task = ledger.submit("nova", "Research a bounded opportunity", required_evidence=["source"])
     layer.run_ai(
         task.task_id,
         provider=lambda worker, profile, prompt: {"summary": "Candidate prepared"},
