@@ -12,7 +12,7 @@ The GitHub-first command structure, four bounded worker roles, issue-based task 
 
 The four core workers are deterministic Python handlers executed through GitHub Actions. They are not independent LLM agents, and the runtime is not an always-on 24/7 controller. AI-provider execution is disabled by default. Do not describe role profiles as independently autonomous until each passes its own acceptance tests.
 
-## 2. Latest engineering evidence — 27 December 2026
+## Latest engineering evidence — 27 December 2026
 
 The following are verified repository facts, not production revenue or live-service claims:
 
@@ -21,7 +21,7 @@ The following are verified repository facts, not production revenue or live-serv
 - **PR #171:** the AIRWISE workforce branch has current-head lint, full tests, controls dry-run, policy, security, approval and provider-free CLI checks passing. It includes 27 profile/department lanes and a shared concurrency lock between issue-triggered and scheduled department work. The 15-minute schedule is still explicitly disabled. Department work remains plan-only and NOT VERIFIED; no publishing is enabled.
 - **PR #182:** the durable five-stream SQLite ledger and pipeline definitions have current-head CI, Python, security, approval and provider-free CLI checks passing. It includes bounded retries, stale-lease fencing, signed AUDITOR receipts and private database permissions. It remains draft and is not connected to the live GitHub worker or a persistent private host.
 - **PR #181:** its earlier core-worker concurrency approach is superseded by the more precise profile/department lock in PR #171.
-- **Private-repository CI:** Ultron-2, CortexPrism-Cloud and OneMaster-MCP Actions runs have failed before any job steps (\`runner_id: 0\`, zero steps). Their application tests are NOT VERIFIED by hosted CI. CortexPrism-Cloud's local Node 22 suite passed 34/34 tests, but its Cortex process still uses \`deno run --allow-all\` and has egress; deployment remains blocked.
+- **Private-repository CI:** Ultron-2, CortexPrism-Cloud and OneMaster-MCP Actions runs have failed before any job steps (`runner_id: 0`, zero steps). Their application tests are NOT VERIFIED by hosted CI. CortexPrism-Cloud's local Node 22 suite passed 34/34 tests, but its Cortex process still uses `deno run --allow-all` and has egress; deployment remains blocked.
 
 These pull requests remain drafts pending independent review and their individual activation gates. A green CI result verifies code checks only; it does not prove continuous operation, publishing permissions, live model execution or cleared revenue.
 
@@ -33,7 +33,7 @@ These pull requests remain drafts pending independent review and their individua
 | 2 | Trucks AI — AI and the future of UK trucking | PIXEL / SEO | NOVA, OPS, FINANCE, GUARDIAN | NOT VERIFIED | Build original, fact-checked documentary explainers and Shorts; verify the correct channel, upload permission, rights and monetisation eligibility before publishing or claiming revenue. |
 | 3 | AIRWISE Agency — SME digital visibility and AI services | NOVA | SALES, FORGE, OPS, FINANCE, GUARDIAN | NOT STARTED | Prepare one demonstrable website visibility/sales-path audit, a defined service scope and evidence-backed UK SME prospect research. No prospect contact without the required approval. |
 | 4 | BuilderFlow AI — construction-business workflows | NOVA | FORGE, SALES, OPS, FINANCE, GUARDIAN | NOT STARTED | Prepare one working construction workflow demonstration, document the problem solved, delivery boundaries and commercial terms. No client contact, contract or deployment without approval. |
-| 5 | Remote online employment | NOVA | SALES, FINANCE, GUARDIAN | NOT STARTED | Research suitable remote roles, check eligibility and prepare tailored application material. Track applications and responses. No fabricated experience or submission/attestation without the required personal approval. |
+| 5 | Remote online employment | NOVA | SALES, FINANCE, GUARDIAN | PARTIALLY VERIFIED | The bounded discovery integration and a GitHub smoke test have been reported as successful; automatic vacancy discovery, eligibility review and the full application workflow remain incomplete. Prepare tailored material only; no fabricated experience or submission/attestation without the required personal approval. |
 
 ### Revenue recognition
 
@@ -61,7 +61,7 @@ These are capability mappings, not eight separate autonomous agents. Existing wo
 
 ## 5. Live connector and repository audit
 
-Observed read-only on 26 December 2026:
+Last observed read-only on 26 December 2026; connector state was not rechecked on 27 December:
 
 | System | Observed state | Operational decision |
 |---|---|---|
