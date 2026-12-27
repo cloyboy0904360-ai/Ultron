@@ -25,6 +25,12 @@ Before activation, a separate integration must:
 
 No host, provider, approval service, schedule or production integration is enabled by this change.
 
+## Read-only health reporting
+
+The ledger exposes `health_check()`, which reports SQLite integrity, foreign-key violations, task/pipeline counts, expired leases, exhausted retry budgets and whether the separate owner-approval/AUDITOR signing services are configured. It does not recover leases, claim tasks, print secret values or mutate the ledger. Regression tests verify that an expired lease remains unchanged after a health check.
+
+No periodic monitor, alert delivery, external dashboard or on-call process is configured. The health API is a building block, not evidence of production monitoring.
+
 ## Backup and restore boundary
 
 The ledger library now includes manual `backup_ledger(source, destination)` and `restore_ledger(backup, destination)` helpers. They use SQLite's online backup API, verify `integrity_check` and `foreign_key_check`, refuse to overwrite an existing destination, and enforce private POSIX directories/files. Regression tests cover state preservation, corrupt backups, overwrite refusal and permissions.
