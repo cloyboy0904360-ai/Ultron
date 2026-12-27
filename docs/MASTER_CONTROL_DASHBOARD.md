@@ -40,6 +40,22 @@ ULTRON is the central controller and approval authority. The existing four deter
 
 The eight owner-defined roles have instructions, permissions, prohibited actions, input contracts and output contracts. They are capability profiles mapped to four bounded workers, not eight independent always-on LLM agents. Individual role autonomy remains NOT VERIFIED until its own acceptance evidence exists.
 
+## Employment pilot — NOVA (separate from commercial income lanes)
+
+**Current status:** INTEGRATION TESTING — NOT ACTIVATED.
+
+| Control | Integrated route | Dashboard evidence |
+|---|---|---|
+| Worker | NOVA capability on the existing REVENUE core worker | Existing `.github/workflows/agent-runtime.yml` issue-label trigger |
+| Queue selector | Exactly one `agent:nova` label and one lifecycle label | GitHub Issue labels: `status:ready`, `status:running`, `status:verified`, `status:blocked`, or `status:failed` |
+| Handler | `screen_employment_opportunity` | Structured `ULTRON_RESULT` comment with opportunity reference, screening outcome, reasons, risk flags and score factors |
+| Privacy | Public opportunity metadata and synthetic test data only | No CV, applicant identity data, credentials or private application records in public Issues/comments |
+| Authority | Deterministic screening only | `application_submitted=false`, `employer_contacted=false`, `external_actions_performed=false` |
+
+The issue lifecycle label reports whether ULTRON processed and recorded the task. The separate `screening_status` field reports the deterministic outcome (`QUALIFIED`, `NOT_VERIFIED` or `REJECTED`). A `QUALIFIED` result means the supplied record passed the configured rules; it is not independent confirmation that the employer, vacancy or pay terms are genuine. NOVA does not currently discover or fetch job listings itself.
+
+Activation gate: integration CI green → controlled end-to-end smoke test through the real GitHub issue worker and dashboard → inspect the resulting labels and evidence comment → only then enable a real public-source screening task. No application, employer contact, account creation, contract, payment or paid service is permitted.
+
 ## Six income lanes — operational register
 
 The machine-readable register records project owner, assigned role, current task, task status, last successful execution, generated revenue, received revenue, recorded costs, outstanding approvals, outstanding user actions and next action for every lane.
