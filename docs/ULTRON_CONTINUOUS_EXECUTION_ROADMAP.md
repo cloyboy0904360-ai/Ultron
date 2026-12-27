@@ -48,7 +48,7 @@ Current evidence:
 - Failure transition previously read state outside its write transaction and could overwrite a concurrent successful output. This was repaired on this branch using an atomic transaction and conditional update.
 - Failed tasks now receive bounded exponential retry delay (30 seconds, doubling to a 15-minute maximum) and are not redispatched before the delay expires.
 - Claimed tasks receive a five-minute lease; expired RUNNING tasks are atomically recovered to FAILED, audited and retried only after backoff.
-- CI verification for the latest repair commits is pending. Persistent production host, backup/restore and live multi-worker service remain NOT VERIFIED.
+- Latest head `5b89f6b9827d6a567ccec4293c04642e773bbcf8` passed CI lint, the full test suite, synthetic finance/publishing controls and repository policy validation (run `52088932952`). Security scanning is still running. Persistent production host, backup/restore and live multi-worker service remain NOT VERIFIED.
 
 ### 2. Shared AI inference and monthly budget
 
@@ -136,7 +136,7 @@ Current evidence:
 ## Current release status (2026-12-27)
 
 - Stage 0: PARTIAL — repository baseline and workflow checks inspected; production branch protection still requires verification.
-- Stage 1: IMPLEMENTED ON FEATURE BRANCH — atomic failure transition, retry backoff, five-minute leases and stale-lease recovery added; awaiting CI verification.
+- Stage 1: VERIFIED ON FEATURE BRANCH — atomic failure transition, retry backoff, five-minute leases and stale-lease recovery added; CI lint, full tests, safety dry-run and repository policy checks passed. Security scan remains pending; merge/release is not approved by this status.
 - Stage 2: BLOCKED — provider credit unit and authoritative monthly allowance semantics are not established.
 - Stage 3: BLOCKED — persistent production host, lease recovery and operational controls are not provisioned.
 - Stage 4: NOT VERIFIED — five-stream opportunity discovery/allocation and live continuous discovery evidence are outstanding.
