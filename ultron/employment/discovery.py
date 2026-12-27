@@ -286,8 +286,15 @@ def fetch_public_page(url: str) -> str:
         raise RuntimeError(f"public source returned HTTP {exc.code}") from None
 
 
-def discover_records(fetcher: Callable[[str], str] = fetch_public_page) -> list[dict[str, Any]]:
+def discover_records(
+    fetcher: Callable[[str], str] = fetch_public_page,
+    stats: dict[str, int] | None = None,
+) -> list[dict[str, Any]]:
     """Fetch a small bounded set of public search results and structured details."""
+    metrics = stats if stats is not None else {}
+    metrics.update({"search_pages_succeeded": 0, "job_links_found": 0,
+                    "detail_pages_fetched": 0, "job_postings_parsed": 0,
+                    "remote_records": 0})
     seen: set[str] = set()
     records: list[dict[str, Any]] = []
     successful_searches = 0
@@ -295,19 +302,26 @@ def discover_records(fetcher: Callable[[str], str] = fetch_public_page) -> list[
         try:
             search_html = fetcher(search_url)
             successful_searches += 1
+            metrics["search_pages_succeeded"] += 1
         except (OSError, RuntimeError, ValueError):
             continue
-        for detail_url in extract_job_links(search_html, search_url):
+        links = extract_job_links(search_html, search_url)
+        metrics["job_links_found"] += len(links)
+        for detail_url in links:
             if detail_url in seen:
                 continue
             seen.add(detail_url)
             try:
                 detail_html = fetcher(detail_url)
+                metrics["detail_pages_fetched"] += 1
             except (OSError, RuntimeError, ValueError):
                 continue
             record = parse_job_posting(detail_html, detail_url)
+            if record:
+                metrics["job_postings_parsed"] += 1
             if record and record["remote_status"] == "remote":
                 records.append(record)
+                metrics["remote_records"] += 1
     if successful_searches == 0:
         raise RuntimeError("all GOV.UK public search pages failed; discovery did not run")
     return records
@@ -364,10 +378,11 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=MAX_NEW_ISSUES)
     args = parser.parse_args()
     try:
-        records = discover_records()
+        metrics: dict[str, int] = {}
+        records = discover_records(stats=metrics)
         if args.dry_run:
             print(json.dumps({"status": "DRY_RUN", "source": SOURCE_NAME,
-                              "discovered": len(records),
+                              "discovered": len(records), **metrics,
                               "sample_titles": [item["title"] for item in records[:5]]}, ensure_ascii=False))
             return 0
         queue = GitHubQueue.from_environment()
@@ -376,7 +391,7 @@ def main() -> int:
         print(json.dumps({"status": "FAILED", "error": str(exc)[:500]}))
         return 1
     print(json.dumps({"status": "COMPLETED", "source": SOURCE_NAME,
-                      "discovered": len(records), **result}, ensure_ascii=False))
+                      "discovered": len(records), **metrics, **result}, ensure_ascii=False))
     return 0 if all(item.get("status") == "COMPLETED" for item in result["outcomes"]) else 1
 
 
