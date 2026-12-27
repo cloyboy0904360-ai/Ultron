@@ -1,5 +1,3 @@
-from datetime import UTC, datetime
-
 import pytest
 
 from ultron.employment.models import validate_opportunity_record
