@@ -1,4 +1,4 @@
-"""Idempotently seed ULTRON's three candidate revenue validation pipelines."""
+"""Idempotently seed ULTRON's five owner-approved income-stream pipelines."""
 from __future__ import annotations
 
 import argparse
@@ -41,7 +41,7 @@ def bootstrap(database: str | Path, config_path: str | Path = DEFAULT_CONFIG) ->
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Seed ULTRON's three revenue validation pipelines.")
+    parser = argparse.ArgumentParser(description="Seed ULTRON's five owner-approved income-stream pipelines.")
     parser.add_argument("--database", required=True, help="path on a persistent private host volume")
     parser.add_argument("--config", default=str(DEFAULT_CONFIG))
     args = parser.parse_args()
