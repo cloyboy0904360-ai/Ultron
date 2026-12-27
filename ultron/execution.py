@@ -707,6 +707,71 @@ class ExecutionLedger:
             )
         return self.get(task_id)
 
+    def health_check(self) -> dict[str, Any]:
+        """Return a read-only health summary without recovering or claiming tasks."""
+        now = time.time()
+        with self._connect() as connection:
+            integrity_rows = connection.execute("PRAGMA integrity_check").fetchall()
+            integrity = [row[0] for row in integrity_rows]
+            foreign_key_errors = connection.execute(
+                "PRAGMA foreign_key_check"
+            ).fetchall()
+            task_counts = {
+                row["status"]: row["count"]
+                for row in connection.execute(
+                    "SELECT status,COUNT(*) AS count FROM tasks GROUP BY status"
+                ).fetchall()
+            }
+            pipeline_counts = {
+                row["status"]: row["count"]
+                for row in connection.execute(
+                    "SELECT status,COUNT(*) AS count FROM pipelines GROUP BY status"
+                ).fetchall()
+            }
+            expired_leases = connection.execute(
+                "SELECT COUNT(*) FROM tasks WHERE status='RUNNING' "
+                "AND lease_expires_at IS NOT NULL AND lease_expires_at<=?",
+                (now,),
+            ).fetchone()[0]
+            exhausted_tasks = connection.execute(
+                "SELECT COUNT(*) FROM tasks WHERE status='FAILED' "
+                "AND attempts>=max_attempts"
+            ).fetchone()[0]
+
+        approval_configured = len(
+            os.environ.get("ULTRON_APPROVAL_HMAC_SECRET", "").encode()
+        ) >= 32
+        auditor_configured = len(
+            os.environ.get("ULTRON_AUDITOR_HMAC_SECRET", "").encode()
+        ) >= 32
+        issues: list[str] = []
+        if integrity != ["ok"]:
+            issues.append("sqlite_integrity_check_failed")
+        if foreign_key_errors:
+            issues.append("sqlite_foreign_key_check_failed")
+        if expired_leases:
+            issues.append("expired_leases_present")
+        if exhausted_tasks:
+            issues.append("retry_budget_exhausted")
+        if not approval_configured:
+            issues.append("owner_approval_service_not_configured")
+        if not auditor_configured:
+            issues.append("auditor_service_not_configured")
+
+        return {
+            "status": "HEALTHY" if not issues else "DEGRADED",
+            "issues": issues,
+            "integrity_check": integrity,
+            "foreign_key_violations": len(foreign_key_errors),
+            "task_counts": task_counts,
+            "pipeline_counts": pipeline_counts,
+            "expired_leases": expired_leases,
+            "exhausted_tasks": exhausted_tasks,
+            "approval_service_configured": approval_configured,
+            "auditor_service_configured": auditor_configured,
+            "checked_at": now,
+        }
+
     def events(self, task_id: str) -> list[dict[str, Any]]:
         with self._connect() as connection:
             rows = connection.execute(
