@@ -630,3 +630,52 @@ def test_worker_requires_approved_contract_before_delivery(monkeypatch):
     assert completed["status"] == "COMPLETED"
     assert queue.issue_status == "verified"
     assert any('"event":"approval.consumed"' in item["body"] for item in queue._comments)
+
+
+def test_nova_worker_screens_public_opportunity_and_updates_dashboard():
+    queue = FakeQueue(issue={
+        "number": 42,
+        "state": "open",
+        "author_association": "OWNER",
+        "body": FENCE + "ultron-task\\n" + json.dumps({
+            "operation": "screen_employment_opportunity",
+            "input": {"record": {
+                "opportunity_id": "job-uk-smoke-001",
+                "source_url": "https://careers.example.org/jobs/uk-smoke-001",
+                "captured_at": "2026-12-27T15:00:00+00:00",
+                "platform": "Employer careers",
+                "employer": "Example Employer",
+                "title": "Remote Content Reviewer",
+                "description": "Review and classify written content.",
+                "eligibility": "Applicants based in the United Kingdom",
+                "remote_status": "remote",
+                "device_requirements": "Smartphone and browser",
+                "pay_currency": "GBP",
+                "pay_min_minor": 1200,
+                "pay_max_minor": 1800,
+                "pay_basis": "hour",
+                "payout_timing": "Weekly",
+                "deadline": "2027-01-15",
+                "evidence_excerpt": "Remote role; UK applicants may apply.",
+                "verification_status": "VERIFIED",
+                "risk_flags": [],
+            }},
+        }) + "\\n" + FENCE,
+        "labels": [{"name": "agent:nova"}, {"name": "status:ready"}],
+    })
+
+    result = AgentWorker("REVENUE", queue).run_once(
+        dry_run=False, issue_number=42
+    )
+
+    assert result["status"] == "COMPLETED"
+    assert result["operation"] == "screen_employment_opportunity"
+    assert queue.issue_status == "verified"
+    evidence = next(
+        item["body"] for item in queue._comments
+        if "ULTRON_RESULT" in item["body"]
+    )
+    assert '"screening_status": "QUALIFIED"' in evidence
+    assert '"external_actions_performed": false' in evidence
+    assert '"application_submitted": false' in evidence
+    assert '"employer_contacted": false' in evidence
