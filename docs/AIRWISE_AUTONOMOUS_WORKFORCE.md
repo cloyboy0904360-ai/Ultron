@@ -39,6 +39,10 @@ Every registered specialist agent receives three persistent departments:
 ## Registered agents
 Apply the three departments to every agent profile in `config/ultron2/operating_system.json`, including PM, NOVA, SALES, FINANCE, OPS, FORGE, GUARDIAN and PIXEL/SEO. Department work must be individually queued, leased, persisted, retried safely and independently evidenced. A department is not an independent LLM unless an actual model runtime exists and passes a zero-cost check.
 
+## Schedule activation gate
+
+The 27-lane department schedule is deliberately disabled unless the repository variable `ULTRON_DEPARTMENT_SCHEDULE_ENABLED` is explicitly set to `true`. Keep it unset while the department handler produces only static plans, AI execution is disabled, or independent verification is not operational. A plan-only result must remain `NOT_VERIFIED` and the worker must leave its issue blocked; it must never be reported as completed or verified. Enable the schedule only after the no-cost execution path produces substantive outputs, independent evidence verification is available, and the first controlled cycle passes review.
+
 ## Fifteen-minute operating cycle
 1. ULTRON CORE checks campaign status, queue leases, last run, platform restrictions and available free execution budget.
 2. Each agent's Marketing, Research and Development queues run independently where dependencies permit.
