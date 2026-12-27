@@ -3,6 +3,7 @@ name: ULTRON Four-Agent Runtime
 on:
   schedule:
     - cron: "*/15 * * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
   issues:
     types: [labeled]
@@ -67,6 +68,29 @@ jobs:
             *) echo "Unsupported agent label"; exit 1 ;;
           esac
           python -m ultron.worker --agent "$agent" --issue-number "$ULTRON_ISSUE_NUMBER" --execute
+
+  nova_public_discovery:
+    if: github.event_name == 'schedule' && github.event.schedule == '17 */6 * * *'
+    name: NOVA free UK public vacancy discovery
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: ultron-nova-public-discovery
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Discover public vacancies and update the dashboard
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ULTRON_OWNER_GITHUB_LOGIN: ${{ vars.ULTRON_OWNER_GITHUB_LOGIN || github.repository_owner }}
+          ULTRON_HEARTBEAT_ENABLED: 'false'
+        run: python -m ultron.employment.discovery --execute --limit 5
 
   scheduled_workers:
     if: github.event_name != 'issues'
