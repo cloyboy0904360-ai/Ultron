@@ -607,15 +607,16 @@ def main() -> int:
     modes.add_argument("--execute", action="store_true", help="create dashboard issues and screen them")
     modes.add_argument("--dry-run", action="store_true", help="fetch public listings without creating issues")
     parser.add_argument("--limit", type=int, default=MAX_NEW_ISSUES)
+    parser.add_argument("--require-results", action="store_true", help="fail a dry-run smoke test if no remote records are found")
     args = parser.parse_args()
     try:
         metrics: dict[str, Any] = {}
         records = discover_records(stats=metrics)
         if args.dry_run:
-            print(json.dumps({"status": "DRY_RUN", "source": "GOV.UK Find a job + DevITjobs UK public feed",
+            print(json.dumps({"status": "DRY_RUN" if records else "NO_RESULTS", "source": "GOV.UK Find a job + DevITjobs UK public feed",
                               "discovered": len(records), **metrics,
                               "sample_titles": [item["title"] for item in records[:5]]}, ensure_ascii=False))
-            return 0
+            return 1 if args.require_results and not records else 0
         queue = GitHubQueue.from_environment()
         result = queue_and_screen(records, queue, limit=args.limit)
     except (OSError, RuntimeError, ValueError, PermissionError) as exc:
