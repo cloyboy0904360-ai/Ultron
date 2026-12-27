@@ -105,6 +105,39 @@ def test_ai_output_is_not_verified_until_auditor_checks_evidence(tmp_path):
     )
 
 
+
+def test_auditor_signature_is_required_and_bound_to_exact_evidence(tmp_path, monkeypatch):
+    ledger, layer = make_layer(tmp_path)
+    task = ledger.submit("nova", "Research a bounded opportunity")
+    layer.run_ai(
+        task.task_id,
+        provider=lambda worker, profile, prompt: {"summary": "Candidate prepared"},
+    )
+    evidence = {"source": "https://example.org/official"}
+    secret = "separate-trusted-auditor-signing-secret-32-bytes"
+
+    monkeypatch.delenv("ULTRON_AUDITOR_HMAC_SECRET", raising=False)
+    with pytest.raises(RuntimeError, match="auditor signing secret"):
+        ledger.verify(
+            task.task_id, "auditor", evidence,
+            signature=auditor_signature(task.task_id, evidence, secret),
+        )
+
+    monkeypatch.setenv("ULTRON_AUDITOR_HMAC_SECRET", secret)
+    altered_evidence = {"source": "https://example.org/altered"}
+    with pytest.raises(PermissionError, match="signature is invalid"):
+        ledger.verify(
+            task.task_id, "auditor", altered_evidence,
+            signature=auditor_signature(task.task_id, evidence, secret),
+        )
+
+    verified = ledger.verify(
+        task.task_id, "auditor", evidence,
+        signature=auditor_signature(task.task_id, evidence, secret),
+    )
+    assert verified.status == "VERIFIED"
+
+
 def test_retries_are_bounded_backed_off_and_audited(tmp_path, monkeypatch):
     from ultron import execution
 
