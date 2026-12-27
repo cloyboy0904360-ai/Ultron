@@ -288,7 +288,7 @@ These are conservative estimates of repository-level implementation and verifica
 | Workstream / repository | Estimated progress | Evidence and remaining gate |
 |---|---:|---|
 | AIRWISE workforce scheduling | 85% | 27-lane schedule integrated into PR #171 feature branch; all integrated-head CI, approval-control, CLI, lint/test and security runs passed. PR #171 remains draft and unmerged to main. |
-| ULTRON- workforce/API foundation | 60% | Fail-closed auth fix and workforce integration merged to main. PR #6 pre-merge CI passed full tests, pip-audit, Compose, Docker build and persistence smoke test. Post-merge CI is pending. No production deployment or external credentials. |
+| ULTRON- workforce/API foundation | 60% | Fail-closed auth fix and workforce integration merged to main. PR #6 pre-merge CI passed full tests, pip-audit, Compose, Docker build and persistence smoke test. Post-merge CI passed on main. No production deployment or external credentials. |
 | Ultron-2 executor | 40% | Fail-closed execution and generic external-action approval protections implemented with regression tests. CI fails before steps with runner ID 0; tests NOT VERIFIED. |
 | CortexPrism-Cloud | 35% | Read-only gateway boundary tests added; security architecture and fixed allowlist reviewed. CI fails before steps with runner ID 0; OAuth, host and runtime remain NOT VERIFIED. |
 | OneMaster-MCP | 45% | Atomic approval decisions and 1 MiB MCP request cap implemented with regression tests. CI fails before steps with runner ID 0; OAuth and live marketplace adapters remain unimplemented. |
