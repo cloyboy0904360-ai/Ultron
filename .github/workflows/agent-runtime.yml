@@ -89,6 +89,38 @@ jobs:
           ULTRON_HEARTBEAT_ENABLED: 'false'
         run: python -m ultron.employment.discovery --execute --limit 5
 
+  department_workers:
+    if: github.event_name == 'schedule' && github.event.schedule == '*/15 * * * *'
+    name: ${{ matrix.profile }} / ${{ matrix.department }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix:
+        profile: [nova, forge, sales, ops, finance, pixel, pm, guardian, seo]
+        department: [marketing, research, development]
+    concurrency:
+      group: ultron-department-${{ matrix.profile }}-${{ matrix.department }}
+      cancel-in-progress: false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run one bounded specialist department task
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ULTRON_AI_ENABLED: 'false'
+          ULTRON_HEARTBEAT_ENABLED: 'false'
+          ULTRON_OWNER_GITHUB_LOGIN: ${{ vars.ULTRON_OWNER_GITHUB_LOGIN || github.repository_owner }}
+          ULTRON_PROFILE: ${{ matrix.profile }}
+          ULTRON_DEPARTMENT: ${{ matrix.department }}
+        run: python -m ultron.department_lanes --profile "$ULTRON_PROFILE" --department "$ULTRON_DEPARTMENT" --execute
+
   scheduled_workers:
     if: github.event_name != 'issues' && github.event.schedule != '17 */6 * * *'
     name: ${{ matrix.agent }} core agent
