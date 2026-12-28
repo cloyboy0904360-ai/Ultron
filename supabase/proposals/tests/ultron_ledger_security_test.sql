@@ -1,4 +1,5 @@
 -- PROPOSAL ONLY: pgTAP security and synthetic-data test.
+CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 -- Run only against a disposable local Supabase/Postgres test database after the
 -- proposal migration is applied there. This file is not wired to production.
 BEGIN;
