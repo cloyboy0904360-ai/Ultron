@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - main
+      - main-production
+      - 'integration/**'
       - 'feature/**'
 
 permissions:
