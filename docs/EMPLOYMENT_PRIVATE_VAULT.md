@@ -44,3 +44,23 @@ The SQLite ledger and this vault must not run as production databases on ephemer
 ## Review and activation
 
 PR #184 remains a draft. Independent review must be performed by a separate reviewer with repository access; the connected secondary GitHub identity is read-only and belongs to the same owner, so it is not represented as an independent reviewer. Do not merge or activate this code until an independent review, current-head CI, security checks and all private-host gates pass.
+
+## Candidate persistent service — Cloudflare Workers Free + D1
+
+Official Cloudflare documentation currently lists a $0 Workers Free tier with 100,000 Worker requests per day, and D1 Free allowances of 5 million rows read per day, 100,000 rows written per day and 5 GB total storage. Workers Free also lists up to five Cron Triggers per account. Cron Triggers provide scheduled execution; D1 provides persistent SQL state. A six-hour scheduler is within the documented free-tier request cadence and is a better fit than trying to keep a GitHub Actions runner alive.
+
+This is a **candidate, not an approved or verified deployment**:
+- Cloudflare account identity, plan, existing Workers/Cron Trigger usage, D1 quota consumption, billing configuration and access have not been inspected.
+- No Cloudflare provisioning connector is available in this session.
+- No Worker, D1 database, secret or Cron Trigger has been created.
+- The service must remain on the Free plan, with hard quota guards and no automatic paid upgrade/fallback.
+- A production design still needs authenticated API boundaries, owner-approval and AUDITOR secrets kept separate, GitHub worker dispatch credentials, encrypted application payloads, health monitoring and tested backup/restore.
+- If the account already uses all five free Cron Triggers, or any required feature prompts for a paid plan, stop and keep the service BLOCKED.
+
+Official limits are documented at:
+- https://developers.cloudflare.com/workers/platform/pricing/
+- https://developers.cloudflare.com/d1/platform/pricing/
+- https://developers.cloudflare.com/workers/platform/limits/
+- https://developers.cloudflare.com/workers/configuration/cron-triggers/
+
+The free quotas are account-level limits, not a guarantee that this user's existing account has unused capacity. Verify account usage before provisioning.
