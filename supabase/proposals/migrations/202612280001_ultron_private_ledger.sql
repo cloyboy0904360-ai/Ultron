@@ -143,4 +143,210 @@ GRANT SELECT, INSERT ON ultron_private.approval_receipts TO service_role;
 GRANT SELECT, INSERT ON ultron_private.approval_consumptions TO service_role;
 GRANT SELECT, INSERT ON ultron_private.auditor_verifications TO service_role;
 
+
+-- Transactional runtime API. Raw lease tokens are never persisted.
+CREATE OR REPLACE FUNCTION ultron_private.claim_task(
+  p_runtime_owner text,
+  p_lease_token text,
+  p_lease_seconds integer
+) RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, ultron_private
+AS $
+DECLARE
+  v_task_id uuid;
+  v_lease_seconds integer;
+BEGIN
+  IF p_runtime_owner NOT IN ('REVENUE', 'COMMERCE', 'OPERATIONS', 'FINANCE_CONTROL')
+     OR p_lease_token !~ '^[0-9a-f]{64}
+     OR p_lease_seconds IS NULL THEN
+    RETURN NULL;
+  END IF;
+
+  v_lease_seconds := LEAST(900, GREATEST(30, p_lease_seconds));
+
+  WITH candidate AS (
+    SELECT t.task_id
+    FROM ultron_private.tasks AS t
+    WHERE t.status = 'READY'
+      AND t.runtime_owner = p_runtime_owner
+      AND t.attempts < t.max_attempts
+      AND t.next_attempt_at <= pg_catalog.now()
+    ORDER BY t.created_at, t.task_id
+    FOR UPDATE SKIP LOCKED
+    LIMIT 1
+  )
+  UPDATE ultron_private.tasks AS t
+  SET status = 'RUNNING',
+      attempts = t.attempts + 1,
+      lease_expires_at = pg_catalog.now()
+        + pg_catalog.make_interval(secs => v_lease_seconds),
+      lease_token_hash = pg_catalog.encode(
+        pg_catalog.sha256(pg_catalog.convert_to(p_lease_token, 'UTF8')), 'hex'
+      ),
+      updated_at = pg_catalog.now()
+  FROM candidate AS c
+  WHERE t.task_id = c.task_id
+  RETURNING t.task_id INTO v_task_id;
+
+  IF v_task_id IS NOT NULL THEN
+    INSERT INTO ultron_private.task_events(task_id, event_type, actor, details)
+    VALUES (v_task_id, 'TASK_CLAIMED', p_runtime_owner,
+            pg_catalog.jsonb_build_object('attempt', (
+              SELECT attempts FROM ultron_private.tasks WHERE task_id = v_task_id
+            )));
+  END IF;
+  RETURN v_task_id;
+END;
+$;
+
+CREATE OR REPLACE FUNCTION ultron_private.complete_task(
+  p_task_id uuid,
+  p_runtime_owner text,
+  p_lease_token text,
+  p_output_ciphertext bytea
+) RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, ultron_private
+AS $
+BEGIN
+  IF p_task_id IS NULL OR p_runtime_owner NOT IN
+       ('REVENUE', 'COMMERCE', 'OPERATIONS', 'FINANCE_CONTROL')
+     OR p_lease_token !~ '^[0-9a-f]{64}
+     OR p_output_ciphertext IS NULL OR pg_catalog.octet_length(p_output_ciphertext) = 0 THEN
+    RETURN false;
+  END IF;
+
+  UPDATE ultron_private.tasks
+  SET output_ciphertext = p_output_ciphertext,
+      status = 'NOT_VERIFIED',
+      lease_expires_at = NULL,
+      lease_token_hash = NULL,
+      updated_at = pg_catalog.now()
+  WHERE task_id = p_task_id
+    AND runtime_owner = p_runtime_owner
+    AND status = 'RUNNING'
+    AND lease_expires_at > pg_catalog.now()
+    AND lease_token_hash = pg_catalog.encode(
+      pg_catalog.sha256(pg_catalog.convert_to(p_lease_token, 'UTF8')), 'hex'
+    );
+
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+
+  INSERT INTO ultron_private.task_events(task_id, event_type, actor, details)
+  VALUES (p_task_id, 'WORKER_OUTPUT_RECORDED', p_runtime_owner,
+          pg_catalog.jsonb_build_object('verification_required', true));
+  RETURN true;
+END;
+$;
+
+CREATE OR REPLACE FUNCTION ultron_private.fail_task(
+  p_task_id uuid,
+  p_runtime_owner text,
+  p_lease_token text,
+  p_error_code text
+) RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, ultron_private
+AS $
+DECLARE
+  v_attempts integer;
+  v_max_attempts integer;
+  v_new_status text;
+  v_delay_seconds integer;
+BEGIN
+  IF p_task_id IS NULL OR p_runtime_owner NOT IN
+       ('REVENUE', 'COMMERCE', 'OPERATIONS', 'FINANCE_CONTROL')
+     OR p_lease_token !~ '^[0-9a-f]{64}
+     OR p_error_code IS NULL OR p_error_code !~ '^[a-z0-9_]{1,64} THEN
+    RETURN false;
+  END IF;
+
+  UPDATE ultron_private.tasks
+  SET status = CASE WHEN attempts >= max_attempts THEN 'FAILED' ELSE 'READY' END,
+      next_attempt_at = pg_catalog.now()
+        + pg_catalog.make_interval(secs =>
+            LEAST(3600, 30 * (2 ^ LEAST(GREATEST(attempts - 1, 0), 7))::integer)
+          ),
+      lease_expires_at = NULL,
+      lease_token_hash = NULL,
+      updated_at = pg_catalog.now()
+  WHERE task_id = p_task_id
+    AND runtime_owner = p_runtime_owner
+    AND status = 'RUNNING'
+    AND lease_expires_at > pg_catalog.now()
+    AND lease_token_hash = pg_catalog.encode(
+      pg_catalog.sha256(pg_catalog.convert_to(p_lease_token, 'UTF8')), 'hex'
+    )
+  RETURNING attempts, max_attempts, status INTO v_attempts, v_max_attempts, v_new_status;
+
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+
+  v_delay_seconds := LEAST(3600, 30 * (2 ^ LEAST(GREATEST(v_attempts - 1, 0), 7))::integer);
+  INSERT INTO ultron_private.task_events(task_id, event_type, actor, details)
+  VALUES (p_task_id, 'TASK_FAILED', p_runtime_owner,
+          pg_catalog.jsonb_build_object(
+            'error_code', p_error_code,
+            'retry_scheduled', v_new_status = 'READY',
+            'retry_delay_seconds', v_delay_seconds
+          ));
+  RETURN true;
+END;
+$;
+
+CREATE OR REPLACE FUNCTION ultron_private.recover_expired_leases()
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, ultron_private
+AS $
+DECLARE
+  v_count integer;
+BEGIN
+  WITH expired AS (
+    UPDATE ultron_private.tasks AS t
+    SET status = CASE WHEN t.attempts >= t.max_attempts THEN 'FAILED' ELSE 'READY' END,
+        next_attempt_at = pg_catalog.now()
+          + pg_catalog.make_interval(secs =>
+              LEAST(3600, 30 * (2 ^ LEAST(GREATEST(t.attempts - 1, 0), 7))::integer)
+            ),
+        lease_expires_at = NULL,
+        lease_token_hash = NULL,
+        updated_at = pg_catalog.now()
+    WHERE t.status = 'RUNNING'
+      AND t.lease_expires_at <= pg_catalog.now()
+    RETURNING t.task_id, t.status
+  ),
+  events AS (
+    INSERT INTO ultron_private.task_events(task_id, event_type, actor, details)
+    SELECT e.task_id, 'LEASE_EXPIRED', 'LEASE_RECOVERY',
+           pg_catalog.jsonb_build_object('new_status', e.status)
+    FROM expired AS e
+    RETURNING event_id
+  )
+  SELECT pg_catalog.count(*)::integer INTO v_count FROM expired;
+  RETURN v_count;
+END;
+$;
+
+REVOKE ALL ON FUNCTION ultron_private.claim_task(text, text, integer)
+  FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION ultron_private.complete_task(uuid, text, text, bytea)
+  FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION ultron_private.fail_task(uuid, text, text, text)
+  FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION ultron_private.recover_expired_leases()
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION ultron_private.claim_task(text, text, integer) TO service_role;
+GRANT EXECUTE ON FUNCTION ultron_private.complete_task(uuid, text, text, bytea) TO service_role;
+GRANT EXECUTE ON FUNCTION ultron_private.fail_task(uuid, text, text, text) TO service_role;
+GRANT EXECUTE ON FUNCTION ultron_private.recover_expired_leases() TO service_role;
+
 COMMIT;
