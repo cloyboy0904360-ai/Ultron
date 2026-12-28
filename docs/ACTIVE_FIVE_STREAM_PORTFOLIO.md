@@ -1,100 +1,78 @@
-# ULTRON — Active Five-Stream Portfolio Control
+# Active Five-Stream Portfolio
 
-**Snapshot:** 26 December 2026, 17:12 UTC  
-**Canonical controller:** `cloyboy0904360-ai/Ultron`  
-**Portfolio scope:** Five user-approved operating workstreams. This document is the current mission overlay; it does not silently rewrite the legacy six-lane schema in `config/ultron2/operating_system.json`.
+**Snapshot:** 2026-12-28  
+**Scope owner:** Repository owner  
+**Operating constraint:** £0 upfront; free tiers only; no purchases, subscriptions, paid credits, pre-funding or plan upgrades without explicit approval.
 
-## 1. Executive control status
+This document is the active mission scope. Only the five streams below are in scope. Any legacy business, product or integration not listed here is excluded unless the owner explicitly reactivates it.
 
-**Stage 1: PARTIALLY COMPLETE — CONTROL PLANE EXISTS; PORTFOLIO ALIGNMENT AND CONNECTOR READINESS REMAIN BLOCKED.**
+## Portfolio scorecard
 
-The GitHub-first command structure, four bounded worker roles, issue-based task queue, status vocabulary, completion gates, financial controls and audit trail already exist. The five current workstreams are mapped below.
+| Stream | Offer / objective | Current status | Evidence required to advance |
+|---|---|---|---|
+| AIRWISE UK | Shark NeverChange5 affiliate promotion | BLOCKED / NOT VERIFIED | Current TikTok Shop price and commission; settlement evidence; correct brand/channel connection; approved content and compliant disclosure |
+| Trucks AI | AI and the future of UK trucking content | NOT STARTED / NOT VERIFIED | First finished video, verified YouTube connection, approved title/description and first published upload |
+| AIRWISE Agency | SME missed-enquiry, quote-follow-up and workflow automation services | NOT VALIDATED | One clear offer, working demo, qualified buyer conversations, accepted pilot and collected payment |
+| BuilderFlow AI | Construction-business workflow automation | NOT STARTED / NOT VERIFIED | One narrow working demo, target customer validation, approved pilot and collected payment |
+| Remote employment | Remote roles and paid research opportunities | RESEARCH ONLY / NOT VERIFIED | Verified eligibility, application evidence, interview/contract and settled payout |
 
-The four core workers are deterministic Python handlers executed through GitHub Actions. They are not independent LLM agents, and the runtime is not an always-on 24/7 controller. AI-provider execution is disabled by default. Do not describe role profiles as independently autonomous until each passes its own acceptance tests.
+## Revenue recognition
 
-## 2. The five active income workstreams
+A research result, generated video, GitHub commit, successful workflow run, job listing or draft proposal is not revenue. Revenue is counted only when a customer/employer/platform payout is independently evidenced and reconciled in the finance ledger.
 
-| # | Workstream | Primary role | Supporting roles | Current status | Stage 1 operating assignment |
-|---|---|---|---|---|---|
-| 1 | AIRWISE UK — Shark NeverChange5 affiliate | PIXEL / SEO | NOVA, OPS, FINANCE, GUARDIAN | NOT VERIFIED | Maintain the approved Shark offer, verify product/commission/attribution, prepare compliant content, track clicks and cleared commissions. Use only brand-confirmed channels. |
-| 2 | Trucks AI — AI and the future of UK trucking | PIXEL / SEO | NOVA, OPS, FINANCE, GUARDIAN | NOT VERIFIED | Build original, fact-checked documentary explainers and Shorts; verify the correct channel, upload permission, rights and monetisation eligibility before publishing or claiming revenue. |
-| 3 | AIRWISE Agency — SME digital visibility and AI services | NOVA | SALES, FORGE, OPS, FINANCE, GUARDIAN | NOT STARTED | Prepare one demonstrable website visibility/sales-path audit, a defined service scope and evidence-backed UK SME prospect research. No prospect contact without the required approval. |
-| 4 | BuilderFlow AI — construction-business workflows | NOVA | FORGE, SALES, OPS, FINANCE, GUARDIAN | NOT STARTED | Prepare one working construction workflow demonstration, document the problem solved, delivery boundaries and commercial terms. No client contact, contract or deployment without approval. |
-| 5 | Remote online employment | NOVA | SALES, FINANCE, GUARDIAN | NOT STARTED | Research suitable remote roles, check eligibility and prepare tailored application material. Track applications and responses. No fabricated experience or submission/attestation without the required personal approval. |
+The repository finance ledger currently contains no independently reconciled settled revenue. Any owner-reported sale or commission remains unverified until a platform settlement/payout record is reconciled.
 
-### Revenue recognition
+## Stream-specific controls
 
-The central finance ledger currently records **£0 cleared receipts and £0 recorded spend**. A previously user-reported affiliate sale/commission is not counted as cleared revenue until supported by a provider statement and settlement reference. Forecasts, clicks, views, pending commissions, proposals and job applications are not received income.
+### AIRWISE UK
+- Keep the Shark NeverChange5 listing as the single active product focus.
+- Recheck the live TikTok Shop price, commission and exact product model immediately before publishing.
+- Do not reuse old product-model claims, links or captions without matching them to the current listing.
+- Use only the approved AIRWISE brand identity and owner-authorized social accounts.
+- Require a compliant affiliate disclosure, accurate product claims, clear CTA and verified product destination.
+- Do not activate high-frequency scheduling until the correct accounts, content quality and reporting path are verified.
 
-## 3. Role and authority map
+### Trucks AI
+- Keep the channel focused on AI and the future of UK trucking.
+- A channel existing is not evidence of a publishing pipeline.
+- Require an approved video, title, description, disclosure where relevant, and verified YouTube upload route before publishing.
 
-ULTRON CORE is the central coordinator and approval gate. The four worker roles are:
+### AIRWISE Agency
+- Separate B2B agency prospects from research-panel and gig-work opportunities.
+- Validate the missed-enquiry/quote-follow-up offer with real target businesses before outreach or commitments.
+- Track qualification, contact, proposal, pilot, delivery, invoice and payment as separate evidenced stages.
 
-- **REVENUE:** NOVA and SALES capabilities — opportunity research, qualification, factual offer preparation and draft communications.
-- **COMMERCE:** PIXEL / SEO and product capabilities — content preparation, product/affiliate checks, claims and channel metadata.
-- **OPERATIONS:** PM, OPS and FORGE capabilities — sequencing, technical work, workflow readiness, evidence capture and recovery preparation.
-- **FINANCE_CONTROL:** FINANCE and GUARDIAN capabilities — calculations, ledger reconciliation, policy checks, risk flags and approval escalation.
+### BuilderFlow AI
+- Keep the construction-workflow offer separate from AIRWISE Agency.
+- Start with one demonstrable workflow and one defined customer segment.
+- No customer, pilot or revenue status may be claimed without evidence.
 
-These are capability mappings, not eight separate autonomous agents. Existing worker execution is bounded and allowlisted. Workers cannot independently publish, send customer messages, sign contracts, spend, transfer, refund, deploy or change connected accounts.
+### Remote employment
+- Separate employment vacancies from paid research panels, user testing and gig tasks.
+- Verify employer, pay basis, closing date, eligibility and professional-registration requirements from the source.
+- Do not submit applications or disclose personal information without owner approval.
+- Record completed work and settled payouts separately from advertised pay.
 
-## 4. Canonical command structure
+## Shared operating model
 
-1. GitHub repository `cloyboy0904360-ai/Ultron` is the canonical source of instructions, work orders, task status and evidence.
-2. GitHub Issues are the task queue. Every executable task requires an authorised author, exactly one mapped agent label, `status:ready`, a valid `ultron-task` contract and an allowlisted operation.
-3. Lifecycle: `READY → RUNNING → VERIFIED`; missing evidence or permissions must remain `BLOCKED`, `AWAITING_APPROVAL` or `NOT_VERIFIED`.
-4. Completion gates: `CORRECT → COMPLETE → CONNECTED → WORKING → LIVE → MEASURED → EVIDENCE CAPTURED`.
-5. Slack is for internal alerts and coordination only. GitHub remains the system of record.
-6. Every stream reports its owner, assigned role, current task, status, dependencies, evidence, approvals, revenue generated, revenue received, costs and next action.
+- ULTRON CORE coordinates four bounded workers: REVENUE, COMMERCE, OPERATIONS and FINANCE_CONTROL.
+- Runtime routing is defined by `.github/workflows/agent-runtime.yml`; `agent:ops` maps to OPERATIONS.
+- The scheduled heartbeat is currently disabled. The latest inspected scheduled run had four IDLE workers and processed zero tasks. Do not describe the five streams as autonomously operated.
+- No live LLM provider/model and usage evidence are verified. The 7,000-credit provider/measurement remains unresolved.
+- The durable execution ledger, shared protocol and employment vault remain draft changes pending independent review and integration.
+- No production Supabase migration has been applied.
+- Publishing, external outreach, applications, spending, payments, contracts, account connections and sensitive disclosures remain behind explicit approval gates.
 
-## 5. Live connector and repository audit
+## Stage gates
 
-Observed read-only on 26 December 2026:
+Each stream progresses independently through:
 
-| System | Observed state | Operational decision |
-|---|---|---|
-| GitHub — canonical `Ultron` | Connected account has repository access. Main CI and Security workflows passed at 16:53 UTC; latest Revenue Opportunity Lab, Market Intelligence and GTM report runs also succeeded. | **VERIFIED** for repository control and CI only; not commercial production. |
-| Slack | Active connection. Workspace is named `Recoveyshop`; `#command-centre` and `#approvals` exist. The command-centre contains the AIRWISE preparation/approval-gate handover. | **CONNECTED / INTERNAL USE**. Keep customer communications out of agent authority. |
-| Composio | The Composio management connection and Slack/Make toolkit connections report ACTIVE. Multiple Make account aliases exist. | **CONNECTED, NOT END-TO-END VERIFIED**. Use only the intended account and verified tool scopes. |
-| Make — ULTRON heartbeat `9162767` | Scenario is active. Recent recorded runs are successful, but the latest returned run history is 23 December; each observed run used 3 credits. Its modules have no third-party app connection entries. | **ACTIVE BUT NOT VERIFIED AS THE REQUIRED COMMAND BUS**. This conflicts with the GitHub runtime documentation, which says heartbeat delivery is disabled. Do not deactivate or modify without the required approval. |
-| Make — single-mission command `9203342` | Scenario is active and was edited 25 December. It has a webhook, datastore and OpenAI module, but no recorded executions and no connected app entries. | **NOT VERIFIED**. Do not call it operational or run it until its configuration, cost/credit behaviour and output are checked. |
-| Buffer | Connected organization is `My organization`; API credit balance is zero. Six channels are visible, including TikTok `briancloy8` (locked), Instagram `cloy.brian`, legacy Scottish recovery Facebook and Google Business profiles, LinkedIn and X. | **BLOCKED FOR AIRWISE**. Channels are not confirmed AIRWISE UK brand assets; do not publish or spend credits. |
-| Metricool | One brand is present: `Scottish recovery shop`, with legacy/personal social profiles. | **BLOCKED FOR AIRWISE**. Do not route AIRWISE posts through this brand. |
-| YouTube | The existing audit records read access to the Trucks AI channel, but upload permission is not verified. | **READ-ONLY / NOT VERIFIED FOR PUBLISHING**. |
-| `Ultron-2` repository | Numerous Actions workflows failed on 26 December before useful execution; PR #15 proposes a fail-closed repair but its CI is blocked by runner allocation. | **BLOCKED**. Do not use as an execution controller until runner and test evidence pass. |
-| `ULTRON-` repository | Its free-revenue research workflow has recent successful runs. PR #4 remains open; its own description says production handlers and deployment are unverified. | **AUXILIARY / NOT PRODUCTION**. Do not treat it as the canonical controller. |
+`RESEARCH → VALIDATE → BUILD → TEST → APPROVE → LAUNCH → GET PAID → STABILISE → AUTOMATE`
 
-### Important connector discrepancy
+Do not skip a stage. Do not mark a stage complete without evidence. A blocker in one stream must not be hidden by a successful run in another stream.
 
-The Make heartbeat scenario is active even though the canonical GitHub runtime documentation says heartbeat delivery is disabled. The single-mission command scenario is also active but has no run evidence. This discrepancy is recorded for controlled reconciliation; no scenario was changed during this audit.
+## Current next priorities
 
-## 6. Legacy scope and exclusions
-
-The canonical JSON registry and dashboard still contain six earlier opportunity lanes: Shark affiliate, SME digital services, business turnaround partnerships, digital-asset recovery, digital products/licensing and multi-channel e-commerce. The current five-stream mission above supersedes those lanes as the active portfolio for this operating phase.
-
-Do not reactivate Scottish Pride, Scottish recovery, Shopify, Tiny Harbour, old eBay/Etsy missions, or unrelated legacy campaigns. Keep digital-asset recovery, generic e-commerce and other superseded opportunities outside the active queue unless the owner explicitly reopens them.
-
-The six-lane JSON schema is currently enforced by `scripts/validate_ultron2_registry.py` and its tests. A future registry migration must update the schema validator, tests, dashboard and all dependent documentation together; do not simply delete lanes or weaken validation.
-
-## 7. Financial and approval controls
-
-- Zero upfront spend. No borrowing, personal-fund expenditure, paid subscriptions or paid credits.
-- No external customer contact, job application submission, contract, legal attestation, identity verification, account change, publishing on an unverified brand account, production deployment or irreversible change without the applicable approval.
-- Routine publishing authority applies only to the correct, verified, approved AIRWISE UK accounts and compliant content. Current Buffer/Metricool brand mismatches mean those routes remain blocked.
-- Revenue is recognised only after a cleared receipt with a provider reference.
-- Reinvestment rule: 50% of cleared business revenue may be reinvested within the approved limits; 50% retained. With £0 verified cleared revenue in the ledger, available reinvestment is £0.
-
-## 8. Stage 1 acceptance checklist
-
-- [x] Canonical GitHub repository identified.
-- [x] Repository operating instructions and safety rules inspected.
-- [x] Existing worker roles, issue queue and completion gates inspected.
-- [x] Five current income workstreams mapped to role owners.
-- [x] Slack command-centre and approvals channels located and read.
-- [x] Composio, Make, Buffer and Metricool connection state inspected.
-- [x] Legacy repositories and workflow blockers recorded.
-- [ ] Merge this five-stream portfolio overlay through the repository's required review process.
-- [ ] Reconcile the legacy six-lane machine-readable register with this five-stream mission without weakening validation.
-- [ ] Resolve the Make heartbeat/command-scenario discrepancy through a separately authorised change.
-- [ ] Verify correct AIRWISE social accounts and Trucks AI YouTube upload permissions before any publishing workflow is enabled.
-
-**Stage 1 exit decision: NOT YET VERIFIED.** The command structure and audit are established, but the portfolio overlay awaits repository review, the machine-readable registry still has the legacy six-lane schema, and connector/brand mismatches remain. No public post, customer message, job application, payment, purchase, account change, scenario change or deployment was made during this stage-one audit.
+1. Restore AIRWISE distribution integrity and verify product/settlement facts before the next publication.
+2. Build and validate one free-tier demo for AIRWISE Agency and one for BuilderFlow; keep research-panel records in Remote Employment.
+3. Repair ULTRON provider, queue, persistence, monitoring, recovery and approval gates before enabling the scheduled heartbeat.
