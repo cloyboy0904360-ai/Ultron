@@ -1,43 +1,59 @@
-# ULTRON Four-Agent Operating Network
+# ULTRON Agent Network
 
-ULTRON CORE coordinates four active worker identities. The sixteen existing capabilities are retained as operations inside these four agents; legacy worker identities are no longer accepted by the runtime.
+**Last reviewed:** 2026-12-28  
+**Purpose:** Four bounded worker identities for the five active income streams. ULTRON CORE coordinates routing, approvals and state; it is not a fifth worker.
 
-## Core agents and capability ownership
+## Worker identities and scope
 
-| Core agent | Retained capabilities | Operations |
-| --- | --- | --- |
-| REVENUE | NOVA, SALES, SEO, GROWTH, CUSTOMER | `break_down_objective`, `draft_reply`, `keyword_brief`, `draft_growth_experiment`, `draft_customer_response`, `screen_employment_opportunity` (NOVA only) |
-| COMMERCE | PRODUCT, SOURCING, PRICING, PIXEL, OPS | `draft_product_listing`, `product_quality_check`, `supplier_evidence_check`, `calculate_unit_economics`, `fulfilment_readiness` |
-| OPERATIONS | FORGE, PM, AUTOMATION | `code_review_checklist`, `prioritise_tasks`, `workflow_readiness_check` |
-| FINANCE_CONTROL | FINANCE, GUARDIAN, ANALYTICS | `calculate_margin`, `security_gate`, `summarise_kpis` |
+| Worker | Responsibilities | Compatibility labels |
+|---|---|---|
+| REVENUE | Research, qualification and approved revenue-pipeline tasks | `agent:revenue` |
+| COMMERCE | Product, sourcing, pricing and approved commerce operations | `agent:commerce` |
+| OPERATIONS | Workflow engineering, project management, automation and readiness checks | `agent:ops` |
+| FINANCE_CONTROL | Finance controls, governance, security and analytics | `agent:finance`, `agent:guardian` |
 
-ULTRON CORE is the orchestrator, approval gate and shared status authority. It is not a fifth worker.
+**Important routing correction:** `agent:ops` maps to **OPERATIONS**, not COMMERCE. The workflow implementation in `.github/workflows/agent-runtime.yml` is authoritative for runtime routing. This document must not be used to override the code mapping.
 
-## Queue and runtime
+## Execution model
 
-- Queue: GitHub Issues in this repository.
-- Each task uses exactly one existing capability label. The runtime maps `agent:nova`, `agent:sales`, `agent:seo`, `agent:growth`, and `agent:customer` to REVENUE; `agent:product`, `agent:sourcing`, `agent:pricing`, `agent:pixel`, and `agent:ops` to COMMERCE; `agent:forge`, `agent:pm`, and `agent:automation` to OPERATIONS; and `agent:finance`, `agent:guardian`, and `agent:analytics` to FINANCE_CONTROL. These labels are compatibility selectors, not separate worker identities.
-- Each task also has exactly one lifecycle label: `status:ready`, `status:running`, `status:verified`, `status:blocked`, `status:awaiting-approval`, `status:failed`, or `status:paused`.
-- The fenced `ultron-task` JSON block is the executable contract; free text is context only.
-- Issue-triggered runs map the existing capability label to one of four core agents and process one bounded task. Scheduled/manual runs poll the mapped legacy labels once per core agent every fifteen minutes or on manual dispatch.
-- Every worker acquires one task, records a lease/attempt and writes structured evidence.
-- Only trusted repository members' issues are eligible.
-- The four core agent allowlists in `ultron/agents.py` are the execution authority. NOVA's `screen_employment_opportunity` operation validates one public opportunity record, applies deterministic checks and returns a minimal evidence summary; it does not fetch sources, submit applications or contact employers.\n- The NOVA discovery scheduler runs every six hours from public UK sources, creates at most five deduplicated issue tasks per run, and then invokes the same `agent:nova` screening route. Its initial adapter is the GOV.UK Find a job public search; only explicit remote listings are queued. Source facts remain `PARTIAL` until independently confirmed.
-- Employment work enters the same queue through exactly `agent:nova` plus one lifecycle label. The worker changes the lifecycle label and writes a structured `ULTRON_RESULT` comment; that issue is the operational dashboard record. The lifecycle label describes task processing, while `screening_status` separately describes the opportunity outcome.
+- ULTRON CORE coordinates four bounded workers and the five-stream portfolio.
+- Issue-triggered work must be owner-authorized, use exactly one valid `agent:*` label, carry a valid `ultron-task` block, use an allowlisted operation, and satisfy the project's readiness requirements.
+- One invocation performs one bounded task. Completion requires a result, evidence, and an explicit lifecycle update; a successful workflow run alone is not proof of business completion.
+- The workflow defines a 15-minute scheduled poll and a separate six-hour NOVA discovery schedule.
+- **Scheduled heartbeat is currently disabled** by `ULTRON_HEARTBEAT_ENABLED=false`. The latest inspected scheduled run (2026-12-28) had all four workers IDLE, zero tasks processed, and NOVA discovery skipped. Continuous autonomous execution is therefore **NOT VERIFIED**.
+- The six-hour NOVA schedule is configured, but its successful execution has not been independently verified in the latest observed run.
 
-## Delegated business authority and approval boundaries
+## Queue and lifecycle contract
 
-- REVENUE may research and qualify prospects, prepare proposals/contracts, and send routine factual business communications within approved business scope and compliant channels.
-- Agents may onboard customers, schedule and deliver work within exact owner-approved contract terms, prepare invoices, send payment reminders, maintain records and quality-check delivery.
-- Owner approval is mandatory before contract acceptance/signature, binding term variations or termination, legal attestations, guarantees, spending, payments, refunds, credit, subscriptions, settlements or other financial commitments.
-- Approval must be explicit, owner-issued, time-limited and bound to the exact action and exact terms/amount/counterparty. Changed terms require fresh approval.
-- Agents may draft legal documents but do not provide legal advice or independently decide legal enforceability.
-- COMMERCE, OPERATIONS and FINANCE_CONTROL retain their separate role allowlists; no role may bypass the approval policy.
-- Credential disclosure, impersonation, disabling security controls and audit deletion/rewriting remain prohibited.
-- These permissions describe policy authority; live email, signature, invoicing and payment adapters remain disabled until separately implemented and verified.
+1. Confirm the task is in the five-stream active scope.
+2. Confirm the issue author and repository are authorized.
+3. Confirm exactly one supported worker label and one valid lifecycle state.
+4. Validate the task payload against the registered operation schema.
+5. Confirm the linked Project status is Ready where required.
+6. Check approval gates before any external communication, publishing, contract, payment, spending, subscription, or sensitive disclosure.
+7. Execute one bounded step and persist its evidence.
+8. Retry only within explicit attempt/time limits; never create an unbounded loop.
+9. Require independent verification before marking a business stage complete.
+10. Move to the next eligible task only after evidence is recorded.
 
-## Runtime truth
+A task marked READY in prose but missing the required issue label or Project readiness state is **not dispatch-ready**.
 
-The four-agent runtime is being introduced on a separate feature branch. It is not production-live until CI, four-agent smoke tests, scheduled recurrence, queue/lease recovery and Make heartbeat delivery have been independently verified.
+## Approval and safety boundaries
 
-The handlers remain deterministic Python operations, not independent LLM-powered agents. No paid inference provider is assumed. Shopify Scottish Pride is excluded; Tiny Harbour, eBay and the approved Stripe account remain separate integrations requiring read-only verification and explicit approval before any commerce action.
+- £0-upfront remains the default: no paid subscriptions, credits, purchases, pre-funding or plan upgrades without explicit owner approval.
+- Human approval is required for spending, payments, contracts/binding commitments, external outreach, publishing, account connections and sensitive disclosures.
+- The worker may prepare drafts, research, test code and produce internal reports within the approved scope.
+- No worker may infer permission to publish, contact prospects, submit applications or change account settings from a successful test run.
+- Legacy integrations and missions not listed in `ACTIVE_FIVE_STREAM_PORTFOLIO.md` are out of active scope unless explicitly reactivated by the owner.
+
+## Current production truth
+
+The repository contains deterministic handlers and GitHub Actions workflows. It does **not** currently prove a continuously operating production service:
+- Scheduled heartbeat is disabled.
+- No live LLM provider/model and usage evidence are verified.
+- The 7,000-credit provider/measurement remains unresolved.
+- The durable execution ledger is still a draft PR and is not connected to the active worker.
+- Persistent hosting, end-to-end recovery, monitoring and rollback are not yet verified.
+- The Supabase ledger work is proposal-only; no hosted migration has been applied.
+
+Do not describe ULTRON as autonomously operating the five businesses until the runtime, provider, persistence, approvals, monitoring, recovery and independent-verification gates all pass.
