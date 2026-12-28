@@ -70,7 +70,7 @@ verified audit-integrity mechanism.
 
 ## Test plan
 
-`tests/ultron_ledger_security_test.sql` contains 45 pgTAP assertions for
+`tests/ultron_ledger_security_test.sql` contains 52 pgTAP assertions for
 schema/table presence, RLS coverage, client-role denial, least-privilege
 worker grants, append-only evidence tables and synthetic task/pipeline/
 approval/AUDITOR records. Its fixtures are deterministic synthetic bytes and
@@ -109,3 +109,47 @@ database security.
 
 Until all gates pass, production remains **NOT VERIFIED** and the existing
 GitHub Issues worker remains unconnected to Supabase.
+
+
+## Read-only inventory result — 2026-12-28
+
+The connected project reached `ACTIVE_HEALTHY` and was inspected through
+catalog-only queries. No production data was selected or changed.
+
+- `public` contains zero base tables/views; no application-owned ULTRON
+  tables or `ultron_private` schema exist.
+- Supabase migration history returned no project migrations. Platform-owned
+  migration tables remain in `auth` and `realtime`.
+- Platform inventory: `auth` 27 tables, `storage` 10, `realtime` 3,
+  `vault` 1 base table, and `extensions` 2 monitoring views.
+- Installed extensions: `pg_stat_statements 1.11`, `pgcrypto 1.3`,
+  `plpgsql 1.0`, `supabase_vault 0.3.1`, and `uuid-ossp 1.1`.
+  `pg_cron`, `pg_net`, `pgmq` and `pgtap` are available but not installed
+  in the hosted project.
+- No Edge Functions and no Vault secret records were found.
+- No RLS policies were found in the database. Storage tables have RLS enabled
+  and client grants but no policies, so row access is denied by RLS. Eleven
+  Auth tables have RLS disabled but no direct table grants to client roles.
+- The five inspected application-facing SECURITY DEFINER functions are in
+  Storage/Vault, use restricted search paths, and have restricted execute
+  ACLs. `service_role` has BYPASSRLS and can read the Vault decrypted-secrets
+  view; keep its key server-side. The Vault currently contains zero secrets.
+- Security, performance and health advisor checks completed with no findings.
+
+The API-exposed schema list was not returned by the session-level
+`pgrst.db_schemas` setting, so this report does not assert the full Data API
+exposure configuration. The public schema is empty and Vault schema usage is
+not granted to client roles.
+
+## Isolated CI execution
+
+A GitHub Actions workflow now creates a temporary Supabase CLI project in the
+runner's temp directory, copies only the proposal migration and pgTAP tests,
+starts a local Supabase stack, applies the proposal locally, runs
+`supabase test db`, runs database lint, and stops the local stack. It has no
+hosted project reference, no Supabase access token and no remote deployment
+command. The workflow is triggered by pushes to this proposal branch.
+
+This workflow is the intended free, isolated test route. The first run is
+still pending/NOT VERIFIED until GitHub Actions reports a result. It does not
+create a Supabase cloud branch or modify the connected hosted project.
