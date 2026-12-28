@@ -70,7 +70,7 @@ verified audit-integrity mechanism.
 
 ## Test plan
 
-`tests/ultron_ledger_security_test.sql` contains 52 pgTAP assertions for
+`tests/ultron_ledger_security_test.sql` contains 56 pgTAP assertions for
 schema/table presence, RLS coverage, client-role denial, least-privilege
 worker grants, append-only evidence tables and synthetic task/pipeline/
 approval/AUDITOR records. Its fixtures are deterministic synthetic bytes and
@@ -145,6 +145,13 @@ not granted to client roles. One item needs a Dashboard configuration check:
 `SELECT` on the two `pg_stat_statements` monitoring views. `extensions` is not
 confirmed as a Data API-exposed schema; verify that it is not exposed, or
 revoke the client-visible privileges if it is. No privilege changes were made.
+
+The `public` schema currently has no tables, but its default privileges for
+both `postgres` and `supabase_admin` grant `anon`, `authenticated` and
+`service_role` broad table/sequence privileges and function execution on
+future objects. This is a material reason not to put ULTRON tables in
+`public`. The proposed migration uses a separate private schema and revokes
+client default privileges there; the expanded pgTAP suite tests that boundary.
 
 ## Isolated CI execution
 
