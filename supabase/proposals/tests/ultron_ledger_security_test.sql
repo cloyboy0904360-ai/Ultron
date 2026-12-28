@@ -2,7 +2,7 @@
 -- Run only against a disposable local Supabase/Postgres test database after the
 -- proposal migration is applied there. This file is not wired to production.
 BEGIN;
-SELECT plan(45);
+SELECT plan(52);
 
 SELECT has_schema('ultron_private', 'private ULTRON schema exists');
 SELECT has_table('ultron_private', 'pipelines', 'pipeline table exists');
@@ -18,6 +18,12 @@ SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid = 'ultron_private.task_
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid = 'ultron_private.approval_receipts'::regclass), 'RLS enabled on approval receipts');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid = 'ultron_private.approval_consumptions'::regclass), 'RLS enabled on approval consumption');
 SELECT ok((SELECT relrowsecurity FROM pg_class WHERE oid = 'ultron_private.auditor_verifications'::regclass), 'RLS enabled on AUDITOR verifications');
+SELECT ok((SELECT relforcerowsecurity FROM pg_class WHERE oid = 'ultron_private.pipelines'::regclass), 'FORCE RLS on pipelines');
+SELECT ok((SELECT relforcerowsecurity FROM pg_class WHERE oid = 'ultron_private.tasks'::regclass), 'FORCE RLS on tasks');
+SELECT ok((SELECT relforcerowsecurity FROM pg_class WHERE oid = 'ultron_private.task_events'::regclass), 'FORCE RLS on task events');
+SELECT ok((SELECT relforcerowsecurity FROM pg_class WHERE oid = 'ultron_private.approval_receipts'::regclass), 'FORCE RLS on approval receipts');
+SELECT ok((SELECT relforcerowsecurity FROM pg_class WHERE oid = 'ultron_private.approval_consumptions'::regclass), 'FORCE RLS on approval consumption');
+SELECT ok((SELECT relforcerowsecurity FROM pg_class WHERE oid = 'ultron_private.auditor_verifications'::regclass), 'FORCE RLS on AUDITOR verifications');
 
 SELECT ok(NOT has_schema_privilege('anon', 'ultron_private', 'USAGE'), 'anon cannot use private schema');
 SELECT ok(NOT has_schema_privilege('authenticated', 'ultron_private', 'USAGE'), 'authenticated cannot use private schema');
@@ -28,6 +34,10 @@ SELECT ok(
       AND grantee IN ('anon', 'authenticated', 'PUBLIC')
   ),
   'no client or PUBLIC table grants exist'
+);
+SELECT ok(
+  NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'ultron_private'),
+  'no client policies are created on private ledger tables'
 );
 
 SELECT ok(has_table_privilege('service_role', 'ultron_private.tasks', 'SELECT'), 'worker can read tasks');
