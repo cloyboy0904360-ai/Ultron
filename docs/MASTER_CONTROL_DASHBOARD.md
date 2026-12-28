@@ -9,16 +9,16 @@ This dashboard is a concise control-plane snapshot. The active business scope is
 
 | Area | Status | Current evidence |
 |---|---|---|
-| Five-stream portfolio | <badge>IN DEVELOPMENT</badge> | AIRWISE UK, Trucks AI, AIRWISE Agency, BuilderFlow AI and Remote Employment are the only active streams |
-| Scheduled runtime | <badge>BLOCKED</badge> | Latest observed scheduled run had four IDLE workers, zero tasks processed and heartbeat disabled |
-| LLM/provider | <badge>BLOCKED</badge> | Provider and meaning of the 7,000 monthly credits are not verified; no live inference evidence |
-| Durable execution ledger | <badge>IN REVIEW</badge> | PR #182 draft; tests pass, but live worker integration and persistent hosting are not verified |
-| Shared protocol / employment vault | <badge>IN REVIEW</badge> | PRs #183 and #184 draft; synthetic tests pass; independent review and production integration pending |
-| Supabase ledger | <badge>PROPOSAL ONLY</badge> | PR #185 local tests pass; no hosted migration or production schema change |
-| Workforce workflow | <badge>NOT ACTIVATED</badge> | PR #171 checks pass; publishing schedule and external permissions remain disabled/unverified |
-| Finance | <badge>NOT VERIFIED</badge> | Main repository finance ledger contains no reconciled transactions |
-| Social publishing | <badge>BLOCKED</badge> | Correct AIRWISE/Trucks AI accounts and verified publishing routes are not connected across the current tools |
-| Supporting repository CI | <badge>BLOCKED</badge> | Three private-repository workflows failed before job steps; exact runner cause not verified |
+| Five-stream portfolio | **IN DEVELOPMENT** | AIRWISE UK, Trucks AI, AIRWISE Agency, BuilderFlow AI and Remote Employment are the only active streams |
+| Scheduled runtime | **BLOCKED** | Latest observed scheduled run had four IDLE workers, zero tasks processed and heartbeat disabled |
+| LLM/provider | **BLOCKED** | Provider and meaning of the 7,000 monthly credits are not verified; no live inference evidence |
+| Durable execution ledger | **IN REVIEW** | PR #182 draft; tests pass, but live worker integration and persistent hosting are not verified |
+| Shared protocol / employment vault | **IN REVIEW** | PRs #183 and #184 draft; synthetic tests pass; independent review and production integration pending |
+| Supabase ledger | **PROPOSAL ONLY** | PR #185 local tests pass; no hosted migration or production schema change |
+| Workforce workflow | **NOT ACTIVATED** | PR #171 checks pass; publishing schedule and external permissions remain disabled/unverified |
+| Finance | **NOT VERIFIED** | Main repository finance ledger contains no reconciled transactions |
+| Social publishing | **BLOCKED** | Correct AIRWISE/Trucks AI accounts and verified publishing routes are not connected across the current tools |
+| Supporting repository CI | **BLOCKED** | Three private-repository workflows failed before job steps; exact runner cause not verified |
 
 ## Five active streams
 
