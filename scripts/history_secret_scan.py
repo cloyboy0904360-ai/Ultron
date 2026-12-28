@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Scan every reachable Git history blob for configured secrets and private paths."""
 from __future__ import annotations
 
@@ -8,10 +7,10 @@ import sys
 from pathlib import PurePosixPath
 
 PATH_RULES = [
-    re.compile(r"(^|/)\.env($|\.(?!example|template|sample))", re.I),
-    re.compile(r"(^|/)(secrets?|private_state|operational_state|private_keys?|credentials?|customer_data|financial_records|task_ledger|runtime_state)(/|$)", re.I),
-    re.compile(r"\.(sqlite3?|db|pem|p12|pfx|key)$", re.I),
-    re.compile(r"(^|/)id_(rsa|ed25519)$", re.I),
+    re.compile(r"(^|/)\.env($|\.(?!example|template|sample))", re.IGNORECASE),
+    re.compile(r"(^|/)(secrets?|private_state|operational_state|private_keys?|credentials?|customer_data|financial_records|task_ledger|runtime_state)(/|$)", re.IGNORECASE),
+    re.compile(r"\.(sqlite3?|db|pem|p12|pfx|key)$", re.IGNORECASE),
+    re.compile(r"(^|/)id_(rsa|ed25519)$", re.IGNORECASE),
 ]
 VALUE_RULES = {
     "private-key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
@@ -87,6 +86,6 @@ def main() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except Exception as exc:
+    except (OSError, subprocess.SubprocessError, RuntimeError, ValueError) as exc:
         print(f"History scan could not complete: {type(exc).__name__}: {exc}", file=sys.stderr)
         raise SystemExit(2)
