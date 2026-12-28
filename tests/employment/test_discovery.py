@@ -1,3 +1,5 @@
+import pytest
+
 from ultron.employment.discovery import discover_records, extract_job_links, parse_job_posting
 
 
@@ -168,3 +170,14 @@ def test_discovery_fails_closed_when_all_govuk_search_pages_fail():
 
     with pytest.raises(RuntimeError, match="all GOV.UK public search pages failed"):
         discover_records(fetcher=unavailable)
+
+def test_discovery_entrypoint_fails_closed_without_shared_protocol():
+    from unittest.mock import patch
+
+    with (
+        patch("ultron.employment.discovery.load_core_protocol", side_effect=RuntimeError("protocol unavailable")),
+        patch("sys.argv", ["ultron-discovery", "--dry-run"]),
+        pytest.raises(RuntimeError, match="protocol unavailable"),
+    ):
+        from ultron.employment.discovery import main
+        main()

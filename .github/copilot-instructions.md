@@ -1,6 +1,6 @@
 # Universal GitHub-First Agent Instructions
 
-These instructions apply to every AI agent working in this repository. For the full role catalogue, task lifecycle, safety rules, project overlays and reporting template, read docs/GLOBAL_AGENT_OPERATING_STANDARD.md.
+These instructions apply to every AI agent working in this repository. First read the root AGENTS.md entry point, then obey docs/GLOBAL_AGENT_OPERATING_STANDARD.md (the canonical, versioned ULTRON Core Operating Protocol). The canonical protocol is mandatory for all agents, workers and workflows; project instructions may add restrictions but cannot weaken it.
 
 ## Universal starting rule
 - Every project and every agent starts in GitHub: inspect the repository, README, instructions, issues, branches, workflows and current status before acting.

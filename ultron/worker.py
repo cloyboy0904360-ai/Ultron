@@ -33,6 +33,7 @@ from ultron.authority import (
     transition_workflow,
 )
 from ultron.commands import parse_command
+from ultron.core_protocol import load_core_protocol
 from ultron.github_queue import GitHubAPIError, GitHubQueue, is_trusted_issue_author
 
 FENCE = chr(96) * 3
@@ -77,6 +78,7 @@ class AgentWorker:
     def __init__(self, agent: str, queue: GitHubQueue):
         self.agent = agent.upper()
         self.queue = queue
+        self.core_protocol = load_core_protocol()
         if self.agent not in AGENT_OPERATIONS:
             raise ValueError("unknown ULTRON core agent")
         validate_authority_registry()
