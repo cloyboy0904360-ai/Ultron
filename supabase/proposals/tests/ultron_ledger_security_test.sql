@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS pgtap WITH SCHEMA extensions;
 -- Run only against a disposable local Supabase/Postgres test database after the
 -- proposal migration is applied there. This file is not wired to production.
 BEGIN;
-SELECT plan(52);
+SELECT plan(56);
 
 SELECT has_schema('ultron_private', 'private ULTRON schema exists');
 SELECT has_table('ultron_private', 'pipelines', 'pipeline table exists');
@@ -28,6 +28,20 @@ SELECT ok((SELECT relforcerowsecurity FROM pg_class WHERE oid = 'ultron_private.
 
 SELECT ok(NOT has_schema_privilege('anon', 'ultron_private', 'USAGE'), 'anon cannot use private schema');
 SELECT ok(NOT has_schema_privilege('authenticated', 'ultron_private', 'USAGE'), 'authenticated cannot use private schema');
+SELECT ok(has_schema_privilege('service_role', 'ultron_private', 'USAGE'), 'server worker can use private schema');
+SELECT ok(NOT has_schema_privilege('service_role', 'ultron_private', 'CREATE'), 'server worker cannot create schema objects');
+SELECT ok((SELECT rolbypassrls FROM pg_roles WHERE rolname = 'service_role'), 'server role has expected BYPASSRLS attribute');
+SELECT ok(
+  NOT EXISTS (
+    SELECT 1
+    FROM pg_default_acl d
+    JOIN pg_namespace n ON n.oid = d.defaclnamespace
+    CROSS JOIN LATERAL aclexplode(d.defaclacl) a
+    WHERE n.nspname = 'ultron_private'
+      AND a.grantee IN (0, 'anon'::regrole::oid, 'authenticated'::regrole::oid)
+  ),
+  'future private-schema objects have no PUBLIC or client default grants'
+);
 SELECT ok(
   NOT EXISTS (
     SELECT 1 FROM information_schema.role_table_grants
