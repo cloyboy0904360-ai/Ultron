@@ -10,12 +10,10 @@ inventory, security review and isolated test gates pass.
 ## Current evidence and hard blocker
 
 The connected project is `Scottispride` (`kqmtwhcgtnfkpmoxfqci`), region
-`eu-west-2`, PostgreSQL 17.6.1. The restore request was accepted, but repeated
-project checks still report `COMING_UP`. Supabase reports security,
-performance and health checks as unavailable while the project is not
-`ACTIVE_HEALTHY`. No live tables, migrations, extensions, policies, grants,
-functions or data have been inspected. Do not interpret this as an empty
-database or a clean security assessment.
+`eu-west-2`, PostgreSQL 17.6.1. The latest live connector check on
+2026-12-28 reports `ACTIVE_HEALTHY`. The current read-only inventory below
+supersedes the earlier transient `COMING_UP` status note. No production
+migration or schema change has been applied for this proposal.
 
 ## Mapping from the existing SQLite execution ledger
 
@@ -83,12 +81,12 @@ lease fencing, concurrent output races and pipeline progression. Those tests
 are repository-level SQLite tests; they do not validate this PostgreSQL
 proposal.
 
-**Neither the pgTAP file nor the PostgreSQL migration has been executed yet.**
-The Supabase project is still `COMING_UP`, and no billable Supabase branch or
-new project will be created for testing. Run this proposal only against a
-disposable local PostgreSQL/Supabase test environment after the migration is
-reviewed. A passing static or repository test is not proof of production
-database security.
+The PostgreSQL migration and pgTAP suite have been executed in the disposable
+local Supabase environment by GitHub Actions; the latest dedicated run
+52235397713 passed all 56 assertions and database lint. No billable Supabase
+branch or new project was created for testing. These results validate the
+proposal in an isolated local environment only; they are not proof of
+production database security or a production deployment.
 
 ## Gates before any production proposal
 
@@ -160,16 +158,16 @@ client default privileges there; the expanded pgTAP suite tests that boundary.
 
 ## Isolated CI execution
 
-A GitHub Actions workflow now creates a temporary Supabase CLI project in the
+A GitHub Actions workflow creates a temporary Supabase CLI project in the
 runner's temp directory, copies only the proposal migration and pgTAP tests,
 starts a local Supabase stack, applies the proposal locally, runs
 `supabase test db`, runs database lint, and stops the local stack. It has no
 hosted project reference, no Supabase access token and no remote deployment
-command. The workflow is triggered by pushes to this proposal branch.
-
-This workflow is the intended free, isolated test route. The first run is
-still pending/NOT VERIFIED until GitHub Actions reports a result. It does not
-create a Supabase cloud branch or modify the connected hosted project.
+command. The dedicated workflow run 52235397713 completed successfully:
+all 56 pgTAP assertions passed, database lint reported no schema errors, and
+the disposable stack stopped. General CI, Security and Approval Controls also
+passed on the inspected PR head. The workflow does not create a Supabase cloud
+branch or modify the connected hosted project.
 
 
 ## Maintenance note
