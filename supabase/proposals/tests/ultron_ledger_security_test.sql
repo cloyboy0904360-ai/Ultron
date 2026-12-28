@@ -2,7 +2,7 @@
 -- Run only against a disposable local Supabase/Postgres test database after the
 -- proposal migration is applied there. This file is not wired to production.
 BEGIN;
-SELECT plan(43);
+SELECT plan(45);
 
 SELECT has_schema('ultron_private', 'private ULTRON schema exists');
 SELECT has_table('ultron_private', 'pipelines', 'pipeline table exists');
