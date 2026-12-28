@@ -35,7 +35,7 @@ def reachable_objects() -> list[tuple[str, str]]:
         check=True, capture_output=True,
     ).stdout
     return [
-        (parts[0], parts[1].decode("utf-8", "replace"))
+        (parts[0].decode("ascii"), parts[1].decode("utf-8", "replace"))
         for line in raw.splitlines()
         if len(parts := line.split(b" ", 1)) == 2
     ]
