@@ -398,3 +398,25 @@ def test_approval_held_pipeline_resumes_only_with_trusted_signed_receipt(tmp_pat
     assert advanced["current_stage_index"] == 1
     assert advanced["status"] == "RUNNING"
     assert ledger.get(advanced["current_task_id"]).status == "READY"
+
+
+def test_failure_event_never_persists_raw_error_text(tmp_path):
+    ledger, _ = make_layer(tmp_path)
+    task = ledger.submit("forge", "Run a safe code check", max_attempts=2)
+    claimed = ledger.claim(task.task_id, "OPERATIONS")
+    diagnostic = "PRIVATE-DIAGNOSTIC-DO-NOT-PERSIST"
+    ledger.fail(
+        task.task_id, "OPERATIONS", diagnostic, lease_token=claimed.lease_token
+    )
+
+    failure_events = [
+        event for event in ledger.events(task.task_id)
+        if event["event"] == "task.failed"
+    ]
+    assert len(failure_events) == 1
+    assert failure_events[0]["details"] == {
+        "failure_code": "worker_execution_failed",
+        "retryable": True,
+        "retry_after_seconds": 30,
+    }
+    assert diagnostic not in str(ledger.events(task.task_id))
