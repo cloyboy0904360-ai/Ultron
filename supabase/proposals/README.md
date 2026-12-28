@@ -3,17 +3,21 @@
 This folder is a proposal-only development artifact on
 `feature/supabase-ledger-private-schema-proposal`. It is deliberately outside
 `supabase/migrations/` so it cannot be picked up as a normal deployment
-migration. No SQL in this folder has been applied to the connected Supabase
+migration. No SQL in this folder has been applied to a hosted Supabase
 project. Do not copy it into a production migration directory until the
 inventory, security review and isolated test gates pass.
 
 ## Current evidence and hard blocker
 
-The connected project is `Scottispride` (`kqmtwhcgtnfkpmoxfqci`), region
-`eu-west-2`, PostgreSQL 17.6.1. The latest live connector check on
-2026-12-28 reports `ACTIVE_HEALTHY`. The current read-only inventory below
-supersedes the earlier transient `COMING_UP` status note. No production
-migration or schema change has been applied for this proposal.
+A read-only inspection of the connected Supabase project on 2026-12-28
+reported `ACTIVE_HEALTHY`. The inventory found no application-owned ULTRON
+tables or `ultron_private` schema, no project migrations, and no Edge
+Functions. The proposal has not changed any hosted schema, data, grants,
+policies, secrets or functions.
+
+Project-specific database identifiers and detailed access-control findings
+are intentionally not reproduced in this public repository. Keep any
+restricted infrastructure inventory in an owner-controlled private record.
 
 ## Mapping from the existing SQLite execution ledger
 
@@ -60,10 +64,9 @@ be placed there.
 
 The proposed grants are not a substitute for key isolation or service-role
 protection. Supabase `service_role` bypasses RLS, so its key must remain
-server-side and be available only to the trusted worker runtime. The table
-owner/project owner can still alter data and privileges; insert-only grants
-do not constitute a cryptographically immutable audit log. Production will
-need off-host backups, tested restores, monitoring and an independently
+server-side and be available only to the trusted worker runtime. Insert-only
+grants do not constitute a cryptographically immutable audit log. Production
+will need off-host backups, tested restores, monitoring and an independently
 verified audit-integrity mechanism.
 
 ## Test plan
@@ -82,7 +85,7 @@ are repository-level SQLite tests; they do not validate this PostgreSQL
 proposal.
 
 The PostgreSQL migration and pgTAP suite have been executed in the disposable
-local Supabase environment by GitHub Actions; the latest dedicated run
+local Supabase environment by GitHub Actions; the dedicated run
 52235397713 passed all 56 assertions and database lint. No billable Supabase
 branch or new project was created for testing. These results validate the
 proposal in an isolated local environment only; they are not proof of
@@ -90,10 +93,10 @@ production database security or a production deployment.
 
 ## Gates before any production proposal
 
-1. Project reaches `ACTIVE_HEALTHY`.
-2. Read-only inventory of schemas, tables, columns, constraints, indexes,
-   foreign keys, migrations, extensions, policies, grants, functions, views,
-   exposed schemas and secrets configuration is complete.
+1. The target project is confirmed healthy before any database inspection.
+2. A read-only inventory of schemas, tables, constraints, indexes, migrations,
+   extensions, policies, grants, functions, views and exposed schemas is
+   completed in a restricted record.
 3. Existing object-name collisions and current project data are understood.
 4. SQL is adapted to the observed project state; no destructive changes.
 5. Disposable local/test database migration and all pgTAP tests pass.
@@ -108,54 +111,6 @@ production database security or a production deployment.
 Until all gates pass, production remains **NOT VERIFIED** and the existing
 GitHub Issues worker remains unconnected to Supabase.
 
-
-## Read-only inventory result — 2026-12-28
-
-The connected project reached `ACTIVE_HEALTHY` and was inspected through
-catalog-only queries. No production data was selected or changed.
-
-- `public` contains zero base tables/views; no application-owned ULTRON
-  tables or `ultron_private` schema exist.
-- Supabase migration history returned no project migrations. Platform-owned
-  migration tables report 85 Auth versions, 82 Realtime versions and 84 Storage
-  versions; these are platform-managed histories, not ULTRON migrations.
-- Platform inventory: `auth` 27 tables, `storage` 10, `realtime` 3,
-  `vault` 1 base table, and `extensions` 2 monitoring views.
-- Installed extensions: `pg_stat_statements 1.11`, `pgcrypto 1.3`,
-  `plpgsql 1.0`, `supabase_vault 0.3.1`, and `uuid-ossp 1.1`.
-  `pg_cron`, `pg_net`, `pgmq` and `pgtap` are available but not installed
-  in the hosted project.
-- No Edge Functions and no Vault secret records were found.
-- No RLS policies were found in the database. Storage tables have RLS enabled
-  and client grants but no policies, so row access is denied by RLS. Eleven
-  Auth tables have RLS disabled but no direct table grants to client roles.
-  One exception needs an exposure check: `realtime.subscription` has RLS
-  disabled and `anon`/`authenticated` SELECT grants; it currently contains
-  zero rows. The `realtime` schema is usable by client roles, but its inclusion
-  in Data API exposed schemas could not be confirmed. Verify it is not exposed
-  before any production use; no grants were changed.
-- The five inspected application-facing SECURITY DEFINER functions are in
-  Storage/Vault, use restricted search paths, and have restricted execute
-  ACLs. `service_role` has BYPASSRLS and can read the Vault decrypted-secrets
-  view; keep its key server-side. The Vault currently contains zero secrets.
-- Security, performance and health advisor checks completed with no findings.
-
-The API-exposed schema list was not returned by the session-level
-`pgrst.db_schemas` setting, so this report does not assert the full Data API
-exposure configuration. The public schema is empty and Vault schema usage is
-not granted to client roles. One item needs a Dashboard configuration check:
-`anon` and `authenticated` have `USAGE` on `extensions`, and `PUBLIC` has
-`SELECT` on the two `pg_stat_statements` monitoring views. `extensions` is not
-confirmed as a Data API-exposed schema; verify that it is not exposed, or
-revoke the client-visible privileges if it is. No privilege changes were made.
-
-The `public` schema currently has no tables, but its default privileges for
-both `postgres` and `supabase_admin` grant `anon`, `authenticated` and
-`service_role` broad table/sequence privileges and function execution on
-future objects. This is a material reason not to put ULTRON tables in
-`public`. The proposed migration uses a separate private schema and revokes
-client default privileges there; the expanded pgTAP suite tests that boundary.
-
 ## Isolated CI execution
 
 A GitHub Actions workflow creates a temporary Supabase CLI project in the
@@ -166,14 +121,8 @@ hosted project reference, no Supabase access token and no remote deployment
 command. The dedicated workflow run 52235397713 completed successfully:
 all 56 pgTAP assertions passed, database lint reported no schema errors, and
 the disposable stack stopped. General CI, Security and Approval Controls also
-passed on the inspected PR head. The workflow does not create a Supabase cloud
-branch or modify the connected hosted project.
+passed on the previously inspected PR head. A documentation-only correction
+is now being checked by the current PR CI/security/approval rerun.
 
-
-## Maintenance note
-
-The connected project reports PostgreSQL `17.6.1.166`. Supabase's public
-changelog records a later PostgreSQL 17.11 minor release with security fixes.
-No upgrade was attempted during this inspection, and the project advisors
-returned no findings. Confirm the supported upgrade path in the Dashboard
-before scheduling any maintenance.
+This workflow does not create a Supabase cloud branch or modify the connected
+hosted project.
