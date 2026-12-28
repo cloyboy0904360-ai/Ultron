@@ -94,7 +94,7 @@ SELECT is(
 );
 SELECT is(
   (SELECT status FROM ultron_private.tasks WHERE task_id = '21000000-0000-4000-8000-000000000003'),
-  'FAILED',
+  'READY',
   'expired task is returned to bounded retry state'
 );
 
