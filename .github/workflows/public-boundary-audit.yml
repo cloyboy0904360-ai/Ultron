@@ -1,0 +1,27 @@
+name: Public repository boundary audit
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [integration/consolidated-platform]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Scan tracked public files
+        run: python scripts/public_boundary_audit.py
+      - name: Scan reachable Git history for secrets and private paths
+        run: python scripts/history_secret_scan.py

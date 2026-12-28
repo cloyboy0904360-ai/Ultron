@@ -1,0 +1,8 @@
+# Require owner review for every tracked change once branch protection is enabled.
+* @cloyboy0904360-ai
+
+# Security-sensitive code and workflows always require owner review.
+/.github/ @cloyboy0904360-ai
+/scripts/ @cloyboy0904360-ai
+/ultron_core/ @cloyboy0904360-ai
+/docs/SECURITY* @cloyboy0904360-ai
