@@ -1,17 +1,15 @@
-#!/usr/bin/env python3
 """Fail-closed scan of tracked public-repository files for private assets and secrets."""
 from __future__ import annotations
 
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 FORBIDDEN_PATHS = (
     re.compile(r"(^|/)\.env($|\.(?!example|template|sample))"),
-    re.compile(r"(^|/)(secrets?|private_state|operational_state|credentials?|customer_data|financial_records|task_ledger|runtime_state)(/|$)", re.I),
-    re.compile(r"\.(sqlite3?|db|pem|p12|pfx|key)$", re.I),
-    re.compile(r"(^|/)id_(rsa|ed25519)$", re.I),
+    re.compile(r"(^|/)(secrets?|private_state|operational_state|credentials?|customer_data|financial_records|task_ledger|runtime_state)(/|$)", re.IGNORECASE),
+    re.compile(r"\.(sqlite3?|db|pem|p12|pfx|key)$", re.IGNORECASE),
+    re.compile(r"(^|/)id_(rsa|ed25519)$", re.IGNORECASE),
 )
 SECRET_PATTERNS = {
     "private-key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
