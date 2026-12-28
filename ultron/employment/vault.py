@@ -57,7 +57,7 @@ class EncryptedApplicationVault:
             connection.commit()
 
     @classmethod
-    def from_environment(cls, database: str | Path) -> "EncryptedApplicationVault":
+    def from_environment(cls, database: str | Path) -> EncryptedApplicationVault:
         """Load a base64-encoded 32-byte key from the host's secret injection."""
         encoded = os.environ.get(_KEY_ENV)
         if not encoded:
