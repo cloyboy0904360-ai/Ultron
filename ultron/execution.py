@@ -669,7 +669,8 @@ class ExecutionLedger:
     def fail(self, task_id: str, worker: str, reason: str, *, lease_token: str) -> StoredTask:
         """Atomically fail a running task and schedule bounded exponential retry backoff."""
         normalized_worker = worker.upper()
-        safe_reason = str(reason)[:1000]
+        # Raw diagnostics may contain credentials, PII or untrusted external text.
+        # Keep only a fixed failure code in the append-only audit event.
         now = time.time()
         with self._connect() as connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -700,7 +701,7 @@ class ExecutionLedger:
             self._event(
                 connection, task_id, "task.failed", normalized_worker,
                 {
-                    "reason": safe_reason,
+                    "failure_code": "worker_execution_failed",
                     "retryable": retryable,
                     "retry_after_seconds": retry_after,
                 },
