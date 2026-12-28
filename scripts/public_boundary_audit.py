@@ -9,7 +9,7 @@ from pathlib import Path
 
 FORBIDDEN_PATHS = (
     re.compile(r"(^|/)\.env($|\.(?!example|template|sample))"),
-    re.compile(r"(^|/)(secrets?|private_state|operational_state)(/|$)", re.I),
+    re.compile(r"(^|/)(secrets?|private_state|operational_state|credentials?|customer_data|financial_records|task_ledger|runtime_state)(/|$)", re.I),
     re.compile(r"\.(sqlite3?|db|pem|p12|pfx|key)$", re.I),
     re.compile(r"(^|/)id_(rsa|ed25519)$", re.I),
 )
