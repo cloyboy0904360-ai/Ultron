@@ -1,7 +1,7 @@
 -- PROPOSAL ONLY: transactional task dispatch and lease-fencing contract.
 -- Synthetic fixtures only; run only in the disposable local Supabase workflow.
 BEGIN;
-SELECT plan(14);
+SELECT plan(17);
 
 SELECT has_function('ultron_private', 'claim_task', ARRAY['text', 'text', 'integer']);
 SELECT has_function('ultron_private', 'complete_task', ARRAY['uuid', 'text', 'text', 'bytea']);
@@ -40,8 +40,13 @@ SELECT is(
 );
 SELECT is(
   ultron_private.claim_task('COMMERCE', repeat('b', 64), 300),
+  NULL::uuid,
+  'claim rejects tasks owned by another bounded worker'
+);
+SELECT is(
+  ultron_private.claim_task('REVENUE', repeat('b', 64), 300),
   '21000000-0000-4000-8000-000000000002'::uuid,
-  'claim is restricted to the matching bounded worker'
+  'matching bounded worker can claim its next task'
 );
 SELECT ok(
   ultron_private.complete_task(
@@ -65,7 +70,7 @@ SELECT ok(
 SELECT ok(
   ultron_private.fail_task(
     '21000000-0000-4000-8000-000000000002',
-    'COMMERCE', repeat('b', 64), 'synthetic_failure'
+    'REVENUE', repeat('b', 64), 'synthetic_failure'
   ),
   'current lease token can record a retryable failure'
 );
