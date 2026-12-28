@@ -12,6 +12,7 @@ import os
 import sqlite3
 import stat
 import uuid
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +23,7 @@ _KEY_ENV = "ULTRON_EMPLOYMENT_VAULT_KEY"
 _KEY_BYTES = 32
 _NONCE_BYTES = 12
 _AAD_PREFIX = b"ultron-employment-vault:v1:"
+_MAX_RECORD_BYTES = 1_000_000
 
 
 class VaultConfigurationError(RuntimeError):
@@ -37,11 +39,11 @@ class EncryptedApplicationVault:
 
     def __init__(self, database: str | Path, *, key: bytes):
         if not isinstance(key, bytes) or len(key) != _KEY_BYTES:
-            raise VaultConfigurationError("vault encryption key must be exactly 32-byte")
+            raise VaultConfigurationError("vault encryption key must be exactly 32 bytes")
         self.database = Path(database)
         self._key = key
         self._prepare_private_database()
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS applications (
@@ -52,6 +54,7 @@ class EncryptedApplicationVault:
                 )
                 """
             )
+            connection.commit()
 
     @classmethod
     def from_environment(cls, database: str | Path) -> "EncryptedApplicationVault":
@@ -114,25 +117,28 @@ class EncryptedApplicationVault:
             ).encode("utf-8")
         except (TypeError, ValueError) as exc:
             raise ValueError("application record must contain JSON-compatible values") from exc
+        if len(plaintext) > _MAX_RECORD_BYTES:
+            raise ValueError("application record exceeds the 1 MB limit")
 
         record_id = str(uuid.uuid4())
         nonce = os.urandom(_NONCE_BYTES)
         ciphertext = AESGCM(self._key).encrypt(
             nonce, plaintext, self._associated_data(record_id)
         )
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             connection.execute(
                 "INSERT INTO applications(record_id, nonce, ciphertext, created_at) "
                 "VALUES (?, ?, ?, datetime('now'))",
                 (record_id, nonce, ciphertext),
             )
+            connection.commit()
         return record_id
 
     def load(self, record_id: str) -> dict[str, Any] | None:
         """Authenticate and decrypt one record; never return partial plaintext."""
         if not isinstance(record_id, str) or not record_id:
             raise ValueError("record_id must be a non-empty string")
-        with self._connect() as connection:
+        with closing(self._connect()) as connection:
             row = connection.execute(
                 "SELECT nonce, ciphertext FROM applications WHERE record_id = ?",
                 (record_id,),
