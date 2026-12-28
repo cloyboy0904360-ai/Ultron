@@ -131,6 +131,11 @@ catalog-only queries. No production data was selected or changed.
 - No RLS policies were found in the database. Storage tables have RLS enabled
   and client grants but no policies, so row access is denied by RLS. Eleven
   Auth tables have RLS disabled but no direct table grants to client roles.
+  One exception needs an exposure check: `realtime.subscription` has RLS
+  disabled and `anon`/`authenticated` SELECT grants; it currently contains
+  zero rows. The `realtime` schema is usable by client roles, but its inclusion
+  in Data API exposed schemas could not be confirmed. Verify it is not exposed
+  before any production use; no grants were changed.
 - The five inspected application-facing SECURITY DEFINER functions are in
   Storage/Vault, use restricted search paths, and have restricted execute
   ACLs. `service_role` has BYPASSRLS and can read the Vault decrypted-secrets
