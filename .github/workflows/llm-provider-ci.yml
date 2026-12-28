@@ -7,6 +7,7 @@ on:
       - "ultron/**"
       - "tests/**"
       - "pyproject.toml"
+      - "requirements-dev.txt"
       - ".github/workflows/llm-provider-ci.yml"
   pull_request:
     branches: [main]
@@ -35,7 +36,7 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install pytest
+          python -m pip install -r requirements-dev.txt
       - name: Compile Python modules
         run: python -m compileall -q ultron tests
       - name: Run full test suite
