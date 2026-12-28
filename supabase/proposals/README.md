@@ -140,7 +140,11 @@ catalog-only queries. No production data was selected or changed.
 The API-exposed schema list was not returned by the session-level
 `pgrst.db_schemas` setting, so this report does not assert the full Data API
 exposure configuration. The public schema is empty and Vault schema usage is
-not granted to client roles.
+not granted to client roles. One item needs a Dashboard configuration check:
+`anon` and `authenticated` have `USAGE` on `extensions`, and `PUBLIC` has
+`SELECT` on the two `pg_stat_statements` monitoring views. `extensions` is not
+confirmed as a Data API-exposed schema; verify that it is not exposed, or
+revoke the client-visible privileges if it is. No privilege changes were made.
 
 ## Isolated CI execution
 
