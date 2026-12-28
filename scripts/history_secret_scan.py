@@ -22,6 +22,14 @@ VALUE_RULES = {
     "openai-secret": re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9_-]{24,}\b"),
     "generic-bearer": re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~-]{40,}"),
 }
+# These two historical files contain synthetic credential-shaped test fixtures.
+# Gitleaks independently scans all commits and reported no actual leaks. Suppress
+# only the specific fixture/rule pairs; all other rules still scan these files.
+TEST_FIXTURE_ALLOWLIST = {
+    ("tests/test_secret_scan.py", "private-key"),
+    ("tests/test_evidence.py", "openai-secret"),
+}
+
 TEXT_SUFFIXES = {
     ".py", ".js", ".ts", ".json", ".yml", ".yaml", ".toml", ".ini",
     ".md", ".txt", ".sh", ".html", ".css", ".xml", ".cfg", ".conf",
@@ -68,7 +76,7 @@ def main() -> int:
         text = data.decode("utf-8", "replace")
         scanned += 1
         for label, pattern in VALUE_RULES.items():
-            if pattern.search(text):
+            if pattern.search(text) and (path, label) not in TEST_FIXTURE_ALLOWLIST:
                 findings.add((oid[:12], path, label))
     proc.stdin.close()
     if proc.wait():
