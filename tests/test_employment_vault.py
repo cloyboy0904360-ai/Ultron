@@ -3,13 +3,13 @@ import os
 import sqlite3
 import stat
 
-import pytest
-
 from ultron.employment.vault import (
     EncryptedApplicationVault,
     VaultConfigurationError,
     VaultIntegrityError,
 )
+
+import pytest
 
 
 def _synthetic_record():
