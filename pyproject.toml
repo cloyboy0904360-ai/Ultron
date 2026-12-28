@@ -9,7 +9,7 @@ description = "ULTRON secure pathway foundation"
 requires-python = ">=3.12"
 dependencies = [
     "composio>=0.37.0,<0.38.0",
-    "cryptography>=44.0.0,<47.0.0",
+    "cryptography>=50.0.0,<51.0.0",
 ]
 
 [tool.setuptools.packages.find]
