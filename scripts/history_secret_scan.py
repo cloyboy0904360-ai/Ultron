@@ -9,7 +9,7 @@ from pathlib import PurePosixPath
 
 PATH_RULES = [
     re.compile(r"(^|/)\.env($|\.(?!example|template|sample))", re.I),
-    re.compile(r"(^|/)(secrets?|private_state|operational_state|private_keys?)(/|$)", re.I),
+    re.compile(r"(^|/)(secrets?|private_state|operational_state|private_keys?|credentials?|customer_data|financial_records|task_ledger|runtime_state)(/|$)", re.I),
     re.compile(r"\.(sqlite3?|db|pem|p12|pfx|key)$", re.I),
     re.compile(r"(^|/)id_(rsa|ed25519)$", re.I),
 ]
@@ -29,21 +29,20 @@ TEXT_SUFFIXES = {
 }
 
 
-def reachable_blobs() -> list[tuple[str, str]]:
+def reachable_objects() -> list[tuple[str, str]]:
     raw = subprocess.run(
         ["git", "rev-list", "--objects", "--all"],
         check=True, capture_output=True,
     ).stdout
-    found: dict[str, str] = {}
-    for line in raw.splitlines():
-        parts = line.decode("utf-8", "replace").split(" ", 1)
-        if len(parts) == 2:
-            found[parts[0]] = parts[1]
-    return list(found.items())
+    return [
+        (parts[0], parts[1].decode("utf-8", "replace"))
+        for line in raw.splitlines()
+        if len(parts := line.split(b" ", 1)) == 2
+    ]
 
 
 def main() -> int:
-    objects = reachable_blobs()
+    objects = reachable_objects()
     proc = subprocess.Popen(
         ["git", "cat-file", "--batch"],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -51,29 +50,21 @@ def main() -> int:
     assert proc.stdin is not None and proc.stdout is not None
     findings: set[tuple[str, str, str]] = set()
     scanned = 0
-    for oid, raw_path in objects:
-        path = raw_path.decode("utf-8", "replace")
+    for oid, path in objects:
         if any(rule.search(path) for rule in PATH_RULES):
             findings.add((oid[:12], path, "sensitive-historical-path"))
-        suffix = PurePosixPath(path).suffix.lower()
         proc.stdin.write((oid + "\n").encode("ascii"))
         proc.stdin.flush()
         header = proc.stdout.readline().decode("ascii", "replace").strip().split()
-        if len(header) != 3 or header[1] != "blob":
-            continue
-        size = int(header[2])
-        if size > 1_000_000:
-            remaining = size
-            while remaining:
-                chunk = proc.stdout.read(min(65536, remaining))
-                if not chunk:
-                    raise RuntimeError("Unexpected end of git cat-file stream")
-                remaining -= len(chunk)
-            proc.stdout.read(1)
-            continue
+        if len(header) != 3:
+            raise RuntimeError("Unexpected git cat-file response header")
+        object_type, size = header[1], int(header[2])
         data = proc.stdout.read(size)
-        proc.stdout.read(1)
-        if suffix not in TEXT_SUFFIXES or b"\x00" in data:
+        if len(data) != size or proc.stdout.read(1) != b"\n":
+            raise RuntimeError("Unexpected end of git cat-file stream")
+        if object_type != "blob" or PurePosixPath(path).suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        if size > 1_000_000 or b"\x00" in data:
             continue
         text = data.decode("utf-8", "replace")
         scanned += 1
@@ -81,8 +72,7 @@ def main() -> int:
             if pattern.search(text):
                 findings.add((oid[:12], path, label))
     proc.stdin.close()
-    return_code = proc.wait()
-    if return_code:
+    if proc.wait():
         raise RuntimeError("git cat-file failed while reading reachable history")
     if findings:
         for oid, path, label in sorted(findings):
