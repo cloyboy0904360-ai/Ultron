@@ -10,15 +10,25 @@ Secure, testable foundation for the ULTRON operating system.
 
 ## Quick start
 
+Use Python 3.12. In GitHub Codespaces, the repository's `.devcontainer/devcontainer.json` installs the project dependencies automatically when the Codespace is created.
+
+For a local environment:
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements-dev.txt
-pip install -e .
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 pytest -q
 ruff check .
 python scripts/validate_repository.py
 ```
+
+On Windows PowerShell, activate the environment with `.venv\\Scripts\\Activate.ps1`.
+
+## AI provider configuration
+
+The current optional analysis adapter uses OpenRouter, not the OpenAI API. It is disabled by default and requires private repository configuration documented in `docs/OPENROUTER_SETUP.md`. Do not commit API keys or paste them into chat. Keep AI disabled unless the owner separately approves activation and verifies the selected model is zero-priced.
 
 ## Repository structure
 
