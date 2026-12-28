@@ -36,7 +36,7 @@ def test_vault_round_trips_application_data_without_plaintext_on_disk(tmp_path):
 
 
 def test_vault_requires_a_32_byte_encryption_key(tmp_path):
-    with pytest.raises(VaultConfigurationError, match="32-byte"):
+    with pytest.raises(VaultConfigurationError, match="32 bytes"):
         EncryptedApplicationVault(tmp_path / "private" / "applications.sqlite3", key=b"short")
 
 
