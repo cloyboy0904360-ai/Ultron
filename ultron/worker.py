@@ -512,6 +512,45 @@ class AgentWorker:
             return {"agent": self.agent, "status": "FAILED", "issue": number, "run_id": run_id}
 
 
+def run_ledger_once(
+    agent: str,
+    database: str,
+    *,
+    execute: bool = False,
+    provider: Any | None = None,
+) -> dict[str, Any]:
+    """Preview or execute one read-only analysis task from the private SQLite ledger.
+
+    This helper is not wired to GitHub Actions or the production worker CLI. The
+    ledger must be hosted on a persistent private volume before any service use.
+    """
+    from ultron.execution import ExecutionLedger, SharedExecutionLayer
+
+    worker = agent.upper()
+    ledger = ExecutionLedger(database)
+    if not execute:
+        task = ledger.peek_next_ready_task(worker)
+        if task is None:
+            return {"agent": worker, "status": "IDLE", "processed": 0}
+        return {
+            "agent": worker,
+            "status": "DRY_RUN",
+            "task_id": task.task_id,
+            "department_id": task.department_id,
+            "processed": 0,
+        }
+
+    result = SharedExecutionLayer(ledger).run_next(worker, provider=provider)
+    if result is None:
+        return {"agent": worker, "status": "IDLE", "processed": 0}
+    return {
+        "agent": worker,
+        "status": result.status,
+        "task_id": result.task_id,
+        "processed": 1,
+    }
+
+
 def send_heartbeat(result: dict[str, Any], agent: str) -> dict[str, str]:
     """Report a run only when the Make webhook has been explicitly enabled."""
     if str(result.get("status", "")).upper() == "DRY_RUN":
