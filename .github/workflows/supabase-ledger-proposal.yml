@@ -5,7 +5,8 @@ on:
     branches:
       - feature/supabase-ledger-private-schema-proposal
     paths:
-      - "supabase/proposals/**"
+      - "supabase/proposals/migrations/**"
+      - "supabase/proposals/tests/**"
       - ".github/workflows/supabase-ledger-proposal.yml"
   workflow_dispatch:
 
