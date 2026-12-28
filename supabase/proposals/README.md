@@ -119,7 +119,8 @@ catalog-only queries. No production data was selected or changed.
 - `public` contains zero base tables/views; no application-owned ULTRON
   tables or `ultron_private` schema exist.
 - Supabase migration history returned no project migrations. Platform-owned
-  migration tables remain in `auth` and `realtime`.
+  migration tables report 85 Auth versions, 82 Realtime versions and 84 Storage
+  versions; these are platform-managed histories, not ULTRON migrations.
 - Platform inventory: `auth` 27 tables, `storage` 10, `realtime` 3,
   `vault` 1 base table, and `extensions` 2 monitoring views.
 - Installed extensions: `pg_stat_statements 1.11`, `pgcrypto 1.3`,
@@ -153,3 +154,12 @@ command. The workflow is triggered by pushes to this proposal branch.
 This workflow is the intended free, isolated test route. The first run is
 still pending/NOT VERIFIED until GitHub Actions reports a result. It does not
 create a Supabase cloud branch or modify the connected hosted project.
+
+
+## Maintenance note
+
+The connected project reports PostgreSQL `17.6.1.166`. Supabase's public
+changelog records a later PostgreSQL 17.11 minor release with security fixes.
+No upgrade was attempted during this inspection, and the project advisors
+returned no findings. Confirm the supported upgrade path in the Dashboard
+before scheduling any maintenance.
