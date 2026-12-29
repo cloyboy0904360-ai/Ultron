@@ -159,10 +159,10 @@ def test_ai_horde_refuses_when_no_preferred_model_has_online_workers(monkeypatch
 
     monkeypatch.setenv("ULTRON_LLM_PROVIDER", "ai-horde-anonymous")
     config = load_llm_config()
-    catalogue = {"data": [
-        {"id": "koboldcpp/Llama-3.2-3B-Instruct", "x_horde": {"workers": 0}},
-        {"id": "other/model", "x_horde": {"workers": 5}},
-    ]}
+    catalogue = [
+        {"name": "koboldcpp/Llama-3.2-3B-Instruct", "count": 0},
+        {"name": "other/model", "count": 5},
+    ]
     with pytest.raises(RuntimeError, match="no preferred free model"):
         request_completion_json(
             config, [{"role": "user", "content": "test"}],
