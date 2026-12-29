@@ -93,7 +93,10 @@ def validate_analysis_result(result: Any) -> dict[str, Any]:
 
 
 def _request_json(url: str, key: str, payload: dict[str, Any] | None = None) -> dict[str, Any]:
-    headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+    if url.startswith("https://aihorde.net/api/"):
+        headers = {"apikey": key, "Client-Agent": "ULTRON:1.0:github-actions", "Content-Type": "application/json"}
+    else:
+        headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     request = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
     try:
