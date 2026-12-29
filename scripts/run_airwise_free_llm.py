@@ -30,7 +30,7 @@ def main() -> int:
         "TikTok Shop price before deciding if it is right for your home."
     )
     # Deterministic quality guard: never publish an unattributed manufacturer claim.
-    if required_claim not in raw_draft or len(raw_draft.split()) < 40:
+    if required_claim not in raw_draft or len(raw_draft.split()) < 40 or not all(label in raw_draft for label in ("VOICEOVER:", "ON-SCREEN TEXT:", "CAPTION:")):
         result["summary"] = (
             "VOICEOVER:\n" + safe_voiceover
             + "\n\nON-SCREEN TEXT:\nWashable outer filter | Shark says HEPA filter can last up to 5 years*"
