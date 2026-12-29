@@ -22,8 +22,8 @@ Task: return a polished, natural 20-30 second voiceover script in the summary fi
 
 def main() -> int:
     result = run_analysis("REVENUE", "nova", PROMPT)
-    if result.get("provider") != "ai-horde-anonymous":
-        raise RuntimeError("unexpected provider; refusing non-Horde result")
+    if result.get("provider") != "local-ollama":
+        raise RuntimeError("unexpected provider; refusing external-provider result")
     if result.get("status") != "NOT_VERIFIED" or result.get("external_actions_performed") is not False:
         raise RuntimeError("analysis result failed ULTRON safety validation")
     print(json.dumps(result, ensure_ascii=False, indent=2))
