@@ -1,4 +1,4 @@
-"""Shared, fail-closed OpenAI-compatible LLM provider adapter for ULTRON."""
+"""Shared, fail-closed LLM provider adapter for ULTRON."""
 from __future__ import annotations
 
 import json
@@ -149,7 +149,7 @@ def request_completion_json(
         )
         if model_id is None:
             raise RuntimeError("AI Horde has no preferred free text model with an online worker")
-        prompt = "\\n\\n".join(
+        prompt = "\n\n".join(
             f"{message['role'].upper()}: {message['content']}" for message in messages
         )
         base_payload = {
