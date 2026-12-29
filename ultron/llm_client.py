@@ -11,6 +11,9 @@ from urllib.parse import urlsplit
 from ultron.model_policy import select_free_model
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+AI_HORDE_BASE_URL = "https://oai.aihorde.net/v1"
+AI_HORDE_ANONYMOUS_KEY = "0000000000"
+AI_HORDE_PREFERRED_MODELS = ("koboldcpp/Llama-3.2-3B-Instruct", "koboldcpp/Qwen3-8B")
 FREE_LLM_LOCAL_BASE_URL = "http://127.0.0.1:4000/v1"
 FREE_LLM_PROFILES = frozenset({
     "auto", "auto:fast", "auto:smart", "auto:coding",
@@ -78,6 +81,9 @@ def load_llm_config(environ: Mapping[str, str] | None = None) -> LLMConfig:
             model_allowlist=allowlist,
         )
 
+    if provider == "ai-horde-anonymous":
+        return LLMConfig(provider="ai-horde-anonymous", base_url=AI_HORDE_BASE_URL, api_key=AI_HORDE_ANONYMOUS_KEY, model="auto:free")
+
     if provider == "free-llm-router":
         api_key = (
             values.get("ULTRON_LLM_API_KEY", "").strip()
@@ -125,6 +131,25 @@ def request_completion_json(
         if not isinstance(models, list):
             raise TypeError("OpenRouter model catalogue is invalid")
         model_id = select_free_model(models, config.model_allowlist)
+    elif config.provider == "ai-horde-anonymous":
+        catalogue = request_json(f"{config.base_url}/models", config.api_key)
+        models = catalogue.get("data")
+        if not isinstance(models, list):
+            raise TypeError("AI Horde model catalogue is invalid")
+        available = {
+            item.get("id"): item
+            for item in models
+            if isinstance(item, dict)
+            and isinstance(item.get("id"), str)
+            and isinstance(item.get("x_horde"), dict)
+            and int(item["x_horde"].get("workers", 0)) > 0
+        }
+        model_id = next(
+            (candidate for candidate in AI_HORDE_PREFERRED_MODELS if candidate in available),
+            None,
+        )
+        if model_id is None:
+            raise RuntimeError("AI Horde has no preferred free model with an online worker")
     elif config.provider == "free-llm-router":
         ready = request_json(f"{config.base_url}/models?ready=1&all=1", config.api_key)
         models = ready.get("data")
@@ -146,7 +171,7 @@ def request_completion_json(
         "model": model_id,
         "messages": messages,
         "temperature": 0.2,
-        "max_tokens": 700,
+        "max_tokens": 512 if config.provider == "ai-horde-anonymous" else 700,
     }
     response = request_json(f"{config.base_url}/chat/completions", config.api_key, payload)
     try:
@@ -159,5 +184,9 @@ def request_completion_json(
 
     actual_model = response.get("model")
     model_name = actual_model if isinstance(actual_model, str) and actual_model else model_id
-    usage = response.get("usage", {})
+    if config.provider == "ai-horde-anonymous":
+        horde = response.get("x_horde", {})
+        usage = {"x_horde": horde} if isinstance(horde, dict) else {}
+    else:
+        usage = response.get("usage", {})
     return parsed, model_name, usage if isinstance(usage, dict) else {}
