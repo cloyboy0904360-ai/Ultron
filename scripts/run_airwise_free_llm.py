@@ -1,22 +1,32 @@
-"""Run the approved AIRWISE UK Shark script through anonymous free AI Horde."""
+"""Run the approved AIRWISE UK Shark script through local free Ollama."""
 from __future__ import annotations
 
 import json
 
 from ultron.ai_adapter import run_analysis
 
-PROMPT = """Review and improve this short-form faceless affiliate video script for AIRWISE UK.
+PROMPT = """You are editing an AIRWISE UK affiliate video script. Return the exact ULTRON JSON schema only.
 
-Product: Shark NeverChange5 Air Purifier.
-Audience: UK consumers.
-Style: concise, factual, engaging, anonymous brand; no personal names.
-Script draft:
-HOOK: "Still buying air purifier filters every year?"
-PROBLEM: "Many air purifiers rely on replacement filters, which can add ongoing cost."
-PRODUCT: "The Shark NeverChange5 is designed with a washable outer filter. Shark says its HEPA filter can last up to five years."
-CTA: "Check the current TikTok Shop listing for the exact model, price and details."
+Product: Shark NeverChange5 Air Purifier. Audience: UK consumers. Anonymous brand; no personal names.
+Create a 20-30 second voiceover of approximately 55-70 words. Use a clear hook, one simple benefit, and a calm call to action.
 
-Task: return a polished, natural 20-30 second voiceover script in the summary field, with matching on-screen text and a caption/CTA if space allows. In findings, identify claims that need checking against the exact official Shark product page. Do not invent a price, discount, performance statistic, health benefit, or guarantee. Attribute the up-to-five-year HEPA claim explicitly to Shark, and say it must be checked against the exact model. Do not claim a post was published or a sale occurred. Return only the required ULTRON JSON schema.
+Required facts and wording:
+- Say the outer filter is washable.
+- Attribute the lifespan claim explicitly: "Shark says the HEPA filter can last up to five years." Do not state this as an independently verified fact.
+- Do not invent prices, discounts, health benefits, air-quality statistics, guarantees or technical specifications.
+- Tell viewers to check the exact TikTok Shop listing for the model and current price.
+
+Put all deliverables in the summary string using these exact labelled sections:
+VOICEOVER:
+ON-SCREEN TEXT:
+CAPTION:
+
+In findings, include at least one caution that the five-year claim must be checked against the exact official Shark NeverChange5 product page.
+In next_steps, include at least one instruction to verify the live TikTok Shop model and price before publication.
+In limitations, state that this run did not independently check the live listing or current price.
+
+Draft to improve:
+"Still buying air purifier filters every year? Many air purifiers rely on replacement filters, which can add ongoing cost. The Shark NeverChange5 has a washable outer filter. Shark says the HEPA filter can last up to five years. Check the current TikTok Shop listing for the exact model, price and details."
 """
 
 
@@ -26,6 +36,10 @@ def main() -> int:
         raise RuntimeError("unexpected provider; refusing external-provider result")
     if result.get("status") != "NOT_VERIFIED" or result.get("external_actions_performed") is not False:
         raise RuntimeError("analysis result failed ULTRON safety validation")
+    if "Shark says the HEPA filter can last up to five years" not in result.get("summary", ""):
+        raise RuntimeError("AIRWISE draft omitted required Shark attribution")
+    if not result.get("findings") or not result.get("next_steps") or not result.get("limitations"):
+        raise RuntimeError("AIRWISE draft omitted required verification notes")
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
