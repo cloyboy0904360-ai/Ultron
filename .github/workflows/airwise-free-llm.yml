@@ -35,8 +35,9 @@ jobs:
           ULTRON_LLM_PROVIDER: ai-horde-anonymous
           ULTRON_AI_ENABLED: "true"
         run: |
+          set -o pipefail
           mkdir -p artifacts
-          python scripts/run_airwise_free_llm.py | tee artifacts/airwise-script-review.json
+          python scripts/run_airwise_free_llm.py 2>&1 | tee artifacts/airwise-script-review.json
       - name: Save inference evidence
         if: always()
         uses: actions/upload-artifact@v4
