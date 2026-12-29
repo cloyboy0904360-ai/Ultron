@@ -97,10 +97,17 @@ def _request_json(url: str, key: str, payload: dict[str, Any] | None = None) -> 
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     request = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
     try:
-        with urllib.request.urlopen(request, timeout=15) as response:
+        with urllib.request.urlopen(request, timeout=20) as response:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
+    except urllib.error.HTTPError as exc:
+        try:
+            detail = exc.read(1024).decode("utf-8", errors="replace")
+        except OSError:
+            detail = ""
+        safe_detail = re.sub(r"[^A-Za-z0-9 _.,:;()/-]", "", detail)[:300]
+        raise RuntimeError(f"LLM provider HTTP {exc.code}: {safe_detail or 'request refused'}") from None
     except (urllib.error.URLError, TimeoutError, OSError):
-        raise RuntimeError("LLM provider request failed") from None
+        raise RuntimeError("LLM provider request failed; check provider reachability or queue availability") from None
     if len(raw) > MAX_RESPONSE_BYTES:
         raise RuntimeError("LLM provider response exceeded the size limit")
     try:
