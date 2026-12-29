@@ -163,7 +163,7 @@ def test_ai_horde_refuses_when_no_preferred_model_has_online_workers(monkeypatch
         {"name": "koboldcpp/Llama-3.2-3B-Instruct", "count": 0},
         {"name": "other/model", "count": 5},
     ]
-    with pytest.raises(RuntimeError, match="no preferred free model"):
+    with pytest.raises(RuntimeError, match="no preferred free text model"):
         request_completion_json(
             config, [{"role": "user", "content": "test"}],
             lambda url, key, payload=None: catalogue,
