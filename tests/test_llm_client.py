@@ -168,3 +168,55 @@ def test_ai_horde_refuses_when_no_preferred_model_has_online_workers(monkeypatch
             config, [{"role": "user", "content": "test"}],
             lambda url, key, payload=None: catalogue,
         )
+
+
+def test_local_ollama_provider_is_loopback_only_and_needs_no_secret(monkeypatch):
+    from ultron.llm_client import load_llm_config
+
+    monkeypatch.setenv("ULTRON_LLM_PROVIDER", "local-ollama")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("FREE_LLM_API_KEY", raising=False)
+    config = load_llm_config()
+    assert config.provider == "local-ollama"
+    assert config.base_url == "http://127.0.0.1:11434/v1"
+    assert config.model == "qwen2.5:1.5b"
+
+
+def test_local_ollama_requires_installed_model_and_requests_json(monkeypatch):
+    from ultron.llm_client import load_llm_config, request_completion_json
+
+    monkeypatch.setenv("ULTRON_LLM_PROVIDER", "local-ollama")
+    config = load_llm_config()
+    calls = []
+
+    def fake_request(url, key, payload=None):
+        calls.append((url, key, payload))
+        if url.endswith("/models"):
+            return {"data": [{"id": "qwen2.5:1.5b"}]}
+        return {
+            "model": "qwen2.5:1.5b",
+            "choices": [{"message": {"content":
+                '{"summary":"Locally reviewed","findings":[],"next_steps":[],"limitations":[]}'}}],
+            "usage": {"total_tokens": 120},
+        }
+
+    parsed, model, usage = request_completion_json(
+        config, [{"role": "user", "content": "Review AIRWISE script"}], fake_request
+    )
+    assert parsed["summary"] == "Locally reviewed"
+    assert model == "qwen2.5:1.5b"
+    assert calls[0][0] == "http://127.0.0.1:11434/v1/models"
+    assert calls[1][2]["response_format"] == {"type": "json_object"}
+    assert usage["total_tokens"] == 120
+
+
+def test_local_ollama_fails_closed_if_model_is_missing(monkeypatch):
+    from ultron.llm_client import load_llm_config, request_completion_json
+
+    monkeypatch.setenv("ULTRON_LLM_PROVIDER", "local-ollama")
+    config = load_llm_config()
+    with pytest.raises(RuntimeError, match="no external provider fallback"):
+        request_completion_json(
+            config, [{"role": "user", "content": "test"}],
+            lambda url, key, payload=None: {"data": []},
+        )
