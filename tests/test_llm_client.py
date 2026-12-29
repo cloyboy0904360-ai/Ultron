@@ -76,3 +76,63 @@ def test_free_llm_router_requires_explicit_no_card_provider_allowlist(monkeypatc
 
     with pytest.raises(ProviderConfigurationError, match="provider allowlist"):
         load_llm_config()
+
+
+
+def test_ai_horde_anonymous_provider_is_explicit_and_needs_no_secret(monkeypatch):
+    monkeypatch.setenv("ULTRON_LLM_PROVIDER", "ai-horde-anonymous")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("FREE_LLM_API_KEY", raising=False)
+    from ultron.llm_client import load_llm_config
+
+    config = load_llm_config()
+    assert config.provider == "ai-horde-anonymous"
+    assert config.base_url == "https://oai.aihorde.net/v1"
+    assert config.api_key == "0000000000"
+
+
+def test_ai_horde_uses_only_online_preferred_model_and_512_token_ceiling(monkeypatch):
+    from ultron.llm_client import load_llm_config, request_completion_json
+
+    monkeypatch.setenv("ULTRON_LLM_PROVIDER", "ai-horde-anonymous")
+    config = load_llm_config()
+    catalogue = {"data": [
+        {"id": "koboldcpp/Llama-3.2-3B-Instruct", "x_horde": {"workers": 2}},
+        {"id": "koboldcpp/Qwen3-8B", "x_horde": {"workers": 0}},
+    ]}
+    completion = {"model": "koboldcpp/Llama-3.2-3B-Instruct",
+                  "choices": [{"message": {"content":
+                  '{"summary":"Draft reviewed","findings":[],"next_steps":[],"limitations":[]}'}}],
+                  "x_horde": {"worker": "test-worker", "kudos": 0}}
+    calls = []
+
+    def fake_request(url, key, payload=None):
+        calls.append((url, key, payload))
+        return catalogue if payload is None else completion
+
+    parsed, model, usage = request_completion_json(
+        config, [{"role": "user", "content": "Review this script"}], fake_request
+    )
+    assert parsed["summary"] == "Draft reviewed"
+    assert model == "koboldcpp/Llama-3.2-3B-Instruct"
+    assert calls[0][0] == "https://oai.aihorde.net/v1/models"
+    assert calls[0][1] == "0000000000"
+    assert calls[1][2]["max_tokens"] == 512
+    assert calls[1][2]["model"] == "koboldcpp/Llama-3.2-3B-Instruct"
+    assert usage["x_horde"]["kudos"] == 0
+
+
+def test_ai_horde_refuses_when_no_preferred_model_has_online_workers(monkeypatch):
+    from ultron.llm_client import load_llm_config, request_completion_json
+
+    monkeypatch.setenv("ULTRON_LLM_PROVIDER", "ai-horde-anonymous")
+    config = load_llm_config()
+    catalogue = {"data": [
+        {"id": "koboldcpp/Llama-3.2-3B-Instruct", "x_horde": {"workers": 0}},
+        {"id": "other/model", "x_horde": {"workers": 5}},
+    ]}
+    with pytest.raises(RuntimeError, match="no preferred free model"):
+        request_completion_json(
+            config, [{"role": "user", "content": "test"}],
+            lambda url, key, payload=None: catalogue,
+        )
