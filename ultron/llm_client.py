@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -11,7 +12,7 @@ from urllib.parse import urlsplit
 from ultron.model_policy import select_free_model
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
-AI_HORDE_BASE_URL = "https://oai.aihorde.net/v1"
+AI_HORDE_BASE_URL = "https://aihorde.net/api"
 AI_HORDE_ANONYMOUS_KEY = "0000000000"
 AI_HORDE_PREFERRED_MODELS = ("koboldcpp/Llama-3.2-3B-Instruct", "koboldcpp/Qwen3-8B")
 FREE_LLM_LOCAL_BASE_URL = "http://127.0.0.1:4000/v1"
@@ -132,24 +133,88 @@ def request_completion_json(
             raise TypeError("OpenRouter model catalogue is invalid")
         model_id = select_free_model(models, config.model_allowlist)
     elif config.provider == "ai-horde-anonymous":
-        catalogue = request_json(f"{config.base_url}/models", config.api_key)
-        models = catalogue.get("data")
-        if not isinstance(models, list):
-            raise TypeError("AI Horde model catalogue is invalid")
+        catalogue = request_json(f"{config.base_url}/v2/status/models?type=text", config.api_key)
+        if not isinstance(catalogue, list):
+            raise TypeError("AI Horde text model catalogue is invalid")
         available = {
-            item.get("id"): item
-            for item in models
+            item.get("name"): item
+            for item in catalogue
             if isinstance(item, dict)
-            and isinstance(item.get("id"), str)
-            and isinstance(item.get("x_horde"), dict)
-            and int(item["x_horde"].get("workers", 0)) > 0
+            and isinstance(item.get("name"), str)
+            and int(item.get("count", 0)) > 0
         }
         model_id = next(
             (candidate for candidate in AI_HORDE_PREFERRED_MODELS if candidate in available),
             None,
         )
         if model_id is None:
-            raise RuntimeError("AI Horde has no preferred free model with an online worker")
+            raise RuntimeError("AI Horde has no preferred free text model with an online worker")
+        prompt = "\\n\\n".join(
+            f"{message['role'].upper()}: {message['content']}" for message in messages
+        )
+        base_payload = {
+            "prompt": prompt,
+            "models": [model_id],
+            "params": {"max_length": 256, "max_context_length": 4096, "temperature": 0.2, "n": 1},
+            "allow_downgrade": False,
+        }
+        quote = request_json(
+            f"{config.base_url}/v2/generate/text/async",
+            config.api_key,
+            {**base_payload, "dry_run": True},
+        )
+        try:
+            quoted_kudos = float(quote.get("kudos"))
+        except (TypeError, ValueError):
+            raise RuntimeError("AI Horde dry-run did not return a valid zero-cost quote") from None
+        if quoted_kudos != 0:
+            raise RuntimeError("AI Horde dry-run is not free; request was not submitted")
+        submitted = request_json(
+            f"{config.base_url}/v2/generate/text/async",
+            config.api_key,
+            base_payload,
+        )
+        request_id = submitted.get("id")
+        if not isinstance(request_id, str) or not request_id:
+            raise RuntimeError("AI Horde did not return a generation request id")
+        status = {}
+        for _ in range(60):
+            status = request_json(
+                f"{config.base_url}/v2/generate/text/status/{request_id}",
+                config.api_key,
+            )
+            if status.get("faulted"):
+                raise RuntimeError("AI Horde generation failed")
+            if status.get("done"):
+                break
+            if status.get("is_possible") is False:
+                raise RuntimeError("AI Horde reports no eligible worker; no provider fallback attempted")
+            time.sleep(3)
+        else:
+            raise RuntimeError("AI Horde generation timed out; no provider fallback attempted")
+        generations = status.get("generations")
+        if not isinstance(generations, list) or not generations:
+            raise RuntimeError("AI Horde completed without a text generation")
+        generation = next(
+            (item for item in generations if isinstance(item, dict) and item.get("state") == "ok"),
+            None,
+        )
+        if generation is None or not isinstance(generation.get("text"), str):
+            raise RuntimeError("AI Horde returned no usable text generation")
+        try:
+            parsed = json.loads(generation["text"])
+        except json.JSONDecodeError:
+            raise RuntimeError("AI Horde response did not contain valid structured analysis") from None
+        usage = {
+            "request_id": request_id,
+            "quoted_kudos": quoted_kudos,
+            "actual_kudos": status.get("kudos", submitted.get("kudos", 0)),
+            "worker_name": generation.get("worker_name"),
+            "generation_state": generation.get("state"),
+        }
+        actual_model = generation.get("model")
+        model_name = actual_model if isinstance(actual_model, str) and actual_model else model_id
+        return parsed, model_name, usage
     elif config.provider == "free-llm-router":
         ready = request_json(f"{config.base_url}/models?ready=1&all=1", config.api_key)
         models = ready.get("data")
