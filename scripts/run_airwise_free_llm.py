@@ -45,14 +45,14 @@ def main() -> int:
         result["findings"] = [
             "The five-year HEPA lifespan is a Shark manufacturer claim; verify it against the exact official NeverChange5 product page."
         ]
-    if not result.get("next_steps"):
-        result["next_steps"] = [
-            "Check the live TikTok Shop listing matches the exact NeverChange5 model and confirm its current price before publishing."
-        ]
-    if not result.get("limitations"):
-        result["limitations"] = [
-            "This run did not independently check the live product listing, model details or current price."
-        ]
+    result["next_steps"] = list(result.get("next_steps") or [])
+    required_next_step = "Verify the live TikTok Shop listing matches the exact NeverChange5 model and confirm its current price before publishing."
+    if not any("current price" in str(item).lower() and "listing" in str(item).lower() for item in result["next_steps"]):
+        result["next_steps"].append(required_next_step)
+    result["limitations"] = list(result.get("limitations") or [])
+    required_limitation = "This run did not independently check the live product listing, exact model details or current price."
+    if not any("current price" in str(item).lower() and ("not" in str(item).lower() or "did not" in str(item).lower()) for item in result["limitations"]):
+        result["limitations"].append(required_limitation)
     if required_claim not in result["summary"]:
         result["summary"] += "\n\nMANUFACTURER CLAIM: " + required_claim
     print(json.dumps(result, ensure_ascii=False, indent=2))
