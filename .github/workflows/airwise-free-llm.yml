@@ -1,0 +1,47 @@
+name: AIRWISE Free LLM Script Run
+
+on:
+  push:
+    branches:
+      - integration/**
+    paths:
+      - "ultron/llm_client.py"
+      - "ultron/ai_adapter.py"
+      - "scripts/run_airwise_free_llm.py"
+      - ".github/workflows/airwise-free-llm.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  airwise-script:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install -e .
+      - name: Run AIRWISE script through anonymous free AI Horde
+        env:
+          ULTRON_LLM_PROVIDER: ai-horde-anonymous
+          ULTRON_AI_ENABLED: "true"
+        run: |
+          mkdir -p artifacts
+          python scripts/run_airwise_free_llm.py | tee artifacts/airwise-script-review.json
+      - name: Save inference evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: airwise-free-llm-evidence
+          path: artifacts/airwise-script-review.json
+          if-no-files-found: ignore
+          retention-days: 14
