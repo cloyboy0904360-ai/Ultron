@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/**
+      - integration/**
   pull_request:
 
 permissions:
