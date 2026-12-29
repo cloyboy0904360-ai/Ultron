@@ -15,6 +15,8 @@ OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 AI_HORDE_BASE_URL = "https://aihorde.net/api"
 AI_HORDE_ANONYMOUS_KEY = "0000000000"
 AI_HORDE_PREFERRED_MODELS = ("koboldcpp/Llama-3.2-3B-Instruct", "koboldcpp/Qwen3-8B")
+LOCAL_OLLAMA_BASE_URL = "http://127.0.0.1:11434/v1"
+LOCAL_OLLAMA_MODEL = "qwen2.5:1.5b"
 FREE_LLM_LOCAL_BASE_URL = "http://127.0.0.1:4000/v1"
 FREE_LLM_PROFILES = frozenset({
     "auto", "auto:fast", "auto:smart", "auto:coding",
@@ -82,6 +84,9 @@ def load_llm_config(environ: Mapping[str, str] | None = None) -> LLMConfig:
             model_allowlist=allowlist,
         )
 
+    if provider == "local-ollama":
+        return LLMConfig(provider="local-ollama", base_url=LOCAL_OLLAMA_BASE_URL, api_key="ollama-local", model=LOCAL_OLLAMA_MODEL)
+
     if provider == "ai-horde-anonymous":
         return LLMConfig(provider="ai-horde-anonymous", base_url=AI_HORDE_BASE_URL, api_key=AI_HORDE_ANONYMOUS_KEY, model="auto:free")
 
@@ -132,6 +137,17 @@ def request_completion_json(
         if not isinstance(models, list):
             raise TypeError("OpenRouter model catalogue is invalid")
         model_id = select_free_model(models, config.model_allowlist)
+    elif config.provider == "local-ollama":
+        catalogue = request_json(f"{config.base_url}/models", config.api_key)
+        models = catalogue.get("data")
+        if not isinstance(models, list):
+            raise TypeError("local Ollama model catalogue is invalid")
+        if not any(
+            isinstance(item, dict) and item.get("id") == config.model
+            for item in models
+        ):
+            raise RuntimeError("local Ollama model is not installed; no external provider fallback attempted")
+        model_id = config.model
     elif config.provider == "ai-horde-anonymous":
         catalogue = request_json(f"{config.base_url}/v2/status/models?type=text", config.api_key)
         if not isinstance(catalogue, list):
@@ -236,8 +252,10 @@ def request_completion_json(
         "model": model_id,
         "messages": messages,
         "temperature": 0.2,
-        "max_tokens": 512 if config.provider == "ai-horde-anonymous" else 700,
+        "max_tokens": 700,
     }
+    if config.provider == "local-ollama":
+        payload["response_format"] = {"type": "json_object"}
     response = request_json(f"{config.base_url}/chat/completions", config.api_key, payload)
     try:
         content = response["choices"][0]["message"]["content"]
