@@ -1,4 +1,4 @@
-name: AIRWISE Free LLM Script Run
+name: AIRWISE Local Free LLM Script Run
 
 on:
   push:
@@ -25,14 +25,24 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
+      - name: Install local Ollama runtime
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama serve > /tmp/ollama.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:11434/api/tags >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:11434/api/tags >/dev/null
+          ollama pull qwen2.5:1.5b
+      - name: Install ULTRON dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
           pip install -e .
-      - name: Run AIRWISE script through anonymous free AI Horde
+      - name: Run AIRWISE script through local free Ollama model
         env:
-          ULTRON_LLM_PROVIDER: ai-horde-anonymous
+          ULTRON_LLM_PROVIDER: local-ollama
           ULTRON_AI_ENABLED: "true"
         run: |
           set -o pipefail
